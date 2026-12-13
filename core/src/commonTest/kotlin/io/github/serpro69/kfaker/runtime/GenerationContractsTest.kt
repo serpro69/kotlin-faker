@@ -1,5 +1,6 @@
 package io.github.serpro69.kfaker.runtime
 
+import io.github.serpro69.kfaker.dictionary.payload.DictionaryResources
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

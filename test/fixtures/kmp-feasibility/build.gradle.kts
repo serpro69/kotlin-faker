@@ -22,7 +22,9 @@ publishing {
     }
 }
 
-apply(from = "payload.gradle.kts")
+val coreDirectory = file("../../../core")
+extra["coreDirectory"] = coreDirectory
+apply(from = coreDirectory.resolve("gradle/payload.gradle.kts"))
 
 kotlin {
     jvmToolchain(21)
@@ -51,6 +53,7 @@ kotlin {
 
     sourceSets {
         commonMain {
+            kotlin.srcDir(coreDirectory.resolve("src/commonMain/kotlin/io/github/serpro69/kfaker/dictionary/payload"))
             kotlin.srcDir(files(layout.buildDirectory.dir("generated/payload/commonMain"))
                 .builtBy(tasks.named("generatePayload")))
             dependencies { implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0") }
@@ -160,3 +163,31 @@ tasks.withType<JacocoReportBase>().matching { it.name.startsWith("regexCoverage"
 
 // This fixture probes mechanisms only. No Faker code is copied here.
 apply(from = "inventory.gradle.kts")
+
+tasks.register("measurePayloadArtifacts") {
+    doLast {
+        val directory = layout.buildDirectory.get().asFile
+        val sizes = sortedMapOf<String, Long>()
+        // Measure actual outputs, excluding incremental compiler caches and stale cache versions.
+        listOf("libs", "bin", "compileSync/js/test/testDevelopmentExecutable/kotlin").forEach { path ->
+            directory.resolve(path).walkTopDown()
+                .filter { it.isFile && it.extension in setOf("jar", "klib", "kexe", "js", "mjs") }
+                .forEach { sizes[it.relativeTo(directory).invariantSeparatorsPath] = it.length() }
+        }
+        // KGP emits unpacked klibs for main compilations; these are directories, not .klib files.
+        directory.resolve("classes/kotlin").listFiles()?.filter { it.isDirectory && it.name != "jvm" }
+            ?.forEach { target ->
+                val main = target.resolve("main")
+                if (main.isDirectory) {
+                    sizes[main.relativeTo(directory).invariantSeparatorsPath + "/"] =
+                        main.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+                }
+            }
+        check(sizes.isNotEmpty()) { "Build target artifacts before measuring them" }
+        val report = directory.resolve("payload-artifacts.tsv")
+        report.writeText("path\tbytes\n" + sizes.entries.joinToString("\n", postfix = "\n") {
+            "${it.key}\t${it.value}"
+        })
+        println(report.readText())
+    }
+}

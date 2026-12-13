@@ -14,12 +14,23 @@ TARGETS = {
     "coverage": ("jvmTest", "jvmMaxJdkTest"),
 }
 
-# These shared contracts were required before the workflow began discovering other suites.
-CORE_CONTRACT_CLASS = "io.github.serpro69.kfaker.runtime.GenerationContractsTest"
-CORE_CONTRACT_CASES = {
-    "configurationRetainsExplicitLocaleAndSeed",
-    "resourceContractPreservesSourceAndCategoryIdentity",
-    "randomContractAcceptsAnIndependentCommonImplementation",
+# A partial XML report must not pass just because an unrelated common case ran.
+REQUIRED_CORE_CASES = {
+    "io.github.serpro69.kfaker.runtime.GenerationContractsTest": (
+        "configurationRetainsExplicitLocaleAndSeed",
+        "resourceContractPreservesSourceAndCategoryIdentity",
+        "randomContractAcceptsAnIndependentCommonImplementation",
+    ),
+    "io.github.serpro69.kfaker.dictionary.DictionaryResolverTest": (
+        "embeddedPayloadIsCompleteAndDecodesByProjection",
+        "exactBaseAndEnglishOverlayInOrder",
+        "thirdLevelFallbackPreservesUnchangedLeavesAndReplacesArrays",
+        "siblingLoadOrderAndWarmCachesDoNotChangeDraws",
+        "nestedReferencesUseTheirOwnCategoryAndPreserveLiteralText",
+        "phoneAliasesCellAndSymbolsKeepTheirFallbackRules",
+        "mapSamplingAndRenderingUseSortedKeys",
+        "missingAndMalformedLookupsFailExplicitly",
+    ),
 }
 
 
@@ -68,12 +79,13 @@ def verify(root: Path, target: str) -> None:
                 raise ValueError(f"{module['path']}:{task}: unsuccessful common tests: {bad}")
             if module["path"] == ":kotlin-faker":
                 # JVM adds () and each runner appends its own [target] suffix.
-                names = [case.attrib["name"].split("[", 1)[0].removesuffix("()")
-                         for case in cases if case.attrib["classname"] == CORE_CONTRACT_CLASS]
-                for name in sorted(CORE_CONTRACT_CASES):
-                    count = names.count(name)
-                    if count != 1:
-                        raise ValueError(f"{module['path']}:{task}: expected {name} once, found {count}")
+                for suite, methods in REQUIRED_CORE_CASES.items():
+                    names = [case.attrib["name"].split("[", 1)[0].removesuffix("()")
+                             for case in cases if case.attrib["classname"] == suite]
+                    for name in methods:
+                        count = names.count(name)
+                        if count != 1:
+                            raise ValueError(f"{module['path']}:{task}: expected {name} once, found {count}")
             print(f"{module['path']}:{task}: {len(cases)} executed common cases")
 
 

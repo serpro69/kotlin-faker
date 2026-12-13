@@ -8,9 +8,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import org.yaml.snakeyaml.Yaml
-import probe.payload.PayloadStore
-import probe.payload.payloadProjections
-import probe.payload.payloadSources
+import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
+import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
+import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 
 class PayloadSourceTest {
     @Test

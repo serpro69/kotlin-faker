@@ -231,7 +231,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 5: Integrate dictionary resolution and remove legacy resources
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 31
 - **Size:** M
 - **Can run in parallel with:** —
@@ -240,10 +240,19 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 5.1 Promote internal generator/accessor code only; implement immutable projected/merged views keyed by locale, source/category/secondary-resource identity and overlay order, with JVM adapters.
-- [ ] 5.2 Preserve overlays/aliases/special categories; characterize third-level localized merging, record the preserve/fix decision and update stale reflection-based resolver KDoc. Audit map sampling/rendering and English secondary-source selection per [Task 2's map-order follow-up](feasibility.md#migration-follow-up-map-order-and-iban-extraction).
-- [ ] 5.3 Remove main-artifact locales/** YAML/JSON at runtime cutover while retaining authoring/test inputs; adapt FakerIT enumeration to a generated locale manifest and explicit test-fixture lookup.
+- [x] 5.1 Promote internal generator/accessor code only; implement immutable projected/merged views keyed by locale, source/category/secondary-resource identity and overlay order, with JVM adapters.
+- [x] 5.2 Preserve overlays/aliases/special categories; characterize third-level localized merging, record the preserve/fix decision and update stale reflection-based resolver KDoc. Audit map sampling/rendering and English secondary-source selection per [Task 2's map-order follow-up](feasibility.md#migration-follow-up-map-order-and-iban-extraction).
+- [x] 5.3 Remove main-artifact locales/** YAML/JSON at runtime cutover while retaining authoring/test inputs; adapt FakerIT enumeration to a generated locale manifest and explicit test-fixture lookup.
 - [ ] 5.4 Verify cold/warm caches and reversed sibling loads with identical generation calls on every target; inspect the JAR for complete embedded data, no legacy locale files and no probe scaffolding.
+
+### Execution context
+
+- **2026-12-13 — observed** — Started from clean `5aec5187a` after Task 31. The existing JVM service uses an accumulating category map and classloader streams. The standalone probe owns the tested generator and lazy decoder. Production and the probe will share those two mechanisms while keeping fixture APIs and integrity expectations out of production. Preserve JVM load signatures, aliases and one-to-three-key calls.
+- **2026-12-13 — decisions** — Work in slices covering generation and packaging, common decoding and resolution, JVM adaptation and immediate consumers, then verification. Capture `02d99385-162f-4f0b-91b9-67ab3fef1103` found no bundled partial third-level object requiring the old shallow replacement behavior. Merge missing leaves through the supported third level and characterize this with an explicit fixture. Select Norwegian by filename, preserve the parsed Boolean metadata and Spanish scalar, and reject unsupported Boolean generation explicitly. Keep canonical key order. Pull the named IBAN field lookup forward from Task 15 because canonical ordering otherwise breaks the existing provider.
+
+- **2026-12-13 — verification** — Initial JVM run `a850e722-a8c7-4070-aea1-688154d44f40` failed the address key-order check because Kotest rejected a set/list comparison. Compare two lists in canonical order. Coverage runs `a58f84bb-8e81-4744-8bd7-965a004d20bb` and `3cb5b455-ad2f-493d-864f-a25a21fcccd6` found uncovered branches and an unused compiler-generated companion getter. Added targeted cases and moved the shared regex to a file-private value. No coverage exclusions were added.
+- **2026-12-13 — verified locally** — Capture `7a4802ca-04c0-4ae1-9607-3cbab614bd6b` passed `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata :kotlin-faker:verifyEmbeddedDictionaries :kotlin-faker:apiCheck`. XML and Kover inspection `6e3ffdc0-6d2f-43f6-a0a5-9e1627a2d335` found 4,489 cases including 59 locale checks per JVM, 11 cases each on Node and headless Brave, and 326/326 lines plus 100/100 branches measured on JVM. Fixture `jvmTest` passed all 30 tests including source reconstruction (`e65fcb81-98b7-41f8-9969-f26c33dd568e`). The updated CI verifier rejected missing and duplicate cases for both required suites (`24a3f950-5cdd-4a71-94af-2bbe4ceea06e`). See [resolution and packaging decisions](feasibility.md#task-5--embedded-production-dictionaries).
+- **2026-12-13 — pending** — Use the existing feature-branch permission to run hosted iOS verification. Check the target reports and independent review before closing Task 5. Task 6 remains pending.
 
 ## Task 6: Integrate controlled seeded primitive operations
 

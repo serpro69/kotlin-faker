@@ -1,9 +1,9 @@
 package probe
 
-import probe.payload.PayloadStore
-import probe.payload.localeLayers
-import probe.payload.payloadProjections
-import probe.payload.payloadSources
+import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
+import io.github.serpro69.kfaker.dictionary.payload.localeLayers
+import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
+import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 import probe.random.RandomSampling
 import probe.regex.PortableRegex
 

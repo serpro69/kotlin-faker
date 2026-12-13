@@ -41,9 +41,12 @@ jobs:
           while IFS= read -r -d '' file
           do
             printf '%q\n' "$file"
-            if [[ $file = core/src/jvmMain/resources/locales/* ]] || [[ $file = test/fixtures/kmp-feasibility/* ]] || [[ $file = .github/workflows/kmp-feasibility.yml ]]; then
-              echo "run_fidelity=true" >> $GITHUB_OUTPUT
-            fi
+            case "$file" in
+              core/src/jvmMain/resources/locales/*|core/gradle/payload.gradle.kts|\
+              core/src/commonMain/kotlin/io/github/serpro69/kfaker/dictionary/payload/*|\
+              test/fixtures/kmp-feasibility/*|.github/workflows/kmp-feasibility.yml)
+                echo "run_fidelity=true" >> $GITHUB_OUTPUT ;;
+            esac
             if [[ $file = docs/* ]] || [[ $file = mkdocs.yml ]] || [[ $file = main.py ]]; then
               echo "This modified file is docs-related. Will run docs workflow."
               echo "run_docs=true" >> $GITHUB_OUTPUT

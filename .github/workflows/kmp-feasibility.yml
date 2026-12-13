@@ -6,6 +6,8 @@ on:
     paths:
       - 'test/fixtures/kmp-feasibility/**'
       - 'core/src/jvmMain/resources/locales/**'
+      - 'core/gradle/payload.gradle.kts'
+      - 'core/src/commonMain/kotlin/io/github/serpro69/kfaker/dictionary/payload/**'
       - '.github/workflows/kmp-feasibility.yml'
   workflow_call:
   workflow_dispatch:

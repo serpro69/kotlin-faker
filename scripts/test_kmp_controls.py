@@ -9,7 +9,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from verify_kmp_execution import CORE_CONTRACT_CLASS, TARGETS, common_test_classes, verify
+from verify_kmp_execution import REQUIRED_CORE_CASES, TARGETS, common_test_classes, verify
 
 
 class ExecutionEvidenceTest(unittest.TestCase):
@@ -23,18 +23,19 @@ class ExecutionEvidenceTest(unittest.TestCase):
             sources = root / "core/src/commonTest/kotlin"
             sources.mkdir(parents=True)
             (sources / "Example.kt").write_text("package example\nclass Example { @Test fun works() {} }")
-            methods = ("configurationRetainsExplicitLocaleAndSeed",
-                       "resourceContractPreservesSourceAndCategoryIdentity",
-                       "randomContractAcceptsAnIndependentCommonImplementation")
-            (sources / "GenerationContractsTest.kt").write_text(
-                "package io.github.serpro69.kfaker.runtime\nclass GenerationContractsTest {\n"
-                + "".join(f"@Test fun {name}() {{}}\n" for name in methods) + "}\n")
+            required_cases = []
+            for suite, methods in REQUIRED_CORE_CASES.items():
+                package, name = suite.rsplit(".", 1)
+                (sources / f"{name}.kt").write_text(
+                    f"package {package}\nclass {name} {{\n"
+                    + "".join(f"@Test fun {method}() {{}}\n" for method in methods) + "}\n")
+                required_cases.extend((suite, method) for method in methods)
             extra = '<testcase classname="example.Example" name="works"/>'
             for target, tasks in TARGETS.items():
                 with self.subTest(target=target):
                     suffix = {"js": "[js, node]", "ios": "[iosSimulatorArm64]"}.get(target, "()[jvm]")
-                    contracts = [f'<testcase classname="{CORE_CONTRACT_CLASS}" name="{name}{suffix}"/>'
-                                 for name in methods]
+                    contracts = [f'<testcase classname="{suite}" name="{name}{suffix}"/>'
+                                 for suite, name in required_cases]
                     required = list(tasks)
                     if target == "ios":
                         required += ["linkDebugTestIosArm64", "compileCommonMainKotlinMetadata"]
@@ -49,12 +50,13 @@ class ExecutionEvidenceTest(unittest.TestCase):
                         reports.append(report)
                         report.write_text(f'<testsuite>{extra}{"".join(contracts)}</testsuite>')
                     verify(root, target)
-                    for case, name in zip(contracts, methods):
+                    for case, (_, name) in zip(contracts, required_cases):
                         for count in (0, 2):
                             report_xml = "".join(contracts).replace(case, case * count)
-                            reports[-1].write_text(f'<testsuite>{extra}{report_xml}</testsuite>')
+                            reports[0].write_text(f'<testsuite>{extra}{report_xml}</testsuite>')
                             with self.assertRaisesRegex(ValueError, f"expected {name} once, found {count}"):
                                 verify(root, target)
+                    reports[0].write_text(f'<testsuite>{extra}{"".join(contracts)}</testsuite>')
                     for status in ("skipped", "failure", "error"):
                         reports[-1].write_text(f'<testsuite><testcase classname="example.Example" name="works"><{status}/></testcase></testsuite>')
                         with self.assertRaisesRegex(ValueError, "unsuccessful common tests"):

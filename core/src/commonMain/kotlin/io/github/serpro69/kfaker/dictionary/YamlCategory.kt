@@ -122,7 +122,7 @@ enum class YamlCategory(
     HOUSE,
     HOW_I_MET_YOUR_MOTHER,
     HOW_TO_TRAIN_YOUR_DRAGON,
-    ID_NUMBER,
+    ID_NUMBER(aliases = setOf("IdNumber")),
     INDUSTRY_SEGMENTS,
     INTERNET,
     INVOICE,
@@ -216,8 +216,8 @@ enum class YamlCategory(
 
         /** Returns [YamlCategory] by [name] string (case-insensitive). */
         internal fun findByName(name: String): YamlCategory {
-            return values().firstOrNull {
-                it.lowercase() == name.lowercase() || it.aliases.any { a -> name == a }
+            return entries.firstOrNull {
+                it.lowercase() == name.lowercase() || name in it.aliases
             } ?: throw NoSuchElementException("Category with name '$name' not found.")
         }
     }
