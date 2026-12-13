@@ -355,6 +355,9 @@ The user requested leaving CI running, recording the state and committing this c
 - **2026-12-13 — review corrections** — The reviewer found two P2 gaps and one P3 CI omission in `33fda3df8`. A JDK 21 check with Kotlin 2.3.21 (`61ae4366-80c7-4dfe-b9e7-8a7aa05beb17`) showed `Pattern.UNICODE_CHARACTER_CLASS` produced native flags 320 and an empty Kotlin options set. Reject Java-only flags in the JVM adapter. A Finance template containing `[#-5]` could pass as `[0-5]` and later expand to `[9-5]`. Check the parsed position of every substitution against literal atoms, keep all four count assertions on every target after semantic validation, and require the new names in both workflows.
 - **2026-12-13 — incremental JS failure** — Capture `3371a8ea-3d96-4a5d-9845-1f16f962aac8` failed the malformed-surrogate case. The compiled Node test contained `[?]` instead of the intended unpaired high surrogate in brackets. Construct those code units at runtime and assert their numeric values before the unchanged rejection checks.
 
+- **2026-12-13 — corrections verified** — Focused production and fixture JVM and JS suites passed with fixture coverage (`3d30828b-9904-4b2f-a0d7-0263c3d67ca9`). Capture `700ae9c0-2388-4915-8c47-bfbc26516ca1` passed the full local checks on the source committed as `762b8ff47`. The isolated Finance control (`65f8fe98-1958-420b-876c-9a09c880b11c`) rejected the nonliteral placeholder at offset 4 of `diners_club[0]`. The reviewer closed all three original findings.
+- **2026-12-13 — review follow-up** — The reviewer identified a P3 bypass for future postcode references. The resolver expands dictionary references before the provider checks for digit placeholders. Reject unclassified references such as `#{city_prefix}(?=bad)bad` before the inventory skips digit templates. Keep `#####` and `#{4}?` valid. No dictionary edits are required.
+
 ## Task 9: Isolate JVM class-generation APIs
 
 - **Status:** pending
