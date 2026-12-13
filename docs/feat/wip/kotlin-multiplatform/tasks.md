@@ -289,6 +289,8 @@ The user requested leaving CI running, recording the state and committing this c
 
 - **2026-12-13 — CI follow-up** — The [Windows host check](https://github.com/serpro69/kotlin-faker/actions/runs/49114868622/job/151083538363) on the evidence-only commit passed all Task 6 cases but timed out in the existing Task 5 Node projection check (3.402 seconds against Mocha's two-second default). The dedicated JS job passed. Set a ten-second timeout for core Node cases only, keeping every payload assertion, required case and coverage check. Local `:kotlin-faker:jsNodeTest --rerun --info` (`146ac6fa-58c0-412c-b431-439f41ab4059`) confirmed `--timeout 10s` on the actual runner and 26 passing cases. Core formatting passed in `f533d2df-5068-45fd-9a60-3ec21725510c`.
 
+- **2026-12-13 — CI follow-up** — [Windows run 49116707632](https://github.com/serpro69/kotlin-faker/actions/runs/49116707632/job/151089269827) passed the Node check, then the existing music integration heuristic rejected the literal title `Sweet Sweet` from `smashing_pumpkins.yml` line 330. Allow only that title for `smashingPumpkins.songs`. The deterministic regression also checks a different repeated title, a different method and another provider. Production generation and dictionary data are unchanged.
+
 ## Task 7: Port uniqueness with Kotlin Regex exclusions
 
 - **Status:** pending
