@@ -16,6 +16,18 @@ TARGETS = {
 
 # A partial XML report must not pass just because an unrelated common case ran.
 REQUIRED_CORE_CASES = {
+    "io.github.serpro69.kfaker.runtime.RandomUtilitiesTest": (
+        "uuidUsesSixteenBytesInOrderWithOnlyVersionAndVariantReplaced",
+        "rangedSlicesDrawSizeThenStartThenShuffleTheWholeInput",
+        "slicesRespectInputOrderViewsAndInclusiveEndpoints",
+        "unavailableSlicesFailBeforeBoundaryOrShuffleDraws",
+    ),
+    "io.github.serpro69.kfaker.helper.InternetUtilitiesTest": (
+        "macPrefixesUseOneBoundedDrawPerMissingByte",
+        "invalidMacPrefixesFailBeforeAnyDraw",
+        "domainLabelsUseExplicitMappingsAndAsciiWordCharacters",
+        "generatedEmailNamesFoldOnlyAsciiAndSuppliedNamesSkipGeneration",
+    ),
     "io.github.serpro69.kfaker.CommonFakerConfigTest": (
         "builderDefaultsAndChangesAreSnapshottedAtBuildTime",
         "dslAndFluentBuilderKeepSeededOwnersIndependent",

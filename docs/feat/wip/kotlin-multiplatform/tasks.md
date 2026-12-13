@@ -12,7 +12,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–9, 25, 26 and 31 are complete. Task 10 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–9, 25, 26 and 31 are complete. Task 10 is in progress. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -397,7 +397,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 10: Port UUID, collections and text utilities
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -406,10 +406,19 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 10.1 Finish common UUID/collection sampling and shuffle components, specifying UUID version/format and ordering.
-- [ ] 10.2 Replace JVM formatting and ambiguous owned text operations in Internet/helper paths while retaining explicit transliteration.
-- [ ] 10.3 Audit money/formatting consumers for controlled randomness; keep JVM adapters calling the same common functions.
+- [x] 10.1 Finish common UUID/collection sampling and shuffle components, specifying UUID version/format and ordering.
+- [x] 10.2 Replace JVM formatting and ambiguous owned text operations in Internet/helper paths while retaining explicit transliteration.
+- [x] 10.3 Audit money/formatting consumers for controlled randomness; keep JVM adapters calling the same common functions.
 - [ ] 10.4 Execute actual production utility tests on all targets for UUID/range/order/MAC/Unicode invariants and equal vectors.
+
+### Execution context
+
+- **2026-12-13 — observed** — Clean start at `62033679c`. Task 6 already supplies inclusive ranges, byte ordering and descending Fisher–Yates. JVM `RandomService` chooses slice boundaries before shuffling and hashes masked UUID bytes. `RandomProvider` wraps those service calls with existing uniqueness keys. Keep the public signatures, injected source dispatch and owner stream.
+- **2026-12-13 — explicitly accepted** — The user chose lowercase v4 UUIDs from the same 16 bytes and preservation of Russian transliteration, including omission of ы and Ы. The user authorized committing and pushing Task 10 to `feat/kmp_support` for PR #290 CI.
+- **2026-12-13 — approach** — First extract UUID and collection operations with shared tests. Then port Internet text and MAC helpers, audit formatting consumers and require the new cases in runner reports. Tasks 30 and 28 own the common facade and provider moves.
+- **2026-12-13 — explicitly accepted** — The user chose ASCII lowercasing for generated email names, preserving all other characters and the casing of caller-supplied names.
+- **2026-12-13 — audit** — `Money.amount` already uses the owner's inclusive Int range for the amount and optional hundredths, then resolves its lazy currency symbol. IPv4 and IPv6 call the same service. MAC uses one bounded draw per missing byte. The JVM regression interleaves ordinary and unique UUIDs, a prefixed MAC, a supplied domain, a money amount and two raw words. No new random source or JVM API signature is needed.
+- **2026-12-13 — verified locally** — Focused JVM tests, common metadata and formatting passed in `cb1bdd97-630d-480f-834f-f360ed4cbaaf`. Python 3.12 verifier controls and `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata :kotlin-faker:apiCheck :kotlin-faker:spotlessCheck` passed in `1fe9eb16-fb02-42eb-9be2-9d8b39ac8d7a`. Both JVMs passed 4,553 cases each. Node and headless Brave passed 57 each. All four reports include the eight new common cases. JVM Kover measured 793/793 common lines and 489/489 branches, including 130 lines and 58 branches in the new utilities.
 
 ## Task 11: Port birth dates and random timestamps
 
