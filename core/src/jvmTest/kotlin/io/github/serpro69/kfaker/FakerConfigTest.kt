@@ -111,6 +111,21 @@ class FakerConfigTest : DescribeSpec() {
             owner.random.nextLong() shouldBe 7960286522194355700L
         }
 
+        it("keeps class settings independent while each factory uses the correct stream") {
+            class Item(val id: Long)
+            val config = fakerConfig { randomSeed = 0 }
+            val owner = Faker(config)
+            val fixed = owner.randomClassProvider { namedParameterGenerator("id") { 77L } }
+            val generated = owner.randomClassProvider()
+            val standalone = randomClassProvider(config)
+            fixed.randomClassInstance<Item>().id shouldBe 77L
+            generated.randomClassInstance<Item>().id shouldBe -2152535657050944081L
+            owner.random.nextLong() shouldBe 7960286522194355700L
+            standalone.randomClassInstance<Item>().id shouldBe -2152535657050944081L
+            randomClassInstance<Long>(config) shouldBe 7960286522194355700L
+            config.random.nextLong() shouldBe 487617019471545679L
+        }
+
         it("interleaved owners advance a shared injected source in call order") {
             val supplied = Random(42)
             val expected = Random(42)
@@ -119,6 +134,8 @@ class FakerConfigTest : DescribeSpec() {
             val second = Faker(config)
             first.random.nextInt(17) shouldBe expected.nextInt(17)
             second.random.nextLong() shouldBe expected.nextLong()
+            first.randomClassProvider().randomClassInstance<Long>() shouldBe expected.nextLong()
+            randomClassProvider(config).randomClassInstance<Long>() shouldBe expected.nextLong()
             randomClassInstance<Long>(config) shouldBe expected.nextLong()
             config.random.nextInt() shouldBe expected.nextInt()
             first.random.nextDouble() shouldBe expected.nextDouble()
@@ -189,8 +206,9 @@ class FakerConfigTest : DescribeSpec() {
             faker.name
             faker.address
             faker.random.nextLong() shouldBe -2152535657050944081L
-            faker.randomClass.copy().randomClassInstance<Long>() shouldBe 7960286522194355700L
-            faker.randomClass.new().randomClassInstance<Long>() shouldBe 487617019471545679L
+            val classes = faker.randomClassProvider()
+            classes.copy().randomClassInstance<Long>() shouldBe 7960286522194355700L
+            classes.new().randomClassInstance<Long>() shouldBe 487617019471545679L
             faker.person.birthDate(30, LocalDate.of(2025, 5, 1))
             faker.random.nextLong() shouldBe 3207296026000306913L
         }

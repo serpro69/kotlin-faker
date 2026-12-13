@@ -94,7 +94,7 @@ gradle.projectsEvaluated {
         }
         // Signature generation is outside these dev/snapshot tests. Do not load user signing keys.
         p.tasks.withType(Sign).configureEach { signatory = null }
-        // Negative controls exercise common code; the following production job runs full JVM suites.
+        // Controls exercise common code and its Java builder bridge. Production runs full JVM suites.
         if (commonTests[p.projectDir.absolutePath]) {
             p.tasks.withType(Test).configureEach {
                 filter.setIncludePatterns(commonTests[p.projectDir.absolutePath] as String[])
@@ -148,6 +148,10 @@ def exercise_build(root: Path, target: str) -> None:
         def run(label, arguments, expected=None, blocked_paths=()):
             selected = {str(source.parents[2]): sorted(common_test_classes(source.parents[2]))
                         for source in candidate.rglob("src/commonTest/kotlin")}
+            if target == "coverage":
+                # Kotlin calls the companion directly. Only Java calls the @JvmStatic builder
+                # bridge that Kover attributes to the shared FakerConfig.kt source.
+                selected[str(candidate / "core")].append("io.github.serpro69.kfaker.FakerConfigTestJava")
             (candidate / "control-common-tests.json").write_text(json.dumps(selected))
             command = [str(candidate / "gradlew"), "--console=plain", "--no-build-cache",
                        "-PsigningKey=", "-PsigningPassword=",

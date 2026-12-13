@@ -73,13 +73,13 @@ This can then be used with standard [Kotest property testing](https://kotest.io/
 
 ### Random Class Instance ARB
 
-It is possible to generate [Random Class Instances](../../wiki/random-class-instance.md) in a similar way:
+On the JVM, import `io.github.serpro69.kfaker.randomClassProvider` and reuse one [class provider](../../wiki/random-class-instance.md) for both generators.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
     it("should generate person with address") {
         val f = Faker()
-        f.randomClass.configure {
+        val classes = f.randomClassProvider {
             namedParameterGenerator("name") { f.name.name() }
             namedParameterGenerator("age") { f.random.nextInt(20, 30) }
             namedParameterGenerator("city") { f.address.city() }
@@ -87,7 +87,7 @@ It is possible to generate [Random Class Instances](../../wiki/random-class-inst
             namedParameterGenerator("streetAddress") { f.address.streetAddress() }
         }
 
-        forAll(Arb.of(f.randomClass::randomClassInstance), Arb.of(f.randomClass::randomClassInstance)) { p: Person, a: Address ->
+        forAll(Arb.of(classes::randomClassInstance), Arb.of(classes::randomClassInstance)) { p: Person, a: Address ->
             p.name.isNotBlank()
             p.age in 20..30
             a.city.isNotBlank()

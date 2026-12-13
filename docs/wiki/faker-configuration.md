@@ -130,11 +130,16 @@ Using a non-default locale will replace the values in _some_ of the providers wi
 !!! info
     A list of all locales, and their corresponding dictionary files, can be found on the [Available Locales](./available-locales.md) page.
 
-## Random Class Instance
+## JVM class generation
 
-[RandomClassInstance](./random-class-instance.md) can also be configured from the `FakerConfig`.
+Move class-generation rules from the old `FakerConfig.Builder.randomClassInstance`
+block into the JVM factory. Import `io.github.serpro69.kfaker.randomClassProvider`
+and keep the returned provider to reuse its settings.
 
-!!! info
-    This configuration takes the least precedence and will be overridden by config set on the `faker.randomProvider` level or on the `randomClassInstance` function level.
-    <br>
-    See [Random Class Instance Configuration](./random-class-instance.md#random-class-instance-configuration) for more details. 
+=== "kotlin :material-language-kotlin:"
+    ```kotlin
+    --8<-- "FakerConfiguration.kt:faker_config_six"
+    ```
+
+See [Random class instance configuration](./random-class-instance.md#random-class-instance-configuration)
+for factory defaults, provider changes and per-call overrides.
