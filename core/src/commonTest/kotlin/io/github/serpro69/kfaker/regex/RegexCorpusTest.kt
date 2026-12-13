@@ -5,6 +5,7 @@ import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
 import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -15,6 +16,24 @@ import io.github.serpro69.kfaker.random.RandomSampling
 import io.github.serpro69.kfaker.random.RandomWords
 
 internal data class RegexInput(val source: String, val key: String, val input: String, val pattern: String)
+
+// A single representative (0 or A) only proves the grammar for every possible draw if
+// substitutions are literal atoms. A range such as [#-5] could otherwise become [9-5].
+private fun RegexInput.checkSubstitutions() {
+    if (input == pattern) return
+    val changed = input.indices.filterTo(mutableSetOf()) { input[it] != pattern[it] }
+    fun visit(node: RegexNode) {
+        when (node) {
+            is RegexNode.Text -> changed.remove(node.position)
+            is RegexNode.Characters -> Unit
+            is RegexNode.Sequence -> node.children.forEach(::visit)
+            is RegexNode.Alternative -> node.branches.forEach(::visit)
+            is RegexNode.Repetition -> visit(node.body)
+        }
+    }
+    visit(RegexParser(pattern).parse())
+    check(changed.isEmpty()) { "Nonliteral placeholders at $source:$key offsets $changed in $input" }
+}
 
 // Walk the production projections on every target. The fixture also compares each tuple
 // against an independent source inventory, including duplicate patterns.
@@ -56,9 +75,9 @@ internal val regexCorpus: List<RegexInput> by lazy {
 class RegexCorpusTest {
     @Test
     fun everyBundledRegexPatternIsClassifiedAndGeneratesMatchingValues() {
+        regexCorpus.forEach { it.checkSubstitutions() }
         val distinct = regexCorpus.map { it.pattern }.distinct().sorted()
         val syntax = distinct.filter { pattern -> pattern.any { it in "\\[]{}()*+?|.^$" } }.toSet()
-        assertTrue(syntax.isNotEmpty() && syntax.size < distinct.size)
         val literalGenerator = PortableRegex(RandomSampling(RandomWords { error("literal consumed randomness") }))
         var fingerprint = 0xcbf29ce484222325uL
         for (pattern in distinct) {
@@ -78,6 +97,21 @@ class RegexCorpusTest {
         }
         // Reviewed cross-target baseline for syntax choices, independent of literal-only edits.
         assertEquals(0x61af7582c14d505duL, fingerprint)
+        assertEquals(122923, regexCorpus.size)
+        assertEquals(122872, distinct.size)
+        assertEquals(312, syntax.size)
+        assertEquals(122560, distinct.size - syntax.size)
+    }
+
+    @Test
+    fun placeholdersCannotChangeTheGrammarAfterSampling() {
+        for (input in listOf("[#-5]", "a{#}", "[?-F]")) {
+            val pattern = input.replace('#', '0').replace('?', 'A')
+            val failure = assertFailsWith<IllegalStateException> {
+                RegexInput("test.yml", "key", input, pattern).checkSubstitutions()
+            }
+            assertTrue(failure.message.orEmpty().contains("test.yml:key"))
+        }
     }
 
     @Test

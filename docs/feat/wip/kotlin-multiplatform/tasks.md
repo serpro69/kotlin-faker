@@ -352,6 +352,9 @@ The user requested leaving CI running, recording the state and committing this c
 - **2026-12-13 — verified locally** — Focused JVM and JS tests, metadata and API passed (`50551887-b03c-459e-97bd-b14accb50ea1`). Capture `d46d8fdb-2cdb-4bc6-9681-1b192ba4a5eb` passed the Python evidence control, `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` and core runtime dependency reporting. Core ran 4,537 cases on each JVM and 46 each in Node and browser. The regex and template files had 173/173 lines and 217/217 branches covered on JVM.
 - **2026-12-13 — negative control** — In a disposable checkout, adding only `(?=bad)bad` to the English postcode list selected both tests and fidelity in the PR selector. The production JVM `RegexCorpusTest` failed on the unsupported group at position zero (`474d76a9-33fc-4c0b-9e6a-7b22eeb30f61`). The real dictionaries are unchanged.
 
+- **2026-12-13 — review corrections** — The reviewer found two P2 gaps and one P3 CI omission in `33fda3df8`. A JDK 21 check with Kotlin 2.3.21 (`61ae4366-80c7-4dfe-b9e7-8a7aa05beb17`) showed `Pattern.UNICODE_CHARACTER_CLASS` produced native flags 320 and an empty Kotlin options set. Reject Java-only flags in the JVM adapter. A Finance template containing `[#-5]` could pass as `[0-5]` and later expand to `[9-5]`. Check the parsed position of every substitution against literal atoms, keep all four count assertions on every target after semantic validation, and require the new names in both workflows.
+- **2026-12-13 — incremental JS failure** — Capture `3371a8ea-3d96-4a5d-9845-1f16f962aac8` failed the malformed-surrogate case. The compiled Node test contained `[?]` instead of the intended unpaired high surrogate in brackets. Construct those code units at runtime and assert their numeric values before the unchanged rejection checks.
+
 ## Task 9: Isolate JVM class-generation APIs
 
 - **Status:** pending
@@ -444,6 +447,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 - [ ] 27.1 Move common-ready Name/Color/Currency/File/Gender/IdNumber/Measurement/Source providers to common sources using the established runtime.
 - [ ] 27.2 Move StringProvider/CryptographyProvider through the proven generator paths and adapt identical factory registrations.
+  - Preserve Task 8's JVM-only flag rejection when moving StringProvider. Java Pattern flags can be absent from Kotlin's options set. Keep that check behind a JVM boundary and verify with the existing `FakerServiceTest` regression.
 - [ ] 27.3 Add typed invocation coverage and remaining provider-specific semantic assertions; no target convention or new runtime algorithm belongs in this task.
 - [ ] 27.4 Run every listed provider path on all production targets; split any discovered bespoke behavior rather than treating it as a mechanical move.
 

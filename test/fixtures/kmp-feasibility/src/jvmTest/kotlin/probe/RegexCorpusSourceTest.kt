@@ -40,13 +40,5 @@ class RegexCorpusSourceTest {
             assertEquals(expected, actual[expected.source to expected.key], expected.source + ":" + expected.key)
         }
         assertEquals(actual.keys, expectedLocations)
-
-        // Preserve the reviewed inventory baseline separately from the live production corpus.
-        val distinct = regexCorpus.map { it.pattern }.toSet()
-        val syntax = distinct.count { pattern -> pattern.any { it in "\\[]{}()*+?|.^$" } }
-        assertEquals(122923, rows.size)
-        assertEquals(122872, distinct.size)
-        assertEquals(312, syntax)
-        assertEquals(122560, distinct.size - syntax)
     }
 }

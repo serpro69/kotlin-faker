@@ -20,7 +20,8 @@ Provides functionality for generating strings from templates.
 
 ## Generating from a pattern
 
-`regexify` accepts a pattern string or a Kotlin `Regex` with no options. For example,
+`regexify` accepts a pattern string or a Kotlin `Regex` with no options.
+On the JVM, this also excludes flags on a converted Java `Pattern`. For example,
 `faker.string.regexify("""(AB|CD)-[0-9]{3}""")` can generate `CD-718`.
 Unsupported syntax and nonempty options raise `IllegalArgumentException` before
 generation consumes any randomness. Pattern errors include a UTF-16 offset and a reason.

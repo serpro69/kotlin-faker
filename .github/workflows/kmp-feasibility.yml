@@ -118,10 +118,13 @@ jobs:
               'supportedGrammarProducesIndependentRegexMatches',
               'parsingAndLiteralNodesDoNotConsumeRandomness',
               'choicesRepetitionAndClassOrderHaveSpecifiedConsumption',
+              'everyShorthandIndexUsesTheDocumentedAlphabet',
+              'regexOverloadRejectsOptionsBeforeDrawing',
               'repetitionAndAlphabetBoundsAreInclusive',
               'unsupportedOrMalformedPatternsFailBeforeAnyDraw',
               'parserAndOutputLimitsFailBeforeAnyDraw',
               'everyBundledRegexPatternIsClassifiedAndGeneratesMatchingValues',
+              'placeholdersCannotChangeTheGrammarAfterSampling',
               'cryptographyLengthsAndPreprocessingLiteralsArePreserved',
           }
           for task in os.environ['PROBE_REPORTS'].split():

@@ -55,9 +55,15 @@ class StringProvider internal constructor(fakerService: FakerService) :
 
     /**
      * Generates from [Regex.pattern] using the same portable grammar as the string overload.
-     * @throws IllegalArgumentException before any random draw if [Regex.options] is nonempty
-     *   or the pattern is unsupported.
+     * @throws IllegalArgumentException before any random draw for nonempty [Regex.options],
+     *   Java-only pattern flags or unsupported syntax.
      */
-    fun regexify(regex: Regex) =
-        resolveUniqueValue("regexify") { fakerService.regexGenerator.generate(regex) }
+    fun regexify(regex: Regex): String {
+        // Java Pattern can carry flags (e.g. UNICODE_CHARACTER_CLASS) absent from RegexOption.
+        if (regex.options.isEmpty()) {
+            val flags = regex.toPattern().flags()
+            require(flags == 0) { "Unsupported Java regex flags: $flags" }
+        }
+        return resolveUniqueValue("regexify") { fakerService.regexGenerator.generate(regex) }
+    }
 }

@@ -121,16 +121,21 @@ class PortableRegexTest {
 
     @Test
     fun unsupportedOrMalformedPatternsFailBeforeAnyDraw() {
+        // Incremental Kotlin/JS compilation can replace an unpaired surrogate literal with '?'.
+        val high = buildString { append(0xd800.toChar()) }
+        val low = buildString { append(0xdc00.toChar()) }
+        assertEquals(0xd800, high.single().code)
+        assertEquals(0xdc00, low.single().code)
         val patterns = listOf(
             "(", ")", "[", "[]", "[^]", "[a", "[a-", "[[a]]", "[a&&b]",
             "[z-a]", """[\d-a]""", """[a-\d]""", "[a-\\", "[a-[]",
-            "[\ud800]", "[\ud7ff-\ue000]", "[\u0100-\u0200]", "[^ -~]",
+            "[$high]", "[\ud7ff-\ue000]", "[\u0100-\u0200]", "[^ -~]",
             "\\", "\\q", "\\p{L}", "\\u0041", "\\1", "\\-",
             "^a^", "a\$b", "(a$)", "^*", "*a", "+a", "?a", "{1}a", "a}", "a]",
             "a{}", "a{,2}", "a{2,}", "a{3,2}", "a{2", "a{2,3", "a{2x}",
             "a{4097}", "a{999999999999999999999}", "a??", "a*?", "a++",
             "(?=a)", "(?!a)", "(?<=a)", "(?<x>a)", "(?i:a)", "(?>a)", "(?",
-            "\ud800", "\ud800a", "\udc00", "good|(?=bad)",
+            high, high + "a", low, "good|(?=bad)",
         )
         val generator = PortableRegex(RandomSampling(RandomWords { error("random consumed before rejection") }))
         for (pattern in patterns) {
