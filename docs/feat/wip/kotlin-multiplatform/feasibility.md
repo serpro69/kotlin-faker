@@ -1,11 +1,11 @@
 # KMP feasibility evidence
 
-Execution evidence for completed Tasks 1–4, 25 and 26. Work began on 2026-11-23 at
+Execution evidence for completed Tasks 1–4, 25, 26 and 31. Work began on 2026-11-23 at
 `9a3844298b58c45d60e01d39cc72694163fcbdd1`; each section records its own candidate
 and verification, with review coverage and limits recorded per task. The mechanism
 feasibility milestone and production target setup are complete. Corrected Task 26
 production and PR checks passed; historical failures below retain their provenance.
-Production extraction awaits Task 31's required checks, coverage and release guards.
+Task 31 verified the required checks, coverage and release guards for extraction.
 
 Detailed [sampling](#task-25-controlled-seeded-operations) and
 [regex](#task-3-portable-regex-generation) specifications/evidence appear below;
@@ -1273,8 +1273,8 @@ and [Gradle 8.14.3 Maven publishing](https://docs.gradle.org/8.14.3/userguide/pu
 
 ## Task 31 — required checks and migration controls
 
-Implementation is in progress; hosted evidence and independent review closure are
-still required before this task is complete.
+Completed on 2026-12-13. See the [hosted evidence](#task-31-hosted-verification-on-2026-12-13)
+and review outcome below.
 
 The root `kmpJvmCheck`, `kmpJsCheck`, `kmpIosCheck` and `kmpCoverageCheck` tasks
 select every project applying `faker-multiplatform-conventions`. The first runs
@@ -1345,10 +1345,44 @@ only inside the disposable fixture so it does not load local signing keys.
 Separate invocation logs are retained under `build/kmp-controls/evidence`; none
 of these checks uploads artifacts or creates a release tag.
 
-Local production evidence so far: `ad16ca5f-e685-4fc4-8e73-22ec7d056afa` passed
+In the November checkpoint, local capture `ad16ca5f-e685-4fc4-8e73-22ec7d056afa` passed
 `kmpCoverageCheck` and both 4,423-case JVM suites;
 `1207e9db-e740-44f5-b7c1-75ec848ec617` passed Node/browser tests, repository API
 checks and formatting; `c12e38dd-7db3-4a7b-bcf0-37d6102d9db6` passed the evidence
-verifier's negative controls. The production target/coverage jobs and isolated
-controls subsequently passed. The current CI state, scheduler cancellations and
-remaining acceptance work are recorded in the [Task 31 resume checkpoint](tasks.md#resume-checkpoint--2026-11-23).
+verifier's negative controls. The [November checkpoint](tasks.md#resume-checkpoint--2026-11-23)
+records the scheduler cancellations. The [December verification record](tasks.md#verification-resumed-on-2026-12-13)
+tracks the rebase, Windows assertion failure, corrections and review.
+
+### Task 31 hosted verification on 2026-12-13
+
+[PR run 49101727426](https://github.com/serpro69/kotlin-faker/actions/runs/49101727426)
+passed all 20 jobs at `8b463cc5fa0b359c116b0ec2a57d4190584f0ae0`.
+The checkout was GitHub's merge commit `8d347847df39ba65564c151c31ee5697b68d8f02`.
+Its tree `6d765c99c509c2cd1bd176812db6efad1ce130ba` matches the feature head.
+Maven Central returned HTTP 429 during dependency resolution for API validation,
+production JS and the JVM/web consumer in attempt 1. Only failed jobs and their
+dependents were rescheduled. The JS evidence comes from artifact `16671507613`
+in attempt 2. The earlier artifact `16670812254` records the dependency failure.
+
+| Check | Result |
+| --- | --- |
+| Production core | 4,425 passing cases on each of JVM 11 and 21. Each JVM, Node, headless Chrome and the Arm64 iOS simulator executed the three required shared cases once. All five injected failures produced the expected XML. |
+| Apple builds | Xcode 26.0.1. Production and probe consumer logs confirm common metadata compilation and device linking. Both probe compilers also linked device binaries. Runtime tests used the simulator. |
+| Dictionary fidelity | 258 passing probe cases, including 28 on each iOS compiler, plus 25 passing published-consumer cases, including five on iOS. |
+| Coverage | The only handwritten common source file had 12/12 instructions and 1/1 line covered on JVM, with zero branches. Injecting untested code failed on one missed line and two missed branches. Removal restored success. |
+| Publication controls | The guard rejected all 72 inventoried paths and the root wrapper. Direct Maven and both NMCP calls failed independently. Skipped uploads and cache attempts could not enable tagging. Development and snapshot staging produced a JVM JAR and BOM POM. |
+
+Capture `f7c8bd14-613e-4bf7-9bf3-40f0be8ddb84` checked the downloaded XML,
+Kover counters and rejection list. Full Gradle checks passed on Ubuntu, Windows
+and macOS, as did API validation, docs, native-image build and smoke tests,
+[Final PR results](https://github.com/serpro69/kotlin-faker/actions/runs/49101727426/job/151048464369)
+and [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49101727458).
+
+The isolated code reviewer approved the 20-file change from `12c5792e6` to
+`8b463cc5f` after checking the fixes, XML, task logs and final job results.
+The external Claude reviewer also approved after inspecting the original diff,
+corrections and selected hosted evidence. Its final pass used log excerpts.
+PAL omitted the raw read trace, so external file coverage is self-reported.
+The [task record](tasks.md#verification-resumed-on-2026-12-13) assigns follow-ups
+for future shared test discovery and files missing from coverage reports.
+Remote publication and release tagging remain disabled.
