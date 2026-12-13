@@ -78,7 +78,11 @@ class DictionaryResolverTest {
         fun generate(vararg preload: String): List<String> {
             val draws = listOf(1, 0, 2, 1).iterator()
             val resolver = DictionaryResolver("ja", RandomOperations { draws.next() })
-            for (source in preload) resolver.view(CREATURE, source)
+            for (source in preload) {
+                val category = Category.ofName(source)
+                assertEquals(source.uppercase(), category.name)
+                resolver.view(CREATURE, category.lowercase())
+            }
             val results = listOf(
                 resolver.resolve(CREATURE, "cat", "breed"),
                 resolver.resolve(CREATURE, "dog", "name"),
@@ -122,6 +126,12 @@ class DictionaryResolverTest {
         assertEquals("33", fr.resolve(PHONE_NUMBER, "country_code"))
         assertEquals("201", fr.resolve(PHONE_NUMBER, "area_code"))
         assertEquals("06########", fr.resolve(CELL_PHONE, "formats"))
+        val swiss = DictionaryResolver("fr-CH", first)
+        assertEquals("02########", swiss.resolve(PHONE_NUMBER, "formats"))
+        assertEquals("33", swiss.resolve(PHONE_NUMBER, "country_code"))
+        assertEquals("201", swiss.resolve(PHONE_NUMBER, "area_code"))
+        assertEquals("#####.######", swiss.resolve(CELL_PHONE, "formats"))
+        assertEquals("090-####-####", DictionaryResolver("ja-JP", first).resolve(CELL_PHONE, "formats"))
         assertEquals("###-###-####", DictionaryResolver("no", first).resolve(CELL_PHONE, "formats"))
         assertEquals(" та ", DictionaryResolver("uk", first).resolve(SEPARATOR, "separator"))
         assertEquals(" & ", fr.resolve(SEPARATOR, "separator"))
@@ -149,7 +159,12 @@ class DictionaryResolverTest {
     @Test
     fun missingAndMalformedLookupsFailExplicitly() {
         val resolver = DictionaryResolver("en", first)
-        assertFailsWith<IllegalArgumentException> { DictionaryResolver("pe", first).view(NAME) }
+        val unknown = DictionaryResolver("eo", first)
+        for (category in listOf(ADDRESS, PHONE_NUMBER, CELL_PHONE, CURRENCY_SYMBOL, SEPARATOR)) {
+            val error = assertFailsWith<IllegalArgumentException> { unknown.resolve(category, "key") }
+            assertTrue("'eo'" in error.message.orEmpty())
+            assertTrue("$category/key" in error.message.orEmpty())
+        }
         assertFailsWith<IllegalArgumentException> { resolver.view(CUSTOM) }
         assertFailsWith<UnsupportedOperationException> { resolver.raw(NAME) }
         assertFailsWith<UnsupportedOperationException> { resolver.raw(NAME, "a", "b", "c", "d") }

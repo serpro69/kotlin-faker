@@ -1,5 +1,10 @@
 package probe
 
+import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
+import io.github.serpro69.kfaker.dictionary.payload.generatedExpectations
+import io.github.serpro69.kfaker.dictionary.payload.localeLayers
+import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
+import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -12,11 +17,6 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
-import io.github.serpro69.kfaker.dictionary.payload.generatedExpectations
-import io.github.serpro69.kfaker.dictionary.payload.localeLayers
-import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
-import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 
 class PayloadTest {
     @Test

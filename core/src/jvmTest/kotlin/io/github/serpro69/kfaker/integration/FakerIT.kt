@@ -1,13 +1,13 @@
 package io.github.serpro69.kfaker.integration
 
 import io.github.serpro69.kfaker.Faker
+import io.github.serpro69.kfaker.dictionary.payload.localeLayers
 import io.github.serpro69.kfaker.faker
 import io.github.serpro69.kfaker.fakerConfig
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import io.github.serpro69.kfaker.dictionary.payload.localeLayers
 import kotlin.reflect.KFunction
 import kotlin.reflect.KProperty
 import org.junit.jupiter.api.assertDoesNotThrow

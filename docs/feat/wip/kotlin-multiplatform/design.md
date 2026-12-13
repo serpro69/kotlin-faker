@@ -89,11 +89,11 @@ At the Task 5 runtime cutover, remove `locales/**` YAML and generated JSON from 
 
 ### Resolution and locale fallback
 
-Preserve default English data, base-locale overlays, exact-locale overlays, category aliases, child categories, nested keys and cross-category references. Normalize underscore/hyphen locale spelling consistently. The precedence is default English, then base locale, then exact locale; preserve the existing category-specific behavior for phone numbers, cell phones, currency symbols and separators using characterization cases.
+Preserve default English data, base-locale overlays, exact-locale overlays, category aliases, child categories, nested keys and cross-category references. Normalize underscore/hyphen locale spelling consistently. Apply English defaults, then base language, then exact locale. Within that order, merge landline fields individually, replace a cell phone object as a unit and select currency symbols and separators from locale-wide sources.
 
 Replace classloader access with generated lookup by logical resource key. Replace `Matcher`, `StringBuffer`, `toPattern`, `EnumMap` and Java collection helpers with common implementations. Expression parsing must preserve category context for each substitution and must not require the corresponding domain provider class to be installed.
 
-Partial locales remain supported by fallback. An unknown locale or missing required default resource fails with the locale/category/key in the error. Migration must not silently repair or discard dictionary entries to make a target pass; discrepancies are recorded and resolved explicitly. The current resolver accepts one to three key components and documents incomplete third-level localized merging. Task 1 characterizes real inputs and Task 5 records whether affected calls require a scoped fix; this design does not claim existing arbitrary-depth merging.
+Partial locales remain supported by fallback. An unknown locale or missing required default resource fails with the locale/category/key in the error. On 2026-12-13 the user confirmed consistent rejection of unknown locales and exact-locale, base-language, then English lookup for all providers, including regional phone data. Migration must not silently repair or discard dictionary entries to make a target pass. The common resolver accepts one to three key components. [Task 5](feasibility.md#resolution-decisions-on-2026-12-13) records the third-level merge correction and the treatment of YAML coercions.
 
 ### Seeded randomness
 

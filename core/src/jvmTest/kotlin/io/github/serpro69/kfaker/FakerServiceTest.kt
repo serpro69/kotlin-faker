@@ -7,8 +7,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategoryData
 import io.github.serpro69.kfaker.dictionary.payload.DictionaryResources
 import io.github.serpro69.kfaker.dictionary.payload.EmbeddedDictionaries
 import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
 import io.github.serpro69.kfaker.exception.DictionaryKeyNotFoundException
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.throwables.shouldThrow
@@ -30,6 +28,8 @@ import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.string.shouldNotContain
 import java.util.Locale
 import java.util.Random
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 
 val random = Random()
 

@@ -1,6 +1,9 @@
 package probe
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
+import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
+import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,9 +11,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import org.yaml.snakeyaml.Yaml
-import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
-import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
-import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 
 class PayloadSourceTest {
     @Test

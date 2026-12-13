@@ -1406,6 +1406,14 @@ Phone and cell phone share a source, with separate projections. Landline fields
 inherit missing defaults. A localized cell phone object replaces the whole
 previous object. Currency symbol and separator come from locale-wide sources.
 
+On 2026-12-13 the user chose consistent failure for unknown locales, including
+the special categories that previously returned English values for `eo`.
+Known partial locales retain English fallback after base lookup. This also
+removes two old shortcuts in phone lookup. For `fr-CH`, the exact landline
+format takes precedence, the country code comes from French (`33`) and an
+absent area code comes from English. For `ja-JP`, the Japanese base supplies
+the cell format. The former JVM path skipped those base category files.
+
 The old merge dropped missing third-level keys when a localized object
 replaced a default nested map. The input audit found no current example of
 this partial third-level override. A controlled `educator.tertiary.degree`
