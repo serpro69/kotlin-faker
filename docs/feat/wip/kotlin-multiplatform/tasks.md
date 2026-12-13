@@ -12,7 +12,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–10, 25, 26 and 31 are complete. Task 11 is in progress. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–11, 25, 26 and 31 are complete. Task 12 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -430,7 +430,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 11: Port birth dates and random timestamps
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Tasks 6, 9
 - **Size:** M
 - **Can run in parallel with:** —
@@ -442,7 +442,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 11.1 Record common date/timestamp return shapes, offsets, precision, bounds and clock defaults before changing signatures.
 - [x] 11.2 Implement common Person/date operations with explicit reference times and JVM adapters to those actual components.
 - [x] 11.3 Adapt the Task 9 JVM class-generation facade and conversion helpers, recording API-baseline/migration changes.
-- [ ] 11.4 Execute actual common age/leap-day/bounds/offset cases with equal seeded outputs on all Task 26 targets.
+- [x] 11.4 Execute actual common age/leap-day/bounds/offset cases with equal seeded outputs on all Task 26 targets.
 
 ### Execution context
 
@@ -455,6 +455,11 @@ The user requested leaving CI running, recording the state and committing this c
 
 - **2026-12-13 — coverage** — The first full run after the Java correction (`824bfb80-c594-4562-afa1-a192d1b80a51`) missed one branch for a reference beyond year 999999. A Java caller now tests that JVM-only input and the next seeded word. The corrected run (`c45f2efb-60da-4c37-8a9c-646c442c05d1`) passed both JVMs, JS, common metadata, repository tests, API, formatting, CLI and verifier checks at `996953867`. The [first PR run](https://github.com/serpro69/kotlin-faker/actions/runs/49157377107) stopped in both JS and JVM controls when Maven Central returned HTTP 429 for the build plugins.
 - **2026-12-13 — review corrections** — The isolated reviewer identified two compatibility issues. Java conversion can exceed the local date range. Both JDKs reproduced the documented `DateTimeException` for the earliest instant and for an eastward offset at the last UTC second of year 999999999 (`4ad86256-0ff6-40c7-93e3-e9933f7fb85d`). Global exclusions match `candidate.toString()`. The user explicitly chose the prior ISO offset representation for generated timestamps. The common formatter retains zero-second omission and distinguishes values beyond the range of a shifted instant.
+
+- **2026-12-13 — corrections verified** — The new exclusion test used the wrong DSL receiver (`13fa2419-8f03-455c-962d-6e88d8ac7edd`). Registering exclusions via `faker.unique.configuration` fixed compilation. Python verifier controls and `-PkotlinFaker_enableCli kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test :cli-bot:check` passed with the corrections (`a4e5810b-9d75-41e0-bc92-3e28ba257d84`). The [timestamp migration guide](../../../pages/data-provider/core/random.md#timestamps) explains the function exclusion key change from `RANDOM_SUBSET` to `RANDOM_DATE`.
+- **2026-12-13 — target evidence** — [PR #290 run 49158064754](https://github.com/serpro69/kotlin-faker/actions/runs/49158064754) tested merge `0cb9a43fb` with the same tree `d4e9ac80863f3afdaeb6f447d719acb21d9281b5` as `1c53f44c9`. Downloaded XML and logs confirm all eight shared date cases ran once on each runner, among 4,569 core cases per JDK and 66 each in Node, Chrome and the iOS Arm64 simulator. Common metadata compilation and device linking ran. JVM Kover covered 812/812 common lines and 511/511 branches, including 18 lines and 22 branches in Person and FakerTimestamp. JS and iOS establish execution only (`80a1180d-e5ae-490b-b40b-2fc3fcdfaf9e`, `33c3e499-c681-43f8-aee0-f9faa477983b`). The [native CLI job](https://github.com/serpro69/kotlin-faker/actions/runs/49158064754/job/151221366966) compiled and passed verbose list and lookup checks.
+
+- **2026-12-13 — complete** — All 20 jobs passed on the corrected revision, including the three full host checks and final aggregation. [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49158064774) also passed. The isolated code reviewer approved `1ab4f4830..1c53f44c9` after reviewing both fixes and hosted reports. No findings or evidence requests remain. PAL was unavailable for external review. Task 12 is next. Publication and release tags remain gated.
 
 ## Task 12: Port locale-aware random strings
 
