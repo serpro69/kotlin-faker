@@ -107,6 +107,7 @@ class RandomService internal constructor(
             } else emptyList()
         val numChars = if (numericalChars) numericCharset else emptyList()
         val chars = (mainChars + auxChars + idxChars + punctChars + numChars)
+        if (chars.isEmpty()) throw NoSuchElementException("No characters for locale $locale")
         return List(length) { randomValue(chars) }.joinToString("")
     }
 
@@ -222,12 +223,18 @@ class RandomService internal constructor(
     }
 
     private fun <T> Collection<T>.randomFromToIndices(s: Int): Pair<Int, Int> {
+        if (isEmpty() || s > size) {
+            throw NoSuchElementException("Cannot select size $s from a collection of size $size")
+        }
         if (s > 0) {
             val start = random.nextInt(0, size - s + 1)
-            return start to start + s
+            return start to (start + s)
         }
         val start = random.nextInt(0, size)
-        val end = if (size == Int.MAX_VALUE) nextInt(start, size) else random.nextInt(start, size + 1)
+        // Shift both endpoints down when the exclusive upper bound would overflow.
+        val end =
+            if (size == Int.MAX_VALUE) random.nextInt(start - 1, size) + 1
+            else random.nextInt(start, size + 1)
         return start to end
     }
 }

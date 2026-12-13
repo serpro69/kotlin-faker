@@ -139,6 +139,20 @@ class FakerConfigTest : DescribeSpec() {
             random.randomSubset(linkedSetOf(1, 2, 3)) shouldBe emptySet<Int>()
         }
 
+        it("rejects unavailable collection and locale choices before calling a custom source") {
+            val noDraws = object : Random() {
+                override fun nextBits(bitCount: Int): Int = error("unexpected bit draw")
+                override fun nextInt(from: Int, until: Int): Int = error("unexpected range draw")
+                override fun nextInt(until: Int): Int = error("unexpected bounded draw")
+            }
+            val random = Faker(fakerConfig { random = noDraws }).random
+            shouldThrow<NoSuchElementException> { random.randomSublist(emptyList<Int>()) }
+            shouldThrow<NoSuchElementException> { random.randomSubset(setOf(1), 2) }
+            shouldThrow<NoSuchElementException> {
+                random.randomString(length = 1, locale = Locale.ROOT, indexChars = false)
+            }
+        }
+
         it("can select the last element of a maximum-size list without overflowing the end") {
             val input = object : AbstractList<Int>() {
                 override val size = Int.MAX_VALUE
@@ -147,7 +161,7 @@ class FakerConfigTest : DescribeSpec() {
             val last = object : Random() {
                 override fun nextBits(bitCount: Int): Int = error("unexpected bit draw")
                 override fun nextInt(from: Int, until: Int) = until - 1
-                override fun nextInt(until: Int) = until - 1
+                override fun nextInt(until: Int): Int = error("expected a two-argument draw")
             }
             val random = Faker(fakerConfig { random = last }).random
             random.randomSublist(input) shouldBe listOf(Int.MAX_VALUE - 1)
