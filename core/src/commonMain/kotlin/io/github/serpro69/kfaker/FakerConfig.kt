@@ -2,22 +2,22 @@
 
 package io.github.serpro69.kfaker
 
-import io.github.serpro69.kfaker.provider.misc.RandomProviderConfig
 import io.github.serpro69.kfaker.runtime.GenerationConfiguration
+import kotlin.jvm.JvmName
+import kotlin.jvm.JvmStatic
 import kotlin.random.Random
 
-/** Configuration for implementations of [AbstractFaker]. */
+/** Shared locale, random source and uniqueness settings for Faker instances. */
 class FakerConfig
 private constructor(
     val locale: String,
     random: Random,
     randomSeed: Long?,
     val uniqueGeneratorRetryLimit: Int,
-    internal val randomProviderConfig: RandomProviderConfig?,
 ) {
     private val generation = GenerationConfiguration(locale, randomSeed, random)
 
-    /** Direct reads and standalone [randomClassInstance] calls share this advancing stream. */
+    /** Direct reads and standalone generators share this advancing stream. */
     val random: Random by lazy { generation.newRandom() }
 
     /** Each seeded Faker owns its stream independently of standalone calls. */
@@ -43,7 +43,6 @@ private constructor(
         var random: Random = Random.Default
         var randomSeed: Long? = null
         var uniqueGeneratorRetryLimit = 100
-        private var randomProviderConfig: RandomProviderConfig? = null
 
         fun withLocale(locale: String): Builder {
             this.locale = locale
@@ -65,26 +64,11 @@ private constructor(
             return this
         }
 
-        fun build() =
-            FakerConfig(
-                locale,
-                random,
-                randomSeed,
-                uniqueGeneratorRetryLimit,
-                randomProviderConfig,
-            )
-
-        fun randomClassInstance(configurator: RandomProviderConfig.() -> Unit) {
-            randomProviderConfig?.apply(configurator)
-                ?: run { randomProviderConfig = RandomProviderConfig().also(configurator) }
-        }
+        fun build() = FakerConfig(locale, random, randomSeed, uniqueGeneratorRetryLimit)
     }
 }
 
-/**
- * Applies the the [block] function to [ConfigBuilder] and returns as an instance of [FakerConfig]
- * from that builder.
- */
+/** Builds a configuration by applying [block] to a fresh builder. */
 fun fakerConfig(block: ConfigBuilder): FakerConfig = FakerConfig.Builder().apply(block).build()
 
 /**

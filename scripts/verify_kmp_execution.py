@@ -16,6 +16,10 @@ TARGETS = {
 
 # A partial XML report must not pass just because an unrelated common case ran.
 REQUIRED_CORE_CASES = {
+    "io.github.serpro69.kfaker.CommonFakerConfigTest": (
+        "builderDefaultsAndChangesAreSnapshottedAtBuildTime",
+        "dslAndFluentBuilderKeepSeededOwnersIndependent",
+    ),
     "io.github.serpro69.kfaker.regex.PortableRegexTest": (
         "seededRegexResultsMatchIndependentReference",
         "supportedGrammarProducesIndependentRegexMatches",

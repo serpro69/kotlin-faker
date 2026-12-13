@@ -1,11 +1,11 @@
 package io.github.serpro69.kfaker.provider.misc
 
-import io.github.serpro69.kfaker.FakerConfig
+import io.github.serpro69.kfaker.Faker
 import io.github.serpro69.kfaker.fakerConfig
 import io.github.serpro69.kfaker.provider.misc.DefaultValuesStrategy.PICK_RANDOMLY
 import io.github.serpro69.kfaker.provider.misc.DefaultValuesStrategy.USE_DEFAULTS
-import io.github.serpro69.kfaker.random
 import io.github.serpro69.kfaker.randomClassInstance
+import io.github.serpro69.kfaker.randomClassProvider
 import io.kotest.assertions.throwables.shouldNotThrow
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
@@ -18,6 +18,7 @@ import io.kotest.matchers.string.shouldHaveLength
 import io.kotest.matchers.types.instanceOf
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import java.util.UUID
+import kotlin.random.Random
 import kotlin.reflect.full.declaredMemberProperties
 import org.junit.jupiter.api.assertThrows
 
@@ -108,17 +109,23 @@ class RandomClassProviderTest :
                     testClass.s shouldBe "foobar"
                     testClass.foo.i shouldBe 369
                 }
-                it("should randomly pick between a default and random values") {
-                    val testClass: TestClass =
-                        r.copy()
-                            .also { it.configure { defaultValuesStrategy = PICK_RANDOMLY } }
-                            .randomClassInstance()
-                    (testClass.b ||
-                        testClass.c == 'c' ||
-                        testClass.i == Int.MAX_VALUE ||
-                        testClass.l == Long.MAX_VALUE ||
-                        testClass.s == "foobar" ||
-                        testClass.i == 369) shouldBe true
+                it("uses each PICK_RANDOMLY choice for the corresponding optional parameter") {
+                    val choices = listOf(true, false, true, false, true, false).iterator()
+                    val source = object : Random() {
+                        override fun nextBoolean() = choices.next()
+                        override fun nextBits(bitCount: Int) = 0
+                    }
+                    val provider = RandomClassProvider(fakerConfig { random = source })
+                    val result = provider.randomClassInstance<TestClass> {
+                        defaultValuesStrategy = PICK_RANDOMLY
+                    }
+                    result.b shouldBe true
+                    result.c shouldBe Char.MIN_VALUE
+                    result.i shouldBe Int.MAX_VALUE
+                    result.l shouldBe 0L
+                    result.s shouldBe "foobar"
+                    result.foo.i shouldBe 0
+                    choices.hasNext() shouldBe false
                 }
             }
         }
@@ -735,14 +742,10 @@ class RandomClassProviderTest :
             class Bar(val foo: Foo)
             class Baz(val foo: Foo, val bar: Bar, val test: Int, val nullable: String?)
 
-            val cfg: () -> FakerConfig = {
-                fakerConfig {
-                    randomClassInstance {
-                        typeGenerator { Foo(0) }
-                        nullableTypeGenerator { "nn" }
-                        namedParameterGenerator("test") { 1 }
-                    }
-                }
+            fun configuredProvider() = Faker(fakerConfig { randomSeed = 42 }).randomClassProvider {
+                typeGenerator { Foo(0) }
+                nullableTypeGenerator { "nn" }
+                namedParameterGenerator("test") { 1 }
             }
 
             it("should configure all random instances") {
@@ -761,8 +764,8 @@ class RandomClassProviderTest :
             }
 
             context("precedence") {
-                it("should configure random providers from fakerConfig") {
-                    with(RandomClassProvider(cfg())) {
+                it("should use factory defaults for every generated instance") {
+                    with(configuredProvider()) {
                         randomClassInstance<Bar>().foo.int shouldBe 0
                         randomClassInstance<Baz>().foo.int shouldBe 0
                         randomClassInstance<Baz>().bar.foo.int shouldBe 0
@@ -770,8 +773,8 @@ class RandomClassProviderTest :
                         randomClassInstance<Baz>().nullable shouldBe "nn"
                     }
                 }
-                it("should have defaults if not configured on fakerConfig level") {
-                    with(RandomClassProvider(fakerConfig {})) {
+                it("should have library defaults for an unconfigured factory") {
+                    with(Faker(fakerConfig { randomSeed = 42 }).randomClassProvider()) {
                         randomClassInstance<Bar>().foo.int shouldNotBe 0
                         randomClassInstance<Baz>().foo.int shouldNotBe 0
                         randomClassInstance<Baz>().bar.foo.int shouldNotBe 0
@@ -780,7 +783,7 @@ class RandomClassProviderTest :
                     }
                 }
                 it("should override configuration from RandomProvider level") {
-                    with(RandomClassProvider(cfg())) {
+                    with(configuredProvider()) {
                         configure {
                             typeGenerator { Foo(42) }
                             nullableTypeGenerator { "just a string" }
@@ -794,7 +797,7 @@ class RandomClassProviderTest :
                     }
                 }
                 it("should re-configure random providers") {
-                    with(RandomClassProvider(cfg())) {
+                    with(configuredProvider()) {
                         configure {
                             typeGenerator { Foo(42) }
                             nullableTypeGenerator { "just a string" }
@@ -818,7 +821,7 @@ class RandomClassProviderTest :
                     }
                 }
                 it("should use own configuration on function level") {
-                    with(RandomClassProvider(cfg())) {
+                    with(configuredProvider()) {
                         configure {
                             typeGenerator { Foo(12177) }
                             namedParameterGenerator("test") { 32167 }
@@ -839,7 +842,7 @@ class RandomClassProviderTest :
 
             context("resetting to defaults") {
                 it("should reset configuration to defaults on RandomProvider level") {
-                    with(RandomClassProvider(cfg())) {
+                    with(configuredProvider()) {
                         configure { reset() }
                         randomClassInstance<Bar>().foo.int shouldNotBe 0
                         randomClassInstance<Baz>().foo.int shouldNotBe 0
@@ -849,7 +852,7 @@ class RandomClassProviderTest :
                     }
                 }
                 it("should re-configure random providers") {
-                    with(RandomClassProvider(cfg())) {
+                    with(configuredProvider()) {
                         configure {
                             reset()
                             typeGenerator { Foo(12177) }
@@ -862,45 +865,61 @@ class RandomClassProviderTest :
                         randomClassInstance<Baz>().nullable shouldBe null
                     }
                 }
-                /*            it("should reset configuration to defaults on fakerConfig level") {
-                    val c = cfg()
-                    with(RandomClassProvider(c)) {
-                        configure {
-                            typeGenerator { Foo(12177) }
-                            nullableTypeGenerator<String> { null }
-                        }
-                        c.randomProviderConfig?.reset()
-                        randomClassInstance<Bar>().foo.int shouldNotBe 12177
-                        randomClassInstance<Baz>().foo.int shouldNotBe 12177
-                        randomClassInstance<Baz>().bar.foo.int shouldNotBe 12177
-                        randomClassInstance<Baz>().test shouldNotBe 1
-                        randomClassInstance<Baz>().nullable shouldNotBe null
+                it("resets collection and map generators without changing the factory snapshot") {
+                    class Items(val list: List<Int>, val map: Map<Int, Int>)
+                    val owner = Faker(fakerConfig { randomSeed = 0 })
+                    val provider = owner.randomClassProvider {
+                        collectionElementTypeGenerator { 10 }
+                        mapEntryKeyTypeGenerator { 11 }
+                        mapEntryValueTypeGenerator { 12 }
                     }
-                }*/
+                    provider.reset()
+                    val replay = Faker(fakerConfig { randomSeed = 0 }).random
+                    val generated = provider.randomClassInstance<Items>()
+                    generated.list shouldBe listOf(replay.nextInt())
+                    generated.map shouldBe mapOf(replay.nextInt() to replay.nextInt())
+                    val initial = provider.new().randomClassInstance<Items>()
+                    initial.list shouldBe listOf(10)
+                    initial.map shouldBe mapOf(11 to 12)
+                }
             }
         }
 
+        val defaults: RandomProviderConfig.() -> Unit = {
+            collectionsSize = 3
+            constructorParamSize = 2
+            constructorFilterStrategy = ConstructorFilterStrategy.MAX_NUM_OF_ARGS
+            fallbackStrategy = FallbackStrategy.FAIL_IF_NOT_FOUND
+        }
+        val configProperties: (RandomProviderConfig) -> List<Any?> = {
+            it::class.declaredMemberProperties.map { p -> p.call(it) }
+        }
+
         describe("new instance of RandomClassProvider") {
-            val cfg: () -> FakerConfig = {
-                fakerConfig {
-                    randomClassInstance {
-                        collectionsSize = random.nextInt()
-                        constructorParamSize = random.nextInt()
-                        constructorFilterStrategy = ConstructorFilterStrategy.MAX_NUM_OF_ARGS
-                        fallbackStrategy = FallbackStrategy.FAIL_IF_NOT_FOUND
-                    }
+            it("retains a single snapshot when copying, reconfiguring and starting over") {
+                var calls = 0
+                lateinit var captured: RandomProviderConfig
+                val classes = Faker().randomClassProvider {
+                    captured = this
+                    collectionsSize = ++calls
                 }
+                captured.collectionsSize = 20
+                classes.config.collectionsSize shouldBe 1
+                classes.configure { collectionsSize = 3 }
+                val copy = classes.copy()
+                copy.config.collectionsSize shouldBe 3
+                copy.new().config.collectionsSize shouldBe 1
+                classes.new().config.collectionsSize shouldBe 1
+                calls shouldBe 1
             }
-            val configProperties: (RandomProviderConfig) -> List<Any?> = {
-                it::class.declaredMemberProperties.map { p -> p.call(it) }
-            }
+
             it("should create a new instance") {
-                val rcp = RandomClassProvider(cfg())
+                val rcp = Faker().randomClassProvider(defaults)
                 rcp shouldNotBeSameInstanceAs rcp.new()
             }
-            it("should have same configuration as defined on fakerConfig level") {
-                val c = cfg()
-                with(RandomClassProvider(c)) {
+            it("should have same configuration as defined by the factory") {
+                val initial = RandomProviderConfig().apply(defaults)
+                with(Faker().randomClassProvider(defaults)) {
                     configure {
                         reset()
                         collectionsSize = 100
@@ -912,14 +931,13 @@ class RandomClassProviderTest :
                         typeGenerator { 42.0 }
                     }
                     val new = new()
-                    configProperties(new.config) shouldBe configProperties(c.randomProviderConfig!!)
-                    new.config shouldNotBeSameInstanceAs c.randomProviderConfig
+                    configProperties(new.config) shouldBe configProperties(initial)
+                    new.config shouldNotBeSameInstanceAs initial
                     new.config shouldNotBeSameInstanceAs this@with.config
                 }
             }
-            it("should have default configuration if none was defined on fakerConfig level") {
-                val c = fakerConfig {}
-                with(RandomClassProvider(c)) {
+            it("should have default configuration if none was defined by the factory") {
+                with(Faker().randomClassProvider()) {
                     configure {
                         reset()
                         collectionsSize = 100
@@ -933,28 +951,14 @@ class RandomClassProviderTest :
                     val new = new()
                     configProperties(new.config) shouldBe configProperties(RandomProviderConfig())
                     new.config shouldNotBeSameInstanceAs this@with.config
-                    new.config shouldNotBeSameInstanceAs c.randomProviderConfig
                 }
             }
         }
 
         context("copy of RandomClassProvider") {
-            val cfg: () -> FakerConfig = {
-                fakerConfig {
-                    randomClassInstance {
-                        collectionsSize = random.nextInt()
-                        constructorParamSize = random.nextInt()
-                        constructorFilterStrategy = ConstructorFilterStrategy.MAX_NUM_OF_ARGS
-                        fallbackStrategy = FallbackStrategy.FAIL_IF_NOT_FOUND
-                    }
-                }
-            }
-            val configProperties: (RandomProviderConfig) -> List<Any?> = {
-                it::class.declaredMemberProperties.map { p -> p.call(it) }
-            }
             it("should have same configuration as defined on RandomClassProvider level") {
-                val c = cfg()
-                with(RandomClassProvider(c)) {
+                val initial = RandomProviderConfig().apply(defaults)
+                with(Faker().randomClassProvider(defaults)) {
                     configure {
                         collectionsSize = 100
                         constructorParamSize = 10
@@ -972,19 +976,19 @@ class RandomClassProviderTest :
                     val copy = copy()
                     configProperties(copy.config) shouldBe configProperties(this@with.config)
                     copy.config shouldNotBeSameInstanceAs this@with.config
-                    copy.config shouldNotBeSameInstanceAs c.randomProviderConfig
+                    copy.config shouldNotBeSameInstanceAs initial
                 }
             }
 
             it(
-                "should have same configuration as defined on fakerConfig level if not defined on RandomClassProvider level"
+                "should have same configuration as defined by the factory before reconfiguration"
             ) {
-                val c = cfg()
-                with(RandomClassProvider(c)) {
+                val initial = RandomProviderConfig().apply(defaults)
+                with(Faker().randomClassProvider(defaults)) {
                     val copy = copy()
                     configProperties(copy.config) shouldBe
-                        configProperties(c.randomProviderConfig!!)
-                    copy.config shouldNotBeSameInstanceAs c.randomProviderConfig
+                        configProperties(initial)
+                    copy.config shouldNotBeSameInstanceAs initial
                     copy.config shouldNotBeSameInstanceAs this@with.config
                 }
             }
@@ -1019,18 +1023,14 @@ class RandomClassProviderTest :
                 baz.nullable shouldBe "non-null"
             }
 
-            it("should configure all random instances via fakerConfig") {
-                val cfg: () -> FakerConfig = {
-                    fakerConfig {
-                        randomClassInstance {
-                            typeGenerator { Foo(0) }
-                            nullableTypeGenerator { "nn" }
-                            namedParameterGenerator("test") { 1 }
-                        }
-                    }
+            it("should configure standalone class generation on a reusable provider") {
+                val classes = randomClassProvider(fakerConfig { randomSeed = 42 }) {
+                    typeGenerator { Foo(0) }
+                    nullableTypeGenerator { "nn" }
+                    namedParameterGenerator("test") { 1 }
                 }
-                val bar = randomClassInstance<Bar>(cfg())
-                val baz = randomClassInstance<Baz>(cfg())
+                val bar = classes.randomClassInstance<Bar>()
+                val baz = classes.randomClassInstance(Baz::class)
                 bar.foo.int shouldBe 0
                 baz.foo.int shouldBe 0
                 baz.bar.foo.int shouldBe 0

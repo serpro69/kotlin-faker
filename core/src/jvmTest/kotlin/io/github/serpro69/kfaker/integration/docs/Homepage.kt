@@ -4,6 +4,7 @@ package io.github.serpro69.kfaker.integration.docs
 
 import io.github.serpro69.kfaker.Faker
 import io.github.serpro69.kfaker.fakerConfig
+import io.github.serpro69.kfaker.randomClassProvider
 import io.kotest.core.spec.DisplayName
 import io.kotest.core.spec.style.DescribeSpec
 import java.util.*
@@ -111,8 +112,9 @@ class Homepage :
                     class Foo(val a: String)
                     class Bar(val foo: Foo)
 
-                    val foo: Foo = faker.randomClass.randomClassInstance()
-                    val bar: Bar = faker.randomClass.randomClassInstance()
+                    val classes = faker.randomClassProvider()
+                    val foo: Foo = classes.randomClassInstance()
+                    val bar: Bar = classes.randomClassInstance()
                     // --8<-- [end:random_class_instance_one]
                 }
                 it("should generate types by configuration") {
@@ -122,7 +124,7 @@ class Homepage :
                     class Baz(val id: Int, val uuid: UUID, val username: String)
 
                     val baz: Baz =
-                        faker.randomClass.randomClassInstance {
+                        faker.randomClassProvider().randomClassInstance {
                             // ヽ(^o^)丿 ᕕ(ᐛ)ᕗ Prepend string type parameter
                             // values with parameter name!
                             typeGenerator<String> { parameterInfo ->

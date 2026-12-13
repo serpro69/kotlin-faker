@@ -14,35 +14,31 @@ Kotlin-to-Java interop.
 
 Kotlin faker comes with a DSL-like functions (see also [Faker DSL](./faker-dsl.md)), and while this works great with Kotlin with its type inferences and implicit returns from lambdas, "functional Kotlin-to-Java" interoperability is far from nice.
 
-To somehow mitigate these limitations, kotlin faker comes with a `FunctionalUtils` java class that has a static `fromConsumer` method which takes a function and returns the last statement, thus avoiding the need to specify the `return` explicitly.
+`FunctionalUtil.fromConsumer` adapts a Java `Consumer` to a Kotlin function that returns `Unit`.
 
-Consider the following example of creating and configuring a `Faker` instance with the DSL:
+These examples use static imports for `FakerKt.faker` and `FunctionalUtil.fromConsumer`.
 
 === "java :material-language-java:"
     ```java
     Faker faker = faker(fromConsumer(f -> {
-        f.config(fromConsumer(config -> {
+        f.fakerConfig(fromConsumer(config -> {
             config.setRandomSeed(42L);
         }));
     }));
     ```
 
-This of course doesn't look as good as Kotlin, but that's Java for you with its ugly lambdas.
-
-However, if `builder` parameters are not called with the help of `fromConsumer` method, then explicit returns should be specified:
+When passing a Java lambda directly to a Kotlin builder, return `Unit.INSTANCE`.
 
 === "java :material-language-java:"
     ```java
     Faker faker = faker(f -> {
-        f.config(config -> {
+        f.fakerConfig(config -> {
             config.setRandomSeed(42L);
             return Unit.INSTANCE;
         });
         return Unit.INSTANCE;
     });
     ```
-
-Fewer parentheses, but an explicit `return` statement for each lambda - the choice, as they say, is yours.
 
 ## Calling `Faker` methods
 
@@ -59,3 +55,14 @@ Calling a faker method is pretty straightforward. The only difference between ko
     faker.name.firstName()
     faker.address.city()
     ```
+
+## Generating class instances
+
+Replace `faker.getRandomClass()` with `FakerExtKt.randomClassProvider(faker)`.
+For reusable settings pass a second argument via the static
+`io.github.serpro69.kfaker.FunctionalUtil.fromConsumer` helper. This example uses
+a `Batch` class whose public constructor accepts a `List<Long>`.
+
+```java
+--8<-- "core/src/jvmTest/java/io/github/serpro69/kfaker/FakerConfigTestJava.java:java_class_provider"
+```

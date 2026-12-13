@@ -364,7 +364,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 9: Isolate JVM class-generation APIs
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -372,10 +372,23 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 9.1 Remove reflection-only configuration, define the JVM factory and move clean FakerConfig/builder declarations to common sources.
-- [ ] 9.2 Keep `RandomClassProvider`, `ParameterInfo`, class-generation helpers and Java `FunctionalUtil` in JVM sources.
-- [ ] 9.3 Adapt JVM callers to existing common primitives; retain Java date/locale bridges until Tasks 11/12 supply replacements, avoiding a dependency on future date APIs.
+- [x] 9.1 Remove reflection-only configuration, define the JVM factory and move clean FakerConfig/builder declarations to common sources.
+- [x] 9.2 Keep `RandomClassProvider`, `ParameterInfo`, class-generation helpers and Java `FunctionalUtil` in JVM sources.
+- [x] 9.3 Adapt JVM callers to existing common primitives; retain Java date/locale bridges until Tasks 11/12 supply replacements, avoiding a dependency on future date APIs.
 - [ ] 9.4 Verify class-construction/Java tests and absence of JVM-only types or throwing target stubs in the common contract.
+
+### Execution context
+
+- **2026-12-13 — observed** — Clean start at `dc4d2bfaf`. The JVM `FakerConfig.Builder` retains a mutable `RandomProviderConfig` and `Faker.randomClass` creates its provider lazily on the owner's stream. Standalone helpers use `config.random`. Retain the Task 6 stream contract, configuration precedence, `new()` and `copy()`, Java builder entry points and the existing JVM date and locale bridges.
+- **2026-12-13 — baseline** — The [previous JVM job](https://github.com/serpro69/kotlin-faker/actions/runs/49137662733/job/151155119117) failed at `RandomClassProviderTest.kt:116` when `PICK_RANDOMLY` selected no recognized default. A valid random choice can select all generated values. Use a scripted source to verify each choice. [Ubuntu](https://github.com/serpro69/kotlin-faker/actions/runs/49137662733/job/151155816493) stopped while resolving the Kotlin build plugin BOM.
+- **2026-12-13 — approach** — First move the configuration, DSL marker and builder into common sources with common tests for both builder styles. Retain Java's static `FakerConfig.builder()` and `FakerConfigBuilder.fakerConfig(...)` through the common optional annotations. Then isolate JVM class construction, update its callers and examples, and verify target execution and the active JVM API dump.
+
+- **2026-12-13 — explicitly accepted** — The user agreed to `val classes = faker.randomClassProvider { … }`. Each factory call creates a separate, reusable JVM provider on the Faker's existing stream. The user authorized committing and pushing Task 9 to `feat/kmp_support` for PR #290 CI.
+- **2026-12-13 — API decisions** — Keep both standalone helper families and provide `randomClassProvider(config) { … }` for callers combining standalone seeded generation with reusable settings. Capture the initial settings once. `new()` restores that snapshot, `copy()` copies the current rules and `reset()` restores library defaults. One-call overrides remain independent. Java can use `FakerExtKt.randomClassProvider(faker, FunctionalUtil.fromConsumer(...))` and `classes.randomClassInstance(MyType.class)`. Remove the old builder hook and Faker getter in this major-version migration.
+- **2026-12-13 — baseline correction verified** — Before moving configuration, the controlled default-value test passed with all 67 `RandomClassProviderTest` cases on both JDKs (`52fd7df4-6dd6-4b79-97e8-b20ddde6f15a`).
+
+- **2026-12-13 — local verification** — Common metadata, the JVM API dump and both JS runtimes passed in `904d4d2b-1b5a-468d-98ee-f8aca5428eec`. Inspection of the compiled common package metadata showed the builder, configuration, type alias and DSL marker without class construction or JVM reflection types. No target stubs were added. The JVM configuration test, Java callers, Kotest extension and executable examples passed in `eb600d6c-e634-4f2c-8292-cf19afcf9b92`. The existing reset implementation omitted collection element and map generators. Reset now clears them too, with a regression for restoring the original factory snapshot.
+- **2026-12-13 — coverage control** — Local `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` and the Python verifier unit test passed (`b84777a2-ccde-42f8-9755-a8d46db9b4c8`). A separate run restricted to common tests (`db9b3e1a-dd76-4362-bf98-9be64bd6e144`) missed one line attributed to the static Java bridge for `FakerConfig.builder()`. Kotlin calls the companion directly. Include `FakerConfigTestJava` in the disposable coverage control without excluding code from measurement.
 
 ## Task 10: Port UUID, collections and text utilities
 
