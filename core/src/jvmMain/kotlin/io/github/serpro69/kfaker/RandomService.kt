@@ -3,19 +3,18 @@ package io.github.serpro69.kfaker
 import com.ibm.icu.text.UnicodeSet
 import com.ibm.icu.util.LocaleData
 import com.ibm.icu.util.ULocale
-import io.github.serpro69.kfaker.random.shuffled
 import io.github.serpro69.kfaker.runtime.asciiString
 import io.github.serpro69.kfaker.runtime.choose
 import io.github.serpro69.kfaker.runtime.inclusive
 import io.github.serpro69.kfaker.runtime.nextLetter
+import io.github.serpro69.kfaker.runtime.nextUuid
+import io.github.serpro69.kfaker.runtime.randomSublist
+import io.github.serpro69.kfaker.runtime.randomSubset
 import java.time.Duration
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.Locale
-import java.util.UUID
-import kotlin.experimental.and
-import kotlin.experimental.or
 import kotlin.random.Random
 
 /**
@@ -163,33 +162,19 @@ class RandomService internal constructor(
         } while (true)
     }
 
-    override fun nextUUID(): String {
-        val randomBytes = ByteArray(16)
-        random.nextBytes(randomBytes)
-        randomBytes[6] = randomBytes[6] and 0x0f // clear version
-        randomBytes[6] = randomBytes[6] or 0x40 // set to version
-        randomBytes[8] = randomBytes[8] and 0x3f // clear variant
-        randomBytes[8] = randomBytes[8] or 0x80.toByte() // set to IETF variant
-        return UUID.nameUUIDFromBytes(randomBytes).toString()
-    }
+    override fun nextUUID(): String = random.nextUuid()
 
-    override fun <T> randomSublist(list: List<T>, size: Int, shuffled: Boolean): List<T> {
-        val (from, to) = list.randomFromToIndices(size)
-        return (if (shuffled) random.shuffled(list) else list).subList(from, to)
-    }
+    override fun <T> randomSublist(list: List<T>, size: Int, shuffled: Boolean): List<T> =
+        random.randomSublist(list, size, shuffled)
 
-    override fun <T> randomSublist(list: List<T>, sizeRange: IntRange, shuffled: Boolean): List<T> {
-        return randomSublist(list, nextInt(sizeRange), shuffled)
-    }
+    override fun <T> randomSublist(list: List<T>, sizeRange: IntRange, shuffled: Boolean): List<T> =
+        random.randomSublist(list, sizeRange, shuffled)
 
-    override fun <T> randomSubset(set: Set<T>, size: Int, shuffled: Boolean): Set<T> {
-        val (from, to) = set.randomFromToIndices(size)
-        return (if (shuffled) random.shuffled(set) else set.toList()).subList(from, to).toSet()
-    }
+    override fun <T> randomSubset(set: Set<T>, size: Int, shuffled: Boolean): Set<T> =
+        random.randomSubset(set, size, shuffled)
 
-    override fun <T> randomSubset(set: Set<T>, sizeRange: IntRange, shuffled: Boolean): Set<T> {
-        return randomSubset(set, nextInt(sizeRange), shuffled)
-    }
+    override fun <T> randomSubset(set: Set<T>, sizeRange: IntRange, shuffled: Boolean): Set<T> =
+        random.randomSubset(set, sizeRange, shuffled)
 
     override fun randomPastDate(): OffsetDateTime {
         return randomPastDate(Instant.ofEpochSecond(0))
@@ -220,21 +205,5 @@ class RandomService internal constructor(
         val randomInstant = Instant.ofEpochSecond(randomSeconds)
 
         return OffsetDateTime.ofInstant(randomInstant, zoneOffset)
-    }
-
-    private fun <T> Collection<T>.randomFromToIndices(s: Int): Pair<Int, Int> {
-        if (isEmpty() || s > size) {
-            throw NoSuchElementException("Cannot select size $s from a collection of size $size")
-        }
-        if (s > 0) {
-            val start = random.nextInt(0, size - s + 1)
-            return start to (start + s)
-        }
-        val start = random.nextInt(0, size)
-        // Shift both endpoints down when the exclusive upper bound would overflow.
-        val end =
-            if (size == Int.MAX_VALUE) random.nextInt(start - 1, size) + 1
-            else random.nextInt(start, size + 1)
-        return start to end
     }
 }

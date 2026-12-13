@@ -173,49 +173,30 @@ interface IRandom {
     /** Returns a pseudo-randomly selected [enum] class of type [E] based on [predicate] for [E]. */
     fun <E : Enum<E>> nextEnum(enum: Class<E>, predicate: (E) -> Boolean): E
 
-    /** Returns the next pseudorandom [UUID] as [String] taking the seed of this [random]. */
+    /** Returns a lowercase version 4 UUID (8-4-4-4-12) from 16 bytes of this generator. */
     fun nextUUID(): String
 
     /**
-     * Returns a view of the portion of the [list] with pseudo-randomly generated `fromIndex` and
-     * (possibly) `toIndex` values.
-     *
-     * @param size the desired size of the resulting list. If `size <= 0` then `toIndex` will also
-     *   be randomly-generated.
-     * @param shuffled if `true` the [list] will be shuffled before extracting the sublist
+     * Selects a contiguous view of a nonempty [list]. A positive [size] fixes its length.
+     * Otherwise the start and exclusive end are both drawn, allowing an empty result.
+     * An empty input or oversized selection throws [NoSuchElementException].
+     * With [shuffled], draw the boundaries first and take the view from a shuffled copy.
      */
     fun <T> randomSublist(list: List<T>, size: Int = 0, shuffled: Boolean = false): List<T>
 
     /**
-     * Returns a view of the portion of the [list] with pseudo-randomly generated `fromIndex` and
-     * (possibly) `toIndex` values.
-     *
-     * @param sizeRange the desired size range of the resulting list. The `size` of the returned
-     *   list is the result of calling [nextInt] with the [sizeRange]. IF `size <= 0` then `toIndex`
-     *   will also be randomly-generated.
-     * @param shuffled if `true` the [list] will be shuffled before extracting the sublist
+     * Draws a size from the inclusive [sizeRange], then selects a sublist as above, including
+     * the random end for nonpositive sizes. An empty range throws [IllegalArgumentException].
      */
     fun <T> randomSublist(list: List<T>, sizeRange: IntRange, shuffled: Boolean = false): List<T>
 
     /**
-     * Returns a portion of the [set] with pseudo-randomly generated `fromIndex` and (possibly)
-     * `toIndex` values.
-     *
-     * @param size the desired size of the resulting set. If `size <= 0` then `toIndex` will also be
-     *   randomly-generated.
-     * @param shuffled if `true` the [set] will be shuffled before extracting the subset
+     * Selects a slice of a nonempty [set] with the same size and shuffle rules as [randomSublist].
+     * The result iterates in slice order. Replay requires identical input iteration order.
      */
     fun <T> randomSubset(set: Set<T>, size: Int = 0, shuffled: Boolean = false): Set<T>
 
-    /**
-     * Returns a portion of the [set] with pseudo-randomly generated `fromIndex` and (possibly)
-     * `toIndex` values.
-     *
-     * @param sizeRange the desired size range of the resulting list. The `size` of the returned
-     *   list is the result of calling [nextInt] with the [sizeRange]. IF `size <= 0` then `toIndex`
-     *   will also be randomly-generated.
-     * @param shuffled if `true` the [set] will be shuffled before extracting the subset
-     */
+    /** Draws an inclusive size from [sizeRange], then applies the same set selection rules. */
     fun <T> randomSubset(set: Set<T>, sizeRange: IntRange, shuffled: Boolean = false): Set<T>
 
     /**

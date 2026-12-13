@@ -213,6 +213,17 @@ class FakerConfigTest : DescribeSpec() {
             faker.random.nextLong() shouldBe 3207296026000306913L
         }
 
+        it("shares one stream across UUID, MAC, money and ordinary draws") {
+            val owner = Faker(fakerConfig { randomSeed = 0 })
+            owner.random.nextUUID() shouldBe "afcd1d7b-39a8-40e2-b465-b9a16a9e786e"
+            owner.random.unique.nextUUID() shouldBe "4f450980-185d-4406-ac81-4c72a8b88bf8"
+            owner.internet.macAddress("a:FF") shouldBe "0a:ff:9b:ea:e1:3c"
+            owner.internet.domain(domain = "Å-B.Ö") shouldBe "aa-b.oe"
+            owner.random.nextLong() shouldBe 4532161160992623299L
+            owner.money.amount(1234..1234) shouldBe "$1,234.01"
+            owner.random.nextLong() shouldBe 0xc2d326e0055bdef6uL.toLong()
+        }
+
         it("uses the owner stream for shuffle, character and UUID bytes") {
             val config = fakerConfig { randomSeed = 0 }
             val random = Faker(config).random

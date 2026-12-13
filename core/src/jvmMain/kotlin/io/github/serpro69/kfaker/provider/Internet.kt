@@ -2,11 +2,12 @@ package io.github.serpro69.kfaker.provider
 
 import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.dictionary.YamlCategory
-import io.github.serpro69.kfaker.faker
+import io.github.serpro69.kfaker.helper.emailLocalPart
 import io.github.serpro69.kfaker.helper.isReservedNet
+import io.github.serpro69.kfaker.helper.lowercaseAscii
+import io.github.serpro69.kfaker.helper.macAddress
 import io.github.serpro69.kfaker.helper.prepare
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import java.lang.String.format
 
 /** [FakeDataProvider] implementation for [YamlCategory.INTERNET] category. */
 @Suppress("unused")
@@ -22,23 +23,22 @@ class Internet internal constructor(fakerService: FakerService, private val name
 
     fun domain(subdomain: Boolean = false, domain: String? = null): String {
         val name: () -> String = {
-            prepare(nameProvider.lastName().split(" ").first(), fakerService.faker.config)
+            prepare(nameProvider.lastName().split(" ").first(), fakerService.faker.config.locale)
         }
         return domain?.let {
             domain
                 .split(".")
-                .map { domainPart -> prepare(domainPart, fakerService.faker.config) }
+                .map { domainPart -> prepare(domainPart, fakerService.faker.config.locale) }
                 .toMutableList()
                 .also {
                     if (it.size < 2) it.add(safeDomainSuffix())
-                    if (subdomain && it.size < 3)
-                        it.add(0, prepare(name(), fakerService.faker.config))
+                    if (subdomain && it.size < 3) it.add(0, name())
                 }
                 .joinToString(".")
         }
             ?: run {
                 mutableListOf(name(), safeDomainSuffix())
-                    .also { if (subdomain) it.add(0, prepare(name(), fakerService.faker.config)) }
+                    .also { if (subdomain) it.add(0, name()) }
                     .joinToString(".")
             }
     }
@@ -68,7 +68,8 @@ class Internet internal constructor(fakerService: FakerService, private val name
         List(8) { fakerService.randomService.nextInt(65_536).toString(16) }.joinToString(":")
 
     /**
-     * Returns a random mac-address with an optional [prefix]
+     * Returns a lowercase MAC address. The optional [prefix] accepts up to six colon-separated
+     * hexadecimal bytes. Blank fields are ignored. Invalid bytes fail before any draw.
      *
      * Examples:
      * ```
@@ -79,20 +80,12 @@ class Internet internal constructor(fakerService: FakerService, private val name
      *
      * ```
      */
-    @OptIn(ExperimentalStdlibApi::class)
-    fun macAddress(prefix: String = ""): String {
-        val pref = prefix.split(":").mapNotNull { if (it.isNotBlank()) it.hexToInt() else null }
-        val addr = List(6 - pref.size) { fakerService.randomService.nextInt(256) }
-        return listOf(pref, addr).flatten().joinToString(":") { format("%02x", it) }
-    }
+    fun macAddress(prefix: String = ""): String = fakerService.randomService.random.macAddress(prefix)
 
+    /** Generated names fold ASCII capitals only. Supplied names retain their case. */
     @JvmOverloads
     fun email(name: String = ""): String {
-        val localName =
-            if (name.trim() == "") {
-                nameProvider.name().replace(".", "").replace(" ", ".").lowercase()
-            } else name.replace(" ", "")
-
+        val localName = emailLocalPart(name) { nameProvider.name() }
         return "$localName@${domain()}"
     }
 
@@ -104,9 +97,9 @@ class Internet internal constructor(fakerService: FakerService, private val name
 
     fun safeDomainSuffix(): String = resolve("safe_domain_suffix")
 
-    fun userAgent(browserType: String): String = resolve("user_agent", browserType.lowercase())
+    fun userAgent(browserType: String): String = resolve("user_agent", browserType.lowercaseAscii())
 
-    fun botUserAgent(type: String): String = resolve("bot_user_agent", type.lowercase())
+    fun botUserAgent(type: String): String = resolve("bot_user_agent", type.lowercaseAscii())
 }
 
 // Private, Host, and Link-Local network address blocks as defined in

@@ -141,9 +141,15 @@ Locale-aware random strings must keep working for bundled locales. Prefer genera
 
 The proposed date family is `kotlinx.datetime.LocalDate` for birth dates and common instants for random timestamps. Use explicit reference times and UTC/fixed offsets for deterministic generation. Do not replace `OffsetDateTime` with a local datetime that silently loses its offset; finalize the return shape and JVM conversion helpers in Task 11. Named timezone-database behavior is not needed by the existing fixed-offset API.
 
-Keep UUID output as a string, with a documented UUID algorithm and common formatting. The existing implementation mixes random version bits with a name-based UUID conversion; do not accidentally treat that as a v4 compatibility requirement. Choose and document the major-release behavior in Task 10.
+On 2026-12-13 the user chose version 4 for `nextUUID(): String`. Draw 16 bytes from the owner's stream in Task 25 byte order. Set the high nibble of byte 6 to 4 and the high bits of byte 8 to binary `10` (zero-based). Format in array order as lowercase hexadecimal groups of 8-4-4-4-12. The previous JVM call hashed the masked bytes into a name-based v3 UUID. Values change in this major release, while the next draw stays at the same position.
 
-Use reified/explicit enum values in common APIs; retain Java `Class<E>` convenience only in JVM code. Audit string preparation, Unicode casing, regex character classes and formatting for platform-dependent behavior. Invariant ASCII operations and explicit existing transliteration tables should replace host-locale assumptions where applicable.
+For a nonempty input, draw any requested inclusive size range first. A positive size selects a contiguous slice with a uniform valid start. A nonpositive size selects a start index, then an exclusive end from that index through the input size, allowing an empty slice. An oversized selection or empty input throws `NoSuchElementException`. Draw both boundaries before any requested full-copy shuffle. Unshuffled lists return a view. Sets preserve slice iteration order. Seeded replay requires identical input iteration order.
+
+Domain labels use explicit Nordic and German replacements and the existing `uk` or `ru` table for those exact locales. Only ASCII letters, digits, underscores and hyphens survive. The user selected the existing omission of Russian ы and Ы. Generated email names now lowercase ASCII capitals only, as agreed on 2026-12-13. For example, `ÉVA` becomes `Éva`. Supplied names retain their case. Browser and bot keys use ASCII case folding too.
+
+MAC addresses contain six lowercase, zero-padded hexadecimal bytes separated by colons. Blank prefix fields are ignored. More than six bytes or a field outside 0–255 fails before drawing. Previously an oversized field could produce an invalid address. Each missing byte consumes one bounded draw from the owner.
+
+Use reified/explicit enum values in common APIs and retain Java `Class<E>` convenience only in JVM code.
 
 ### JVM-only entry points and dependent modules
 
