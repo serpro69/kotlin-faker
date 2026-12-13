@@ -13,12 +13,11 @@ import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.beInstanceOf
-import java.time.Duration
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
 import java.util.*
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlinx.datetime.UtcOffset
 
 internal class RandomServiceTest :
     DescribeSpec({
@@ -342,18 +341,12 @@ internal class RandomServiceTest :
                     Instant.parse(
                         "2019-02-15T12:59:00Z"
                     ) // Date of the first commit of kotlin-faker
-                val min = max.minus(Duration.ofDays(31))
-                val zoneOffset = ZoneOffset.UTC
+                val min = max - 31.days
+                val zoneOffset = UtcOffset(hours = 5, minutes = 45)
                 val values = List(100) { randomService.randomDate(min, max, zoneOffset) }
 
                 it("return value should be within specified range") {
-                    val minOffsetDateTime = OffsetDateTime.ofInstant(min, zoneOffset)
-                    val maxOffsetDateTime = OffsetDateTime.ofInstant(max, zoneOffset)
-                    values.all {
-                        it.isEqual(minOffsetDateTime) ||
-                            it.isEqual(maxOffsetDateTime) ||
-                            (it.isAfter(minOffsetDateTime) && it.isBefore(maxOffsetDateTime))
-                    } shouldBe true
+                    values.all { it.instant in min..max && it.offset == zoneOffset } shouldBe true
                 }
             }
         }

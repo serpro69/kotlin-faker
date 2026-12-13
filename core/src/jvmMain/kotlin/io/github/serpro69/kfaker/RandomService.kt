@@ -10,12 +10,10 @@ import io.github.serpro69.kfaker.runtime.nextLetter
 import io.github.serpro69.kfaker.runtime.nextUuid
 import io.github.serpro69.kfaker.runtime.randomSublist
 import io.github.serpro69.kfaker.runtime.randomSubset
-import java.time.Duration
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
 import java.util.Locale
 import kotlin.random.Random
+import kotlin.time.Instant
+import kotlinx.datetime.UtcOffset
 
 /**
  * Wrapper around [Random] that also contains some additional functions not covered by [Random].
@@ -176,34 +174,12 @@ class RandomService internal constructor(
     override fun <T> randomSubset(set: Set<T>, sizeRange: IntRange, shuffled: Boolean): Set<T> =
         random.randomSubset(set, sizeRange, shuffled)
 
-    override fun randomPastDate(): OffsetDateTime {
-        return randomPastDate(Instant.ofEpochSecond(0))
-    }
+    override fun randomPastDate(min: Instant, at: Instant): FakerTimestamp =
+        random.randomPastDate(min, at)
 
-    override fun randomPastDate(min: Instant): OffsetDateTime {
-        val now = Instant.now()
-        require(min.isBefore(now))
+    override fun randomFutureDate(max: Instant?, at: Instant): FakerTimestamp =
+        random.randomFutureDate(max, at)
 
-        return randomDate(min, now.minusMillis(1), ZoneOffset.UTC)
-    }
-
-    override fun randomFutureDate(): OffsetDateTime {
-        val maxInstant = Instant.now().plus(Duration.ofDays(50 * 365))
-        return randomFutureDate(maxInstant)
-    }
-
-    override fun randomFutureDate(max: Instant): OffsetDateTime {
-        val now = Instant.now()
-        require(max.isAfter(now))
-
-        return randomDate(now.plusMillis(1), max, ZoneOffset.UTC)
-    }
-
-    override fun randomDate(min: Instant, max: Instant, zoneOffset: ZoneOffset): OffsetDateTime {
-        // Keep the existing exclusive timestamp ceiling independent of inclusive Faker ranges.
-        val randomSeconds = random.nextLong(min.epochSecond, max.epochSecond)
-        val randomInstant = Instant.ofEpochSecond(randomSeconds)
-
-        return OffsetDateTime.ofInstant(randomInstant, zoneOffset)
-    }
+    override fun randomDate(min: Instant, max: Instant, zoneOffset: UtcOffset): FakerTimestamp =
+        random.randomDate(min, max, zoneOffset)
 }

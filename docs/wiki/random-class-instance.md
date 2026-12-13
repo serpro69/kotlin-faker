@@ -106,6 +106,22 @@ This example itself does not make that much sense, since we're using "static" va
     }
     ```
 
+#### Java date parameters
+
+Use `typeGenerator` to provide Java dates to a constructor from the same Faker
+stream. Explicit references make the example reproducible.
+
+```kotlin
+import io.github.serpro69.kfaker.*
+import java.time.OffsetDateTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinUtcOffset
+
+--8<-- "core/src/jvmTest/kotlin/io/github/serpro69/kfaker/FakerConfigTest.kt:java_date_parameters"
+```
+
 #### Pre-defined instance for classes with no public or internal constructors
 
 By default, `randomClassInstance` can't generate classes with no public constructors, but this can be worked around by using `typeGenerator`:

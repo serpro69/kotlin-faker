@@ -47,15 +47,47 @@ exclusive. Ranges and two-argument intervals include both endpoints.
 
     Faker().random.randomSublist(listOf(1, 2, 3, 4, 5, 6))
 
-    Faker().random.randomPastDate()
-
-    Faker().random.randomPastDate(min = Instant.ofEpochSecond(0))
-
-    Faker().random.randomFutureDate()
-
-    Faker().random.randomFutureDate(max = Instant.now().plus(Duration.ofDays(7)))
-
-    Faker().random.randomDate(min = Instant.ofEpochSecond(0), max = Instant.now(), zoneOffset = ZoneOffset.UTC)
-
     // and more
     ```
+
+## Timestamps
+
+**Next major release** — All three date methods return a `FakerTimestamp` with a
+`kotlin.time.Instant` and a fixed `kotlinx.datetime.UtcOffset`. The offset changes
+how you display the value. The instant stays the same.
+
+| Call | Eligible whole seconds | Result offset |
+| --- | --- | --- |
+| `randomDate(min, max, zoneOffset)` | From `min` through `max`, inclusive | Supplied offset or UTC |
+| `randomPastDate(min, at)` | From `min` up to but excluding `at` | UTC |
+| `randomFutureDate(max, at)` | After `at` through `max`, inclusive | UTC |
+
+The default minimum is the Unix epoch. An omitted or null maximum is 18,250 days
+after `at`, capped at the last representable instant. Omitting `at` reads the
+system clock. Supply a seed and an explicit reference for replay.
+
+```kotlin
+import io.github.serpro69.kfaker.Faker
+import io.github.serpro69.kfaker.fakerConfig
+import kotlin.time.Instant
+import kotlinx.datetime.UtcOffset
+
+val random = Faker(fakerConfig { randomSeed = 42 }).random
+val start = Instant.parse("2024-02-28T00:00:00Z")
+val at = Instant.parse("2024-02-29T00:00:00Z")
+val end = Instant.parse("2024-03-01T00:00:00Z")
+val past = random.randomPastDate(min = start, at = at)
+val future = random.randomFutureDate(max = end, at = at)
+val timestamp = random.randomDate(start, end, UtcOffset(hours = 2))
+val seconds = timestamp.instant.epochSeconds
+```
+
+Previously the JVM truncated bounds and excluded the upper second. Now a single
+eligible second consumes a draw, and an interval with no eligible second throws
+`IllegalArgumentException` before drawing. Clear history for all three methods
+with `RandomProvider.Key.RANDOM_DATE`. Earlier `randomDate` shared the subset history.
+
+Recompile JVM callers. Convert Java inputs using `kotlin.time.toKotlinInstant` and
+`kotlinx.datetime.toKotlinUtcOffset`. Import `io.github.serpro69.kfaker.toJavaOffsetDateTime`
+and call `timestamp.toJavaOffsetDateTime()` for the previous Java result type.
+See [Java interop](../../../wiki/java-interop.md#timestamps) for Java calls.

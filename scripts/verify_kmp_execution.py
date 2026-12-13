@@ -16,6 +16,15 @@ TARGETS = {
 
 # A partial XML report must not pass just because an unrelated common case ran.
 REQUIRED_CORE_CASES = {
+    "io.github.serpro69.kfaker.DateGenerationTest": (
+        "birthDateAndTimestampsFollowOneSeededStream",
+        "birthdayWindowsIncludeEveryEligibleDayExactlyOnce",
+        "ageBoundsFailBeforeDrawingAndDefaultToUtcToday",
+        "fractionalBoundsAndStrictReferencesWorkAcrossTheEpoch",
+        "closedBoundsAndDefaultFutureHorizonIncludeTheLastSecond",
+        "emptyTimestampIntervalsNeverAdvanceTheStream",
+        "extremeReferencesCannotWrapOrSaturateIntoTheExcludedEndpoint",
+    ),
     "io.github.serpro69.kfaker.runtime.RandomUtilitiesTest": (
         "uuidUsesSixteenBytesInOrderWithOnlyVersionAndVariantReplaced",
         "rangedSlicesDrawSizeThenStartThenShuffleTheWholeInput",

@@ -12,6 +12,7 @@ tasks.withType<KotlinJsTest>().configureEach {
 
 kotlin {
     sourceSets {
+        commonMain { dependencies { api(libs.kotlinx.datetime) } }
         jvmMain { dependencies { implementation(libs.icu4j) } }
         jvmTest { dependencies { implementation(libs.guava) } }
     }

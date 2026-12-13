@@ -12,7 +12,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–10, 25, 26 and 31 are complete. Task 11 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–10, 25, 26 and 31 are complete. Task 11 is in progress. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -430,7 +430,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 11: Port birth dates and random timestamps
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Tasks 6, 9
 - **Size:** M
 - **Can run in parallel with:** —
@@ -439,10 +439,19 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 11.1 Record common date/timestamp return shapes, offsets, precision, bounds and clock defaults before changing signatures.
-- [ ] 11.2 Implement common Person/date operations with explicit reference times and JVM adapters to those actual components.
-- [ ] 11.3 Adapt the Task 9 JVM class-generation facade and conversion helpers, recording API-baseline/migration changes.
+- [x] 11.1 Record common date/timestamp return shapes, offsets, precision, bounds and clock defaults before changing signatures.
+- [x] 11.2 Implement common Person/date operations with explicit reference times and JVM adapters to those actual components.
+- [x] 11.3 Adapt the Task 9 JVM class-generation facade and conversion helpers, recording API-baseline/migration changes.
 - [ ] 11.4 Execute actual common age/leap-day/bounds/offset cases with equal seeded outputs on all Task 26 targets.
+
+### Execution context
+
+- **2026-12-13 — observed** — Clean start at `1ab4f4830`. `Person` draws three times and can miss valid birthdays. JVM `RandomService` truncates both bounds and samples below the upper second, conflicting with `IRandom`'s inclusive interval. A future draw can precede the reference. `RandomProvider.randomDate` incorrectly shares the subset history. `Database.mongodbObjectId` consumes epoch seconds and the native CLI registers the JVM birth-date signature.
+- **2026-12-13 — approach** — Use Task 1's Kotlin 2.3.21 and kotlinx-datetime 0.8.0. First implement the common calendar and timestamp components with shared tests, then migrate the JVM wrappers, consumers and API baseline. `RandomClassProvider` has no built-in calendar cases. Preserve its existing `typeGenerator` precedence and verify Java date construction through that factory and JVM conversions.
+
+- **2026-12-13 — explicitly accepted** — The user selected `FakerTimestamp` with an instant and fixed offset for all three methods, whole seconds inside documented bounds, strict reference exclusion and rejection of empty intervals. Use a single day draw, March 1 for leap birthdays in non-leap years and UTC for the default date. The user authorized committing and pushing Task 11 to `feat/kmp_support` for PR #290 CI. The [date contract](design.md#locale-characters-dates-and-other-jvm-types) records signatures, defaults, range and conversion decisions before changing callers.
+
+- **2026-12-13 — local checks** — Core metadata, JS, database compilation and the active `kotlin-faker.api` dump passed in `1c8e371a-8563-4e7c-9f89-a42378056c7f`. Focused JVM, Node and browser tests passed in `ee30ea41-5146-43f4-a316-9e2c101b9bfc`. The broader build in `247108e1-557e-4cd7-98b5-bed1cbafccfd` exposed a Java example using a Kotlin-only parsing shortcut. The [Java example](../../../wiki/java-interop.md#timestamps) now uses `ConvertersKt.toKotlinUtcOffset`. Added explicit minimum and maximum instant tests as a seventh required common case.
 
 ## Task 12: Port locale-aware random strings
 
