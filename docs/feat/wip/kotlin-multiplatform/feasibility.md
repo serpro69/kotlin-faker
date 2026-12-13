@@ -1,6 +1,6 @@
 # KMP feasibility evidence
 
-Execution evidence for completed Tasks 1–4, 25, 26 and 31. Work began on 2026-11-23 at
+Execution evidence for completed Tasks 1–5, 25, 26 and 31. Work began on 2026-11-23 at
 `9a3844298b58c45d60e01d39cc72694163fcbdd1`; each section records its own candidate
 and verification, with review coverage and limits recorded per task. The mechanism
 feasibility milestone and production target setup are complete. Corrected Task 26
@@ -1445,3 +1445,29 @@ enumerates the generated manifest and actually reads an address for each locale.
 The German food fixture is supplied explicitly by the test. The separate BLNS
 JSON and pictures JPEG loaders are unchanged. Task 20 still owns narrowing the
 CLI native-image resource rule.
+
+### Task 5 verification on 2026-12-13
+
+[PR run 49107618000](https://github.com/serpro69/kotlin-faker/actions/runs/49107618000)
+passed all 20 jobs at `28b0de9ef0b62e205e5b1121f18e68346ce8a9b0`.
+GitHub tested merge commit `e5274b6f65cb34486427057cf178599de0b1d115`,
+whose tree `7af96cf0d7fc9dc0b7d25c50984b0bdd24a41e20` matched the candidate.
+[CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49107617998)
+passed separately. The Java 11 probe stopped during plugin resolution on the
+first two attempts, including a Maven Central HTTP 429 on the second. Its
+offline local run passed 30 cases (`263e129b-dc76-4594-b170-b1cd59bbff3f`).
+Only that job and its dependent final check were rescheduled. Attempt 3 passed.
+
+| Evidence | Observed result |
+| --- | --- |
+| Production execution | JVM 11 and 21 each ran 4,489 cases, including all 59 locale cases. Each JVM, Node, headless Chrome and the Arm64 iOS simulator ran all eight resolver and three contract cases. No failures or skips. |
+| Apple build | The production and independent consumer logs show common metadata compilation, simulator execution and device linking. No physical-device test was required. |
+| Fidelity | 258 probe and 25 consumer executions passed. All five generated-source digests matched local core (`96ce35508cbcb5036732029017bc0eecacbf44e5e819fdeeadd4d1ba1e93a3c4`). |
+| Coverage and controls | Kover measured 326/326 lines and 100/100 branches in handwritten common sources on JVM. All five injected failures produced the expected XML. The isolated coverage check rejected only the injected line and two branches, then recovered. |
+| Packaging | The 2,920,161-byte JVM JAR contained all 701 generated file classes, including 666 projection suppliers. ZIP integrity passed. No legacy locale paths, probe classes or generated test expectations were present. |
+
+Capture `bfd20cb4-c9d4-4f30-968c-258fd729732d` checked the 12 downloaded
+report sets. Capture `fefa124b-3085-4599-a64e-4121d03e189c` inspected the
+local JAR. The required CI verifier checks each named resolver and contract
+case exactly once on each runner. The full host checks, API validation,
+documentation and CLI native-image checks also passed.

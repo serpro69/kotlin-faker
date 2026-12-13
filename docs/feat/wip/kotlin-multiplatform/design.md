@@ -1,6 +1,6 @@
 # Kotlin Multiplatform support
 
-Tasks 1–4, 25, 26 and 31 are complete. Task 5 can begin dictionary extraction with required target checks, coverage and publication guards in place. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
+Tasks 1–5, 25, 26 and 31 are complete. The JVM facade now uses embedded dictionaries and the common resolver. Task 6 is next. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
 
 Issue: [#226](https://github.com/serpro69/kotlin-faker/issues/226). Target: the next major release; no numeric release version is assumed. Companion documents: [implementation](implementation.md), [tasks](tasks.md), [isolated fact-check](verification.md).
 
