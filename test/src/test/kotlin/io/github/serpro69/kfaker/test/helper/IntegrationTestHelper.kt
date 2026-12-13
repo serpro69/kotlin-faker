@@ -106,20 +106,15 @@ private suspend fun DescribeSpecContainerScope.test(provider: KProperty<*>, func
         }
 
         it("resolved value should not contain duplicates") {
-            val values = value.split(" ")
-
             // Accounting for some exceptional cases where values are repeated
             // in resolved expression
             if (
                 (provider.name != "coffee" && it.name != "notes")
                 && (provider.name != "onePiece" && it.name != "akumasNoMi")
                 && (provider.name != "lorem" && it.name != "punctuation" && value != " ")
-                && value !in duplicatedValues
+                && hasUnexpectedDuplicateWords(provider.name, it.name, value)
             ) {
-                // Since there's no way to modify assertion message in KotlinTest it's better to throw a custom error
-                if (values.odds() == values.evens()) {
-                    throw AssertionError("Value '$value' for '${provider.name} ${it.name}' should not contain duplicates")
-                }
+                throw AssertionError("Value '$value' for '${provider.name} ${it.name}' should not contain duplicates")
             }
         }
     }
@@ -201,6 +196,13 @@ private val locales = listOf(
     "zh-CN",
     "zh-TW",
 )
+
+fun hasUnexpectedDuplicateWords(provider: String, function: String, value: String): Boolean {
+    if (value in duplicatedValues) return false
+    if (provider == "smashingPumpkins" && function == "songs" && value == "Sweet Sweet") return false
+    val words = value.split(" ")
+    return words.odds() == words.evens()
+}
 
 private fun List<String>.odds() = this.mapIndexedNotNull { index, s ->
     if (index % 2 == 0) s else null
