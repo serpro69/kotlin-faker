@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.KAMEN_RIDER] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class KamenRider internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<KamenRider>(fakerService) {
     override val yamlCategory = YamlCategory.KAMEN_RIDER
     override val localUniqueDataProvider = LocalUniqueDataProvider<KamenRider>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { KamenRider(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -28,7 +27,7 @@ class KamenRiderShowa internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<KamenRiderShowa>(fakerService) {
     override val yamlCategory = YamlCategory.KAMEN_RIDER
     override val localUniqueDataProvider = LocalUniqueDataProvider<KamenRiderShowa>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { KamenRiderShowa(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -47,7 +46,7 @@ class KamenRiderHeisei internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<KamenRiderHeisei>(fakerService) {
     override val yamlCategory = YamlCategory.KAMEN_RIDER
     override val localUniqueDataProvider = LocalUniqueDataProvider<KamenRiderHeisei>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { KamenRiderHeisei(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -68,7 +67,7 @@ class KamenRiderReiwa internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<KamenRiderReiwa>(fakerService) {
     override val yamlCategory = YamlCategory.KAMEN_RIDER
     override val localUniqueDataProvider = LocalUniqueDataProvider<KamenRiderReiwa>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { KamenRiderReiwa(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

@@ -4,6 +4,9 @@ import io.github.serpro69.kfaker.dictionary.Category
 import io.github.serpro69.kfaker.dictionary.Dictionary
 import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.dictionary.YamlCategoryData
+import io.github.serpro69.kfaker.dictionary.payload.DictionaryResources
+import io.github.serpro69.kfaker.dictionary.payload.EmbeddedDictionaries
+import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
 import io.github.serpro69.kfaker.exception.DictionaryKeyNotFoundException
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.throwables.shouldThrow
@@ -25,6 +28,9 @@ import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.string.shouldNotContain
 import java.util.Locale
 import java.util.Random
+import java.util.regex.Pattern
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 
 val random = Random()
 
@@ -36,7 +42,17 @@ internal class FakerServiceTest :
                     fakerService(YamlCategory.ADDRESS)
                         .dictionary
                         .getEntryByCategory("address")
-                        .keys shouldContainExactly addressCategoryKeys
+                        .keys.toList() shouldContainExactly addressCategoryKeys.sorted()
+                }
+
+                it("a sibling load or a caller mutation cannot change an earlier resolver view") {
+                    val service = fakerService()
+                    val cats = service.load(YamlCategory.CREATURE, Category.ofName("cat"))
+                    service.load(YamlCategory.CREATURE, Category.ofName("dog"))
+                    cats.getValue(YamlCategory.CREATURE).keys shouldBe setOf("cat")
+                    val loaded = service.load(YamlCategory.ADDRESS)
+                    loaded.getValue(YamlCategory.ADDRESS).clear()
+                    service.resolve(YamlCategory.ADDRESS, "country_by_code", "PE") shouldBe "Peru"
                 }
 
                 it("recurring keys should be appended") {
@@ -155,7 +171,7 @@ internal class FakerServiceTest :
                         }
 
                     exception.message shouldBe
-                        "Dictionary file not found for locale values: 'pe' or 'pe'"
+                        "Dictionary file not found for locale values: 'pe' or 'pe' (ADDRESS/address)"
                 }
             }
 
@@ -618,7 +634,8 @@ internal class FakerServiceTest :
                                 resolvedValue shouldNotContain "#"
                                 resolvedValue shouldNotContain Regex("""#\{\p{all}+?}""")
                                 resolvedValue.split(" ") shouldHaveAtLeastSize 2
-                                resolvedValue.split(" ") shouldHaveAtMostSize 3
+                                // Name.name may include the two-word prefix "The Hon.".
+                                resolvedValue.split(" ") shouldHaveAtMostSize 4
                                 resolvedValue.split(" ").all { it.first().isUpperCase() } shouldBe
                                     true
                             }
@@ -778,24 +795,49 @@ internal class FakerServiceTest :
 
             context("locales other than en, fr or ja") {
                 it("should be possible to localize values for a single category") {
-                    val foodstuff =
-                        fakerService("de", YamlCategory.FOOD)
-                            .dictionary
-                            .getEntryByCategory("food")["ingredients"]
-                            as List<*>
-                    foodstuff shouldContainExactly listOf("Brot")
+                    val fixture = requireNotNull(FakerServiceTest::class.java.getResourceAsStream("/locales/de/food.json"))
+                        .bufferedReader().use { Json.parseToJsonElement(it.readText()) }
+                        .jsonObject.getValue("de").jsonObject.getValue("faker").jsonObject.getValue("food")
+                    val resources = DictionaryResources { path, category ->
+                        if (path == "de/food.yml" && category == "food") fixture.toString()
+                        else EmbeddedDictionaries.projection(path, category)
+                    }
+                    val service = FakerService(Faker(), "de", PayloadStore(resources))
+                    service.resolve(YamlCategory.FOOD, "ingredients") shouldBe "Brot"
+                    service.load(YamlCategory.FOOD)[YamlCategory.FOOD]?.get("ingredients") shouldBe listOf("Brot")
                 }
             }
         }
 
         describe("regexify a string") {
             val s = FakerService(Faker())
+            it("shares the seeded stream across the provider, service and primitive draws") {
+                val owner = Faker(fakerConfig { randomSeed = 0L })
+                owner.string.bothify("?#東京?#") shouldBe "m5東京q0"
+                with(FakerService(owner)) { """\d{3}""".regexify() shouldBe "309" }
+                owner.random.nextLong() shouldBe -884877559730491226L
+            }
+
+            it("rejects unsupported patterns and options without advancing the owner") {
+                val config = fakerConfig { randomSeed = 0L }
+                val owner = Faker(config)
+                val replay = Faker(config)
+                val error = shouldThrow<IllegalArgumentException> {
+                    owner.string.regexify("""\d|(?=a)a""")
+                }
+                error.message shouldContain "Regex position 3: unsupported group construct"
+                shouldThrow<IllegalArgumentException> {
+                    owner.string.unique.regexify(Regex("[ab]", RegexOption.LITERAL))
+                }
+                val javaRegex = Pattern.compile(".", Pattern.UNICODE_CHARACTER_CLASS).toRegex()
+                shouldThrow<IllegalArgumentException> { owner.string.regexify(javaRegex) }
+                owner.string.regexify(Regex("[ab]{8}")) shouldBe replay.string.regexify("[ab]{8}")
+                owner.random.nextLong() shouldBe replay.random.nextLong()
+            }
+
             it("should match the provided pattern - gh #207") {
                 val rr =
                     listOf(
-                        // NB! lookahead and lookbehind has limited support in RgxGen
-                        // (https://github.com/curious-odd-man/RgxGen/issues/63)
-                        // """^[a-zA-Z\d](?:[a-zA-Z\d]|-(?!-)){0,38}${'$'}""",
                         """^AKIA\S{16}${'$'}""",
                         """^\S{40}${'$'}""",
                         """^i-0[\da-f]{16}${'$'}""",

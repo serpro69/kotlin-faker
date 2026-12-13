@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.STRIPE] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Stripe internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Stripe>(fakerService) {
     override val yamlCategory = YamlCategory.STRIPE
     override val localUniqueDataProvider = LocalUniqueDataProvider<Stripe>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Stripe(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

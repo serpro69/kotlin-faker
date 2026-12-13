@@ -7,14 +7,13 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.HOW_TO_TRAIN_YOUR_DRAGON] category. */
 class HowToTrainYourDragon internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<HowToTrainYourDragon>(fakerService) {
     override val yamlCategory = YamlCategory.HOW_TO_TRAIN_YOUR_DRAGON
     override val localUniqueDataProvider = LocalUniqueDataProvider<HowToTrainYourDragon>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { HowToTrainYourDragon(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

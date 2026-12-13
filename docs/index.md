@@ -230,7 +230,7 @@ title: kotlin-faker
     </p>
     <div class="container container-row-lg container-row-xl my-4">
       <div class="text-dark h3 mx-4 my-3 mx-lg-0 my-xl-0" style="order:0; flex: 30%;">
-        <p>Random instance of any class…</p>
+        <p>Random class instances on the JVM…</p>
       </div>
       <div markdown="1" class="text-dark h3 mx-4 my-3 mx-lg-0 my-xl-0" style="order:0; flex: 50%;">
         ```kotlin
@@ -240,7 +240,7 @@ title: kotlin-faker
     </div>
     <div class="container container-row-lg container-row-xl my-4">
       <div class="text-dark h3 mx-4 my-3 mx-lg-0 my-xl-0" style="order:0; flex: 30%;">
-        <p>…with pre-configured type generation</p>
+        <p>…with custom type generation via <code>io.github.serpro69.kfaker.randomClassProvider</code></p>
       </div>
       <div markdown="1" class="text-dark h3 mx-4 my-3 mx-lg-0 my-xl-0" style="order:0; flex: 50%;">
         ```kotlin

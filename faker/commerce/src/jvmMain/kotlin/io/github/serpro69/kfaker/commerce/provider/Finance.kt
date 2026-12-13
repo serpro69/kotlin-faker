@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.RandomService
 import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.*
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.FINANCE] category. */
 @Suppress("unused")
@@ -14,7 +13,7 @@ internal constructor(fakerService: FakerService, private val randomService: Rand
     YamlFakeDataProvider<Finance>(fakerService) {
     override val yamlCategory = YamlCategory.FINANCE
     override val localUniqueDataProvider = LocalUniqueDataProvider<Finance>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Finance(fakerService, randomService) }
 
     init {
         fakerService.load(yamlCategory)

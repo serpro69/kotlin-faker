@@ -1,11 +1,11 @@
 package io.github.serpro69.kfaker
 
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
-import java.util.*
+import java.util.Locale
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.datetime.UtcOffset
 
-/** Provides functionality similar to [Random] */
+/** Provides functionality similar to [kotlin.random.Random]. */
 interface IRandom {
     val config: FakerConfig
 
@@ -76,7 +76,7 @@ interface IRandom {
      * Returns a pseudorandom, uniformly distributed [Long] value between `0` (inclusive), and the
      * specified [bound] value (exclusive), drawn from this [random] number generator's sequence.
      *
-     * @throws IllegalArgumentException if `bound < 0`
+     * @throws IllegalArgumentException if `bound <= 0`
      */
     fun nextLong(bound: Long): Long
 
@@ -173,78 +173,50 @@ interface IRandom {
     /** Returns a pseudo-randomly selected [enum] class of type [E] based on [predicate] for [E]. */
     fun <E : Enum<E>> nextEnum(enum: Class<E>, predicate: (E) -> Boolean): E
 
-    /** Returns the next pseudorandom [UUID] as [String] taking the seed of this [random]. */
+    /** Returns a lowercase version 4 UUID (8-4-4-4-12) from 16 bytes of this generator. */
     fun nextUUID(): String
 
     /**
-     * Returns a view of the portion of the [list] with pseudo-randomly generated `fromIndex` and
-     * (possibly) `toIndex` values.
-     *
-     * @param size the desired size of the resulting list. If `size <= 0` then `toIndex` will also
-     *   be randomly-generated.
-     * @param shuffled if `true` the [list] will be shuffled before extracting the sublist
+     * Selects a contiguous view of a nonempty [list]. A positive [size] fixes its length.
+     * Otherwise the start and exclusive end are both drawn, allowing an empty result.
+     * An empty input or oversized selection throws [NoSuchElementException].
+     * With [shuffled], draw the boundaries first and take the view from a shuffled copy.
      */
     fun <T> randomSublist(list: List<T>, size: Int = 0, shuffled: Boolean = false): List<T>
 
     /**
-     * Returns a view of the portion of the [list] with pseudo-randomly generated `fromIndex` and
-     * (possibly) `toIndex` values.
-     *
-     * @param sizeRange the desired size range of the resulting list. The `size` of the returned
-     *   list is the result of calling [nextInt] with the [sizeRange]. IF `size <= 0` then `toIndex`
-     *   will also be randomly-generated.
-     * @param shuffled if `true` the [list] will be shuffled before extracting the sublist
+     * Draws a size from the inclusive [sizeRange], then selects a sublist as above, including
+     * the random end for nonpositive sizes. An empty range throws [IllegalArgumentException].
      */
     fun <T> randomSublist(list: List<T>, sizeRange: IntRange, shuffled: Boolean = false): List<T>
 
     /**
-     * Returns a portion of the [set] with pseudo-randomly generated `fromIndex` and (possibly)
-     * `toIndex` values.
-     *
-     * @param size the desired size of the resulting set. If `size <= 0` then `toIndex` will also be
-     *   randomly-generated.
-     * @param shuffled if `true` the [set] will be shuffled before extracting the subset
+     * Selects a slice of a nonempty [set] with the same size and shuffle rules as [randomSublist].
+     * The result iterates in slice order. Replay requires identical input iteration order.
      */
     fun <T> randomSubset(set: Set<T>, size: Int = 0, shuffled: Boolean = false): Set<T>
 
-    /**
-     * Returns a portion of the [set] with pseudo-randomly generated `fromIndex` and (possibly)
-     * `toIndex` values.
-     *
-     * @param sizeRange the desired size range of the resulting list. The `size` of the returned
-     *   list is the result of calling [nextInt] with the [sizeRange]. IF `size <= 0` then `toIndex`
-     *   will also be randomly-generated.
-     * @param shuffled if `true` the [set] will be shuffled before extracting the subset
-     */
+    /** Draws an inclusive size from [sizeRange], then applies the same set selection rules. */
     fun <T> randomSubset(set: Set<T>, sizeRange: IntRange, shuffled: Boolean = false): Set<T>
 
     /**
-     * Returns a pseudorandom, uniformly distributed [OffsetDateTime] value between Unix epoch
-     * (1970-01-01T00:00:00Z) (inclusive) and now (exclusive) using UTC zone offset
+     * Samples a whole second in `[min, at)` at UTC, starting at the Unix epoch by default.
+     * Supply [at] for reproducibility. An interval without a whole second is rejected.
      */
-    fun randomPastDate(): OffsetDateTime
+    fun randomPastDate(
+        min: Instant = Instant.fromEpochSeconds(0),
+        at: Instant = Clock.System.now(),
+    ): FakerTimestamp
 
     /**
-     * Returns a pseudorandom, uniformly distributed [OffsetDateTime] value between [min]
-     * (inclusive) and now (exclusive) using UTC zone offset
+     * Samples a whole second in `(at, max]` at UTC. A null [max] uses [at] plus 18,250 days.
+     * Supply [at] for reproducibility. An interval without a whole second is rejected.
      */
-    fun randomPastDate(min: Instant): OffsetDateTime
+    fun randomFutureDate(max: Instant? = null, at: Instant = Clock.System.now()): FakerTimestamp
 
     /**
-     * Returns a pseudorandom, uniformly distributed [OffsetDateTime] value between now (exclusive)
-     * and now + 50 years (inclusive) using UTC zone offset
+     * Samples a whole second between [min] and [max], both inclusive, with the given [zoneOffset].
+     * Throws [IllegalArgumentException] if no whole second lies in the interval.
      */
-    fun randomFutureDate(): OffsetDateTime
-
-    /**
-     * Returns a pseudorandom, uniformly distributed [OffsetDateTime] value between now (exclusive)
-     * and [max] (inclusive) using UTC zone offset
-     */
-    fun randomFutureDate(max: Instant): OffsetDateTime
-
-    /**
-     * Returns a pseudorandom, uniformly distributed [OffsetDateTime] value between [min]
-     * (inclusive) and [max] (inclusive) using the defined [zoneOffset]
-     */
-    fun randomDate(min: Instant, max: Instant, zoneOffset: ZoneOffset): OffsetDateTime
+    fun randomDate(min: Instant, max: Instant, zoneOffset: UtcOffset = UtcOffset.ZERO): FakerTimestamp
 }

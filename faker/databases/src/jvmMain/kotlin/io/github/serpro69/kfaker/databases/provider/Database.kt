@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.RandomService
 import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.DATABASE] category. */
 @Suppress("unused")
@@ -14,7 +13,7 @@ internal constructor(fakerService: FakerService, private val randomService: Rand
     YamlFakeDataProvider<Database>(fakerService) {
     override val yamlCategory = YamlCategory.DATABASE
     override val localUniqueDataProvider = LocalUniqueDataProvider<Database>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Database(fakerService, randomService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -25,7 +24,7 @@ internal constructor(fakerService: FakerService, private val randomService: Rand
     fun mongodbObjectId() =
         resolveUniqueValue("objectId") {
             val date = randomService.randomPastDate()
-            val epochSeconds = date.toInstant().toEpochMilli() / 1000
+            val epochSeconds = date.instant.epochSeconds
             val epochSecondsInHexa = epochSeconds.toString(16)
 
             "${epochSecondsInHexa}0000000000000000"

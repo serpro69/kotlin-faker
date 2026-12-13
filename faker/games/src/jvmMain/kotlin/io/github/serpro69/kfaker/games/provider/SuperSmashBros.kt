@@ -6,7 +6,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.GAMES] category. */
 @Suppress("unused")
@@ -15,7 +14,7 @@ class SuperSmashBros internal constructor(fakerService: FakerService) :
     override val yamlCategory = YamlCategory.GAMES
     override val secondaryCategory: Category = Category.ofName("SUPER_SMASH_BROS")
     override val localUniqueDataProvider = LocalUniqueDataProvider<SuperSmashBros>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { SuperSmashBros(fakerService) }
 
     init {
         fakerService.load(yamlCategory, secondaryCategory)

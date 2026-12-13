@@ -5,7 +5,13 @@ faker: core
 
 ## `Faker().random`
 
-Provides data-generator-like functionality for the functions of `RandomService`, which is a "wrapper" around `java.util.Random`.
+Use `faker.random` for successive draws from a Faker's stream. A single positive bound is
+exclusive. Ranges and two-argument intervals include both endpoints.
+
+**Next major release** — Earlier JVM versions excluded the upper endpoint of both
+`nextLong(min, max)` and `nextLong(longRange)`. Now `nextLong(7L..7L)` returns `7L` and
+`nextLong(6L, 8L)` can return `8L`. To retain an exclusive upper bound, pass
+`min until upperExclusive` with `min < upperExclusive`. Empty ranges fail before a draw.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -21,7 +27,7 @@ Provides data-generator-like functionality for the functions of `RandomService`,
 
     Faker().random.nextLong(bound = 42)
 
-    Faker().random.nextLong(longRange = 0..42)
+    Faker().random.nextLong(longRange = 0L..42L)
 
     Faker().random.nextLong(min = 0, max = 42)
 
@@ -41,15 +47,54 @@ Provides data-generator-like functionality for the functions of `RandomService`,
 
     Faker().random.randomSublist(listOf(1, 2, 3, 4, 5, 6))
 
-    Faker().random.randomPastDate()
-
-    Faker().random.randomPastDate(min = Instant.ofEpochSecond(0))
-
-    Faker().random.randomFutureDate()
-
-    Faker().random.randomFutureDate(max = Instant.now().plus(Duration.ofDays(7)))
-
-    Faker().random.randomDate(min = Instant.ofEpochSecond(0), max = Instant.now(), zoneOffset = ZoneOffset.UTC)
-
     // and more
     ```
+
+## Timestamps
+
+**Next major release** — All three date methods return a `FakerTimestamp` with a
+`kotlin.time.Instant` and a fixed `kotlinx.datetime.UtcOffset`. The offset changes
+how you display the value. The instant stays the same.
+
+| Call | Eligible whole seconds | Result offset |
+| --- | --- | --- |
+| `randomDate(min, max, zoneOffset)` | From `min` through `max`, inclusive | Supplied offset or UTC |
+| `randomPastDate(min, at)` | From `min` up to but excluding `at` | UTC |
+| `randomFutureDate(max, at)` | After `at` through `max`, inclusive | UTC |
+
+The default minimum is the Unix epoch. An omitted or null maximum is 18,250 days
+after `at`, capped at the last representable instant. Omitting `at` reads the
+system clock. Supply a seed and an explicit reference for replay.
+
+```kotlin
+import io.github.serpro69.kfaker.Faker
+import io.github.serpro69.kfaker.fakerConfig
+import kotlin.time.Instant
+import kotlinx.datetime.UtcOffset
+
+val random = Faker(fakerConfig { randomSeed = 42 }).random
+val start = Instant.parse("2024-02-28T00:00:00Z")
+val at = Instant.parse("2024-02-29T00:00:00Z")
+val end = Instant.parse("2024-03-01T00:00:00Z")
+val past = random.randomPastDate(min = start, at = at)
+val future = random.randomFutureDate(max = end, at = at)
+val timestamp = random.randomDate(start, end, UtcOffset(hours = 2))
+val seconds = timestamp.instant.epochSeconds
+```
+
+Previously the JVM truncated bounds and excluded the upper second. Now a single
+eligible second consumes a draw, and an interval with no eligible second throws
+`IllegalArgumentException` before drawing. Clear history for all three methods
+with `RandomProvider.Key.RANDOM_DATE`. Earlier `randomDate` shared the subset history.
+Move timestamp exclusions registered with `excludeFromFunction<RandomProvider>`
+from `"RANDOM_SUBSET"` to `"RANDOM_DATE"`. Leave actual subset exclusions in place.
+Global exclusions still match the ISO offset text, such as `2024-03-01T01:30+02:00`.
+If applying an offset exceeds the range of Kotlin's `Instant`, the text keeps
+the UTC instant followed by the original offset in brackets.
+
+Recompile JVM callers. Convert Java inputs using `kotlin.time.toKotlinInstant` and
+`kotlinx.datetime.toKotlinUtcOffset`. Import `io.github.serpro69.kfaker.toJavaOffsetDateTime`
+and call `timestamp.toJavaOffsetDateTime()` for the previous Java result type.
+Keep the `FakerTimestamp` if the local year at that offset falls outside −999999999
+through 999999999. Java conversion throws `java.time.DateTimeException` in that case.
+See [Java interop](../../../wiki/java-interop.md#timestamps) for Java calls.

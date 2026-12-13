@@ -40,7 +40,7 @@ typealias Faker = CommerceFaker
 class CommerceFaker @JvmOverloads constructor(config: FakerConfig = fakerConfig {}) :
     AbstractFaker(config) {
 
-    val bank: Bank by lazy { Bank(fakerService) }
+    val bank: Bank by lazy { Bank(fakerService, randomService) }
     val barcode: Barcode by lazy { Barcode(fakerService) }
     val beer: Beer by lazy { Beer(fakerService) }
     val business: Business by lazy { Business(fakerService) }

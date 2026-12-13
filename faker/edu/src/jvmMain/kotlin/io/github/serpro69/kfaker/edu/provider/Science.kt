@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.SCIENCE] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Science internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Science>(fakerService) {
     override val yamlCategory = YamlCategory.SCIENCE
     override val localUniqueDataProvider = LocalUniqueDataProvider<Science>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Science(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -40,7 +39,7 @@ class ScienceBranch internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<ScienceBranch>(fakerService) {
     override val yamlCategory = YamlCategory.SCIENCE
     override val localUniqueDataProvider = LocalUniqueDataProvider<ScienceBranch>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { ScienceBranch(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

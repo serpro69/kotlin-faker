@@ -17,7 +17,6 @@ import io.github.serpro69.kfaker.provider.Person
 import io.github.serpro69.kfaker.provider.PhoneNumber
 import io.github.serpro69.kfaker.provider.Separator
 import io.github.serpro69.kfaker.provider.misc.CryptographyProvider
-import io.github.serpro69.kfaker.provider.misc.RandomClassProvider
 import io.github.serpro69.kfaker.provider.misc.RandomProvider
 import io.github.serpro69.kfaker.provider.misc.StringProvider
 
@@ -28,9 +27,6 @@ import io.github.serpro69.kfaker.provider.misc.StringProvider
  * as the `.yml` file.
  *
  * @property random provides data-generator-like functionality for the functions of [RandomService].
- * @property randomClass provides additional functionality that is not covered by other data
- *   providers such as [address], [name], [internet], and so on. See [RandomClassProvider] for more
- *   details.
  * @property string provides functionality to generate strings from expressions/templates
  * @property unique global provider for generation of unique values.
  */
@@ -41,7 +37,6 @@ class Faker @JvmOverloads constructor(config: FakerConfig = fakerConfig {}) :
     // misc providers
     val crypto: CryptographyProvider by lazy { CryptographyProvider(fakerService) }
     val random: RandomProvider by lazy { RandomProvider(fakerService) }
-    val randomClass: RandomClassProvider by lazy { RandomClassProvider(config) }
     val string: StringProvider by lazy { StringProvider(fakerService) }
 
     // yml dictionary-based providers
@@ -56,7 +51,7 @@ class Faker @JvmOverloads constructor(config: FakerConfig = fakerConfig {}) :
     val measurement: Measurement by lazy { Measurement(fakerService) }
     val money: Money by lazy { Money(fakerService) }
     val name: Name by lazy { Name(fakerService) }
-    val person: Person by lazy { Person(config.random) }
+    val person: Person by lazy { Person(randomService.random) }
     val phoneNumber: PhoneNumber by lazy { PhoneNumber(fakerService) }
     val separator: Separator by lazy { Separator(fakerService) }
 

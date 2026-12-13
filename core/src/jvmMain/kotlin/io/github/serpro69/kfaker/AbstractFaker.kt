@@ -3,11 +3,11 @@ package io.github.serpro69.kfaker
 import io.github.serpro69.kfaker.provider.unique.GlobalUniqueDataProvider
 
 abstract class AbstractFaker(internal val config: FakerConfig) {
-    protected val fakerService: FakerService
-        get() = FakerService(this)
+    internal val ownerRandom = RandomService(config)
+    protected val fakerService = FakerService(this)
 
     protected val randomService: RandomService
-        get() = fakerService.randomService
+        get() = ownerRandom
 
     val unique by lazy { GlobalUniqueDataProvider() }
 

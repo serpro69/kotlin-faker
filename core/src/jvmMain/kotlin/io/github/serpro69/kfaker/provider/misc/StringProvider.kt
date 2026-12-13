@@ -4,15 +4,13 @@ import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.dictionary.Category
 import io.github.serpro69.kfaker.provider.AbstractFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** Provides functions for generating values from string expressions. */
 class StringProvider internal constructor(fakerService: FakerService) :
     AbstractFakeDataProvider<StringProvider>(fakerService) {
     override val category: Category = Category.ofName("STRING")
     override val localUniqueDataProvider = LocalUniqueDataProvider<StringProvider>()
-    override val unique: StringProvider by
-        UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique: StringProvider by uniqueView { StringProvider(fakerService) }
 
     /**
      * Replaces every `#` char for this [template] string with a random int from 0 to 9 inclusive,
@@ -31,8 +29,7 @@ class StringProvider internal constructor(fakerService: FakerService) :
         with(fakerService) { resolveUniqueValue("letterify") { template.letterify(upper) } }
 
     /**
-     * Combines applies both [numerify] and [letterify] functions to the [template] string, and
-     * returns the modified [String].
+     * Applies [numerify] before [letterify], regardless of placeholder order in [template].
      *
      * @param upper set to `true` or `false` to control the case of generated letters.
      */
@@ -42,24 +39,31 @@ class StringProvider internal constructor(fakerService: FakerService) :
         }
 
     /**
-     * Returns a string of generated values based on the regex expressions in the [template] input,
-     * for example `regexify("""\d{3}""")` will return a string consisting of 3 random digits.
+     * Generates a string from a portable pattern. For example, `regexify("""\d{3}""")` yields
+     * three ASCII digits. Supports literals, escaped metacharacters, dot, character classes,
+     * ascending ranges, groups (including `(?:...)`), alternatives and outer anchors.
+     * The shorthands `\d`, `\w`, `\s` and their uppercase complements use ASCII.
+     * Repetition supports `?`, `{n}`, `{n,m}`, `*` and `+`. The last two stop at 16 repetitions.
      *
-     * _Refer to
-     * [RgxGen's Supported Syntax](https://github.com/curious-odd-man/RgxGen?tab=readme-ov-file#supported-syntax)
-     * documentation for details on what regex syntax is supported._
+     * @throws IllegalArgumentException with a UTF-16 position and reason before any random draw
+     *   for unsupported syntax (including lookarounds, flags and backreferences) or exceeded
+     *   limits of 16,384 pattern units, 4,096 output units or repetitions, 64 nested groups,
+     *   256 distinct class characters and 65,536 generation steps.
      */
     fun regexify(template: String) =
         with(fakerService) { resolveUniqueValue("regexify", template.regexify) }
 
     /**
-     * Returns a string of generated values based on the [regex], for example
-     * `regexify(Regex("""\d{3}"""))` will return a string consisting of 3 random digits.
-     *
-     * _Refer to
-     * [RgxGen's Supported Syntax](https://github.com/curious-odd-man/RgxGen?tab=readme-ov-file#supported-syntax)
-     * documentation for details on what regex syntax is supported._
+     * Generates from [Regex.pattern] using the same portable grammar as the string overload.
+     * @throws IllegalArgumentException before any random draw for nonempty [Regex.options],
+     *   Java-only pattern flags or unsupported syntax.
      */
-    fun regexify(regex: Regex) =
-        with(fakerService) { resolveUniqueValue("regexify", regex.toString().regexify) }
+    fun regexify(regex: Regex): String {
+        // Java Pattern can carry flags (e.g. UNICODE_CHARACTER_CLASS) absent from RegexOption.
+        if (regex.options.isEmpty()) {
+            val flags = regex.toPattern().flags()
+            require(flags == 0) { "Unsupported Java regex flags: $flags" }
+        }
+        return resolveUniqueValue("regexify") { fakerService.regexGenerator.generate(regex) }
+    }
 }

@@ -4,6 +4,26 @@ import io.github.serpro69.kfaker.provider.misc.RandomClassProvider
 import io.github.serpro69.kfaker.provider.misc.RandomProviderConfig
 import kotlin.reflect.KClass
 
+/**
+ * Creates a JVM class generator on this Faker's random stream. Keep the returned provider to
+ * reuse configuration. Each call has its own settings and captures [configurator] once.
+ */
+@JvmOverloads
+fun Faker.randomClassProvider(
+    configurator: RandomProviderConfig.() -> Unit = {},
+): RandomClassProvider = RandomClassProvider(ownerRandom, configurator)
+
+/**
+ * Creates a standalone JVM class generator sharing [FakerConfig.random] with direct reads and
+ * standalone [randomClassInstance] calls. A seeded Faker has its own stream.
+ */
+@JvmOverloads
+fun randomClassProvider(
+    fakerConfig: FakerConfig,
+    configurator: RandomProviderConfig.() -> Unit = {},
+): RandomClassProvider =
+    RandomClassProvider(RandomService(fakerConfig, fakerConfig.random), configurator)
+
 @PublishedApi internal val rcp = RandomClassProvider(fakerConfig {})
 
 /**
@@ -23,7 +43,7 @@ inline fun <reified T : Any> randomClassInstance(
  * be used to create an instance of this class, otherwise a constructor with minimal number of
  * parameters will be used with randomly-generated values.
  *
- * @param fakerConfig configure [RandomClassProvider] via the [FakerConfig]
+ * @param fakerConfig use this configuration’s advancing standalone random stream
  * @throws NoSuchElementException if [T] has no public or internal constructor.
  */
 inline fun <reified T : Any> randomClassInstance(fakerConfig: FakerConfig): T =
@@ -49,7 +69,7 @@ fun <T : Any> randomClassInstance(
  * with minimal number of parameters will be used with randomly-generated values.
  *
  * @param kClass a [KClass] of [T]
- * @param fakerConfig configure [RandomClassProvider] via the [FakerConfig]
+ * @param fakerConfig use this configuration’s advancing standalone random stream
  * @throws NoSuchElementException if [T] has no public or internal constructor.
  */
 fun <T : Any> randomClassInstance(kClass: KClass<T>, fakerConfig: FakerConfig): T =

@@ -5,20 +5,20 @@
 > Verification: [verification.md](verification.md)
 > Review remediation: [review-remediation.md](review-remediation.md)
 > Issue: [#226](https://github.com/serpro69/kotlin-faker/issues/226)
-> Status: pending
+> Status: in-progress
 > Created: 2026-11-23
 > Release: next major
 > Not Doing: desktop Native/Wasm, portable class construction/images, locale splitting, remote dictionaries, full regex parity, npm/Swift SDKs, new concurrency/crypto guarantees, cross-release seeded stability
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Ready to start Task 1 and follow the explicit feasibility/production gates. All implementation work remains pending. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–11, 25, 26 and 31 are complete. Task 12 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
 ## Task 1: Inventory inputs, test execution and consumer compatibility
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** —
 - **Size:** M
 - **Can run in parallel with:** —
@@ -27,14 +27,25 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 1.1 Inventory dictionary shapes, fallback cases, post-preprocessing regex inputs, locale acceptance, Java APIs and legacy resource consumers; record findings in `feasibility.md`.
-- [ ] 1.2 Select and verify the producer Kotlin/Gradle/Xcode/library tuple and explicit JVM/KMP minimum consumer Kotlin/stdlib floors; record upgrade impact and language/API settings.
-- [ ] 1.3 Initialize the minimal probe harness with kotlin.test common tests, JVM JUnit 5 integration and JS/Native runners; keep existing Kotest specs in jvmTest, without a new multiplatform Kotest/KSP runner.
-- [ ] 1.4 Record the compile/runtime matrix and exact task/runner names; prove common test discovery in each execution environment and device compilation/linking, inspect coverage instrumentation and record unavailable checks.
+- [x] 1.1 Inventory dictionary shapes, fallback cases, post-preprocessing regex inputs, locale acceptance, Java APIs and legacy resource consumers; record findings in `feasibility.md`.
+- [x] 1.2 Select and verify the producer Kotlin/Gradle/Xcode/library tuple and explicit JVM/KMP minimum consumer Kotlin/stdlib floors; record upgrade impact and language/API settings.
+- [x] 1.3 Initialize the minimal probe harness with kotlin.test common tests, JVM JUnit 5 integration and JS/Native runners; keep existing Kotest specs in jvmTest, without a new multiplatform Kotest/KSP runner.
+- [x] 1.4 Record the compile/runtime matrix and exact task/runner names; prove common test discovery in each execution environment and device compilation/linking, inspect coverage instrumentation and record unavailable checks.
+
+### Execution context
+
+- **2026-11-23 — observed:** Started from clean revision `9a3844298b58c45d60e01d39cc72694163fcbdd1`. Scope is the standalone `test/fixtures/kmp-feasibility/` harness and input/toolchain evidence; production sources, versions and release configuration remain unchanged. Later mechanism and migration tasks remain pending.
+- **2026-11-23 — explicitly accepted:** The user selected an existing GitHub Actions runner for Apple execution because the local host is Linux. Prepare an isolated feasibility branch/workflow to obtain actual simulator and device-link evidence.
+- **2026-11-23 — observed:** Source inspection found no JaCoCo/Kover configuration or measured coverage gate. Task 1 will select and document measurement for Task 31; existing test success cannot establish 100% coverage.
+- **2026-11-23 — observed:** [feasibility.md](feasibility.md) records the completed full-corpus inventory and two existing YAML Boolean coercions. Their explicit disposition belongs to Task 2; no source values were silently fixed or removed.
+- **2026-11-23 — observed:** Local JVM/Node probes pass with producer Kotlin 2.3.21 and provisional consumer floor 2.3.20. The 2.2.21 attempt failed and is retained as evidence. Stdlib resolves to 2.3.20 for the lower compiler. Hosted run [45205602246](https://github.com/serpro69/kotlin-faker/actions/runs/45205602246) completed successfully: all five jobs passed, with 27 test cases across nine runtime/compiler configurations plus device linking for both compilers.
+- **2026-11-23 — observed:** Isolated source reviewer inspected all nine changed files through `61c720914`, reported no source defect and withheld acceptance pending Apple evidence and the explicit stdlib declaration. The latter is now documented. External Claude review failed authentication before source inspection; no external-review coverage is claimed.
+- **2026-11-23 — observed:** Producer Apple job 137800354997 remained unassigned while all other jobs passed. After confirming no job was running, cancelled the queued run and rescheduled that job alone. Successor 137808660696 passed in attempt 2; earlier successful jobs/reports are retained. No test failure was retried.
+- **2026-11-23 — complete:** Final isolated reviewer approved Task 1 after inspecting both Apple XML reports, linking logs and documentation amendments; no findings or evidence requests remain. All four subtasks are complete. Kover JVM measurement is selected for installation in Task 31; production plugin adoption and published-artifact consumer checks remain assigned to Tasks 26 and 4/29/21 respectively. This completes only Task 1, not the mechanism feasibility milestone or a release.
 
 ## Task 2: Prove the full embedded payload and lazy decoding
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Task 1
 - **Size:** M
 - **Can run in parallel with:** Task 25
@@ -43,14 +54,23 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 2.1 Resolve anchors and split locale-wide inputs into source/category projections with an overlay manifest; implement bounded suppliers and a minimal lazy accessor.
-- [ ] 2.2 Keep providers, expressions, uniqueness and random generators out of this payload task.
-- [ ] 2.3 Verify every source value survives projection; compile/access the full payload on all targets and prove one category lookup does not parse unrelated categories of a locale-wide file.
-- [ ] 2.4 Record generated-source/artifact sizes, decoded-category counts and compilation costs in `feasibility.md`.
+- [x] 2.1 Resolve anchors and split locale-wide inputs into source/category projections with an overlay manifest; implement bounded suppliers and a minimal lazy accessor.
+- [x] 2.2 Keep providers, expressions, uniqueness and random generators out of this payload task.
+- [x] 2.3 Verify every source value survives projection; compile/access the full payload on all targets and prove one category lookup does not parse unrelated categories of a locale-wide file.
+- [x] 2.4 Record generated-source/artifact sizes, decoded-category counts and compilation costs in `feasibility.md`.
+
+### Execution context
+
+- **2026-11-23 — observed:** Started from clean `ae5373ab90129e0c8ddb5d5660b71ca4e931f7cf` on `feat/kmp_support`. Task 1 is complete. Scope is the existing standalone harness, its CI checks and evidence; no production provider/resolver/RNG or publication code is introduced.
+- **2026-11-23 — selected:** Preserve the current SnakeYAML/Jackson conversion in this probe, including the `no.yml` parsed root key `false` and the Spanish Boolean scalar. Retain logical file locale separately in the manifest and prove exact document reconstruction; do not edit YAML or silently coerce values. Task 5 must explicitly decide any behavior correction before resolver integration.
+- **2026-11-23 — approach:** Two ordered slices keep the work bounded: (1) generator, manifest/accessor and build wiring; (2) full-source/shared tests, workflow measurements and evidence. Generate bounded string suppliers under build outputs, with independent source/category decoding and explicit locale/source overlay metadata.
+- **2026-11-23 — observed:** [Run 45214931092](https://github.com/serpro69/kotlin-faker/actions/runs/45214931092) passed all five jobs at `b9942303b`, with 75 non-skipped cases and both iOS device links. JVM reconstruction covers all 326 original documents; every target checks all 666 compiled projections against pre-compilation lengths/fingerprints and round-trips them. Generation is reproducible across hosts. [Measured sizes/costs](feasibility.md#hosted-verification-and-measured-costs) include accounting limits and decoded counts.
+- **2026-11-23 — complete:** The external P2 fidelity-test gap was corrected using test-only expectations; P3 source-kind semantics and map-order follow-up were clarified. Task 5/15 carry direct links. Both independent reviewers approved scoped Task 2 after final evidence review, with no remaining acceptance blocker. Optional naming/timing notes, review coverage limits and future harness-owner actions are recorded in feasibility.md. This completes the payload feasibility task, not the remaining RNG/regex/publication milestone or PR merge readiness.
+- **2026-11-23 — separate inherited failure:** The repository-wide macOS commerce integration test rejected literal `Lime #5`; the dictionary/provider/helper are unchanged from the Task 2 base. [Evidence and concrete remediation](feasibility.md#separate-inherited-repository-check-failure) are assigned to Task 15 / PR maintainer. The full PR check gate is failed; the five isolated payload jobs all passed. This unrelated assertion is not retried or weakened within Task 2.
 
 ## Task 25: Prove seeded generation and sampling independently
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Task 1
 - **Size:** M
 - **Can run in parallel with:** Task 2
@@ -59,14 +79,23 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 25.1 Implement the candidate raw seeded stream and explicit bounded-number/byte/float/shuffle operations in the minimal harness.
-- [ ] 25.2 Specify seed mapping, overflow/bit rules, consumption order and independent reference vectors without provider or payload logic.
-- [ ] 25.3 Execute mixed-operation, boundary and rejection cases on JVM, JS and iOS.
-- [ ] 25.4 Record the sampling specification and evidence in `feasibility.md`; raw RNG agreement alone does not complete the task.
+- [x] 25.1 Implement the candidate raw seeded stream and explicit bounded-number/byte/float/shuffle operations in the minimal harness.
+- [x] 25.2 Specify seed mapping, overflow/bit rules, consumption order and independent reference vectors without provider or payload logic.
+- [x] 25.3 Execute mixed-operation, boundary and rejection cases on JVM, JS and iOS.
+- [x] 25.4 Record the sampling specification and evidence in `feasibility.md`; raw RNG agreement alone does not complete the task.
+
+### Execution context
+
+- **2026-11-23 — observed:** Started from clean `ab013f348532ce6a088fc2144aef0daa724f5ee8` on `feat/kmp_support`. Tasks 1/2 are complete. This task changes only the standalone mechanism harness, its existing target workflow and evidence; production random/provider behavior remains at the baseline.
+- **2026-11-23 — approach:** Implement separate SplitMix64 and sampling components, with signed seed bit preservation, unsigned modulo-2^64 arithmetic, rejection-based bounds, fixed float/byte consumption and descending Fisher–Yates. Use independent arbitrary-precision reference vectors and scripted-word boundary tests. Reuse the Task 1/2 hosted matrix for Apple execution; local Linux cannot execute iOS. No new runtime dependency or production API is introduced.
+- **2026-11-23 — execution slices:** Keep mechanism/reference/tests (four substantive files) separate from coverage/workflow wiring (two files) and documentation. The isolated fixture uses Gradle's built-in JaCoCo plugin with verified stable 0.8.16 for the two handwritten random classes; this does not install or alter Task 31's production Kover gate.
+- **2026-11-23 — observed:** First capture `5f879df3-d86c-47ae-8809-a7ffcf68e483` passed 20 JVM tests and failed one of 19 Node tests: Kotlin/JS emitted the expected Float literal as `0.99999994`, whereas the sampler returned exact `1 - 2^-24`. Corrected the endpoint test to compare IEEE bits and the exact Double value; no sampler or valid assertion was weakened. All six mixed-operation reference vectors passed in that run.
+- **2026-11-23 — explicitly accepted:** After initially requesting local commits only, the user explicitly authorized pushing to test iOS in CI (“you can push to test iOS in CI, that's fine”). This supersedes the earlier no-push instruction. Push the Task 25 candidate to the existing feature branch and run the prepared hosted matrix; no merge or release is authorized.
+- **2026-11-23 — complete:** [Run 45223240006](https://github.com/serpro69/kotlin-faker/actions/runs/45223240006) passed all five jobs at `15f72144f61898aeb680161b40167035550e4800`: 174 executed cases across nine runtime/compiler configurations, including all 99 random-test executions, both device links and 100% measured JVM line/branch coverage. Both independent reviewers accepted the final source/evidence with no open findings or evidence requests. Review receipt/attribution limits are recorded in feasibility.md. This completes Task 25 only; Task 3 may now start, while production migration/publication and the inherited commerce assertion remain separately scoped.
 
 ## Task 3: Prove the portable regex generation grammar
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Tasks 1, 25
 - **Size:** M
 - **Can run in parallel with:** Task 2
@@ -75,14 +104,25 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 3.1 Use the actual post-preprocessing corpus and proven seeded stream to specify/implement the candidate regex parser and generator.
-- [ ] 3.2 Do not add address fallback, book providers or uniqueness; those are production behavior.
-- [ ] 3.3 Classify/support every bundled generation pattern and reject unsupported syntax before consuming randomness.
-- [ ] 3.4 Run semantic matching invariants and equal seeded generation cases on all targets; record unresolved constructs as feasibility blockers.
+- [x] 3.1 Use the actual post-preprocessing corpus and proven seeded stream to specify/implement the candidate regex parser and generator.
+- [x] 3.2 Do not add address fallback, book providers or uniqueness; those are production behavior.
+- [x] 3.3 Classify/support every bundled generation pattern and reject unsupported syntax before consuming randomness.
+- [x] 3.4 Run semantic matching invariants and equal seeded generation cases on all targets; record unresolved constructs as feasibility blockers.
+
+### Execution context
+
+- **2026-11-23 — observed:** Started from clean `121a30e1c` after Task 25's completed target matrix and independent reviews. User explicitly requested this one additional task and then a stop. Scope remains the standalone harness, its corpus tests, coverage/workflow wiring and evidence; production preprocessing/provider behavior is unchanged.
+- **2026-11-23 — observed:** Task 1 inventory has 122,923 occurrences / 122,872 distinct patterns: 312 distinct syntax patterns and 122,560 distinct literals. The four existing FakerService regex regressions add anchors, dot, `\S`, `*` and `+`; cryptography adds six fixed hexadecimal lengths. Slashes and finance `L` are literal input characters, as recorded in the inventory.
+- **2026-11-23 — approach:** First implement the bounded parser/AST and generator with focused semantic/seeded tests and an offline reference script (four substantive files). Then add common full-corpus and JVM inventory-comparison tests plus build/workflow wiring (four files). Reuse Task 2's embedded projections for test inputs and Task 25's sampler for generation; introduce no provider, resolver or new runtime dependency.
+- **2026-11-23 — observed:** Focused JVM grammar checks passed (`067e1ea0-ed27-48b0-802b-c452385fb3b8`). The first full run (`49fec876-d7e4-4eaf-82a3-9f07be699b8b`) passed all 30 JVM tests and the full Node corpus, but Node's matcher rejected `a` for `(|a)()`. Inspection of the compiled Kotlin 2.3.21 JS stdlib showed `matches` checks the first unanchored `RegExp.exec` match's extent. The independent matcher now wraps the entire pattern in explicit anchors, requiring backtracking to a complete match. Generator behavior and the empty-alternative requirement are unchanged; both targets already produced corpus fingerprint `61af7582c14d505d`.
+- **2026-11-23 — observed:** Final local capture `70fc55c9-6b10-483c-a32e-951010f9139d` passed 30 JVM, 28 Node and 28 browser cases plus both coverage gates. Regex measurement is 165/165 lines, 197/197 branches, 1,444/1,444 instructions; random measurement remains 46/46 lines and 32/32 branches. The parser also rejects excessive expansion work from nested empty repetitions before any draw. Hosted matrix and independent review remain pending.
+- **2026-11-23 — observed:** [Run 45228848073](https://github.com/serpro69/kotlin-faker/actions/runs/45228848073) passed all five jobs at `95f89b358e930d1f918f01cc876eac0ffc773389`, with 258 non-skipped cases across nine configurations, both device links, complete corpus matching/equality and both 100% JVM coverage gates. Downloaded XML and Apple logs confirm the result. Final independent evidence review is pending.
+- **2026-11-23 — review corrections:** External P3 feedback led to explicit construct-start diagnostics, reason-specific/isolated limit checks, no-draw verification for every literal, deterministic shorthand endpoint checks and inventory uniqueness assertions. Local correction verification passed all 86 cases plus 100% coverage (regex 168/168 lines, 197/197 branches). The requested construct audit and inherited production-promotion follow-up are recorded in feasibility.md; final corrected-source target checks and review remain pending.
+- **2026-11-23 — complete:** Final correction [run 45231592739](https://github.com/serpro69/kotlin-faker/actions/runs/45231592739) passed all five jobs at `d53cfaae56ffd98a265265b7950049e6ac6d2ce6`, with 258 successful cases, both device links and complete measured coverage. The nine common regex cases, strengthened within their existing test methods, ran in all nine configurations. Both independent reviewers approved the corrected source and evidence; no acceptance blocker or evidence request remains. Optional production-promotion test hardening is recorded with Task 8 / Task 31 owners in feasibility.md. Task 3 is complete; stop here per the user's requested scope, leaving Task 4 pending.
 
 ## Task 4: Consume one minimal probe artifact and decide feasibility
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Tasks 2, 3, 25
 - **Size:** M
 - **Can run in parallel with:** —
@@ -91,14 +131,23 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 4.1 Publish one minimal probe under distinct local-only coordinates, outside root includes/BOM/release aggregation; consume it independently at the declared compiler floors.
-- [ ] 4.2 Run JVM, JS browser/Node and iOS simulator checks without copying Faker/provider code or emulating the production module graph.
-- [ ] 4.3 Complete `feasibility.md` with measured payload costs, grammar, seeded specification, toolchain/test tuple and consumer floors.
-- [ ] 4.4 Resolve genuine mechanism failures before production extraction; reserve production POM/signing/BOM validation for Tasks 29/21/22.
+- [x] 4.1 Publish one minimal probe under distinct local-only coordinates, outside root includes/BOM/release aggregation; consume it independently at the declared compiler floors.
+- [x] 4.2 Run JVM, JS browser/Node and iOS simulator checks without copying Faker/provider code or emulating the production module graph.
+- [x] 4.3 Complete `feasibility.md` with measured payload costs, grammar, seeded specification, toolchain/test tuple and consumer floors.
+- [x] 4.4 Resolve genuine mechanism failures before production extraction; reserve production POM/signing/BOM validation for Tasks 29/21/22.
+
+### Execution context
+
+- **2026-11-23 — observed:** Started from clean `ee1434410eb9e482c5a569e0358eb248a205b964` on `feat/kmp_support`. Tasks 2/3/25 and their hosted matrices are complete. Scope is the standalone probe, an independent coordinate consumer, the existing feasibility workflow and evidence; production configuration and mechanisms remain unchanged.
+- **2026-11-23 — approach:** First add local publication, a primitive-valued probe boundary and an independent Kotlin 2.3.20 consumer (five substantive files). Then wire hosted verification and evidence. Stage producer Kotlin 2.3.21 artifacts into a file repository; prohibit Maven Local fallback and project substitution. Verify every payload projection, lazy decoding, seeded sampling and regex semantics on JVM 11/21, browser, Node and iOS simulator, with device linking. Record actual transitive stdlib resolution separately from compiler floors.
+- **2026-11-23 — authorization:** Reuse the earlier explicit permission recorded under Task 25 to push this feature branch for hosted iOS verification. This authorizes CI execution, not a merge, remote artifact release or production migration.
+- **2026-11-23 — observed:** Capture `9310cf13-1217-47a2-88ee-c5c224e1868d` failed common metadata transformation because the Linux staging subset lacked Apple publications. Run that explicit check on macOS against the complete staged repository; Linux still compiles the actual consumer common source for JVM/JS. Final local capture `0497e43f-519a-487a-992b-10bac0201da3` passed all 15 JVM/Node/browser cases and the boundary coverage gate. Hosted minimum-JDK/Apple checks and independent review remain pending.
+- **2026-11-23 — observed:** [Run 45241697525](https://github.com/serpro69/kotlin-faker/actions/runs/45241697525) passed all eight jobs at `9b7ba49b42e5f98f2a6ef4245761e4fea4fecd2e`: 283 successful cases, including 25 independent artifact-consumer executions; common metadata compilation and all three device links executed. The published boundary has 17/17 JVM lines covered and no branch instructions. The tested consumer compiler floor is 2.3.20; the published JVM/JS stdlib requirement is 2.3.21. Full measurements and the feasible representation decision are in feasibility.md. Independent final evidence review remains pending.
+- **2026-11-23 — complete:** Both independent reviewers approved the final source/evidence and documentation corrections, with no remaining finding or essential evidence request. The reproducible fingerprint command, source of seeded vectors, publication sizes/costs, review limits and inherited dictionary-trigger follow-up are recorded in feasibility.md/README. Task 4 and the mechanism feasibility milestone are complete. Stop after this requested task; Task 26 is next, and production publication/release remain separately gated.
 
 ## Task 26: Enable production targets and common tests early
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Task 4
 - **Size:** M
 - **Can run in parallel with:** —
@@ -107,14 +156,27 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 26.1 Apply the validated tuple to the production catalog/wrapper/plugins and wire reusable portable targets; retain the JVM facade and verify existing JVM checks.
-- [ ] 26.2 Scope JVM dependencies correctly and install the selected kotlin.test commonTest/JVM JUnit 5 integration while preserving existing JVM Kotest specs.
-- [ ] 26.3 Define only closed common configuration/resource/random contracts and execute a real production common test on every target; later components may not reference legacy JVM facades.
-- [ ] 26.4 Verify actual production common test discovery/execution on every target using the selected tuple; Task 31 must enforce those checks before extraction.
+- [x] 26.1 Apply the validated tuple to the production catalog/wrapper/plugins and wire reusable portable targets; retain the JVM facade and verify existing JVM checks.
+- [x] 26.2 Scope JVM dependencies correctly and install the selected kotlin.test commonTest/JVM JUnit 5 integration while preserving existing JVM Kotest specs.
+- [x] 26.3 Define only closed common configuration/resource/random contracts and execute a real production common test on every target; later components may not reference legacy JVM facades.
+- [x] 26.4 Verify actual production common test discovery/execution on every target using the selected tuple; Task 31 must enforce those checks before extraction.
+
+### Execution context
+
+- **2026-11-23 — observed:** Started from clean `66d8752afc046f4fd185ae489a6d17130f1a2348` on `feat/kmp_support`, after Task 4's completed mechanism gate. The production baseline uses Kotlin 2.1.21 / Gradle 8.14.3, JVM 11/21 test launchers and compiler JDK 21; core has only JVM sources. Capture `ad033c5f-d95b-4e1b-9f7a-a2c138a5decb` completed core JVM minimum/maximum checks and repository API checks successfully before changes.
+- **2026-11-23 — approach:** Bounded slices: validate the producer compiler with existing JVM/API tooling; stabilize the two failing JVM documentation cases; scope JVM dependencies/resources and add the reusable portable convention; add minimal internal common configuration/resource/random contracts, shared discovery tests and hosted execution evidence. Preserve the legacy JVM facade/provider behavior and existing Kotest specs. No resolver, seeded algorithm, provider migration or production publication is part of this task.
+- **2026-11-23 — authorization:** Existing permission to push this feature branch for hosted iOS verification remains applicable. Task 26 verifies production targets; required CI/coverage/publication guard enforcement remains Task 31 and must precede extraction.
+- **2026-11-23 — observed:** The application Kotlin BOM forced 2.3 metadata into Gradle 8.14.3's embedded build-logic compiler. Temporary compiler/language/frontend overrides exposed further script incompatibilities and were removed. The final correction removes that BOM from buildSrc, retaining Gradle's embedded compiler while using KGP 2.3.21 for production. Configuration succeeds without custom compiler flags (`8093fcb9-28e5-48e7-a52d-a6e34b0c4081`). The API baseline records seven additive synthetic IRandom dispatchers; existing DefaultImpls signatures remain.
+- **2026-11-23 — observed:** Verification exposed two inherited probabilistic documentation assertions: PICK_RANDOMLY assumed mixed choices, and clearAll assumed independently sampled batches must overlap. Tests now use explicit choices/replayed draws and stronger exact assertions; production behavior is unchanged. Restoring generated resources specifically to jvmTest preserved all three locale cases lost during initial resource scoping. Node/Yarn downloads needed module-scoped Ivy repositories under the existing PREFER_SETTINGS policy.
+- **2026-11-23 — observed:** Capture `3849fb60-4440-407d-aa93-c9d47a5bd4e2` passed core JVM 11/21, Node/browser, common metadata compilation, repository API and formatting checks. Both JVM reports contain 4,423 cases: all 4,415 baseline cases, three common cases and five existing Java cases newly discovered through Jupiter. Each JS runner executed all three common cases. Local coverage from `00bf29bc-de9c-4829-9901-e913824c0b8f` covers all 15 instructions/3 methods/1 line in GenerationConfiguration; the interfaces contain no executable bodies. Hosted production execution, tooling checks and final review remain pending.
+- **2026-11-23 — observed:** [Run 45250478318](https://github.com/serpro69/kotlin-faker/actions/runs/45250478318) passed both jobs at `57156de08bd7f8d9fde6d6be6e18293d73b876de`: 16,333 passing cases with zero skips, including 15 common-case executions across JVM 11/21, browser, Node and iOS. Device linking and common metadata compilation executed. Repository-wide JVM/API/formatting checks passed; local core Dokka and six CLI cases also passed. Native-image, signing and publication-readiness claims remain outside Task 26. Final independent evidence review is pending.
+- **2026-11-23 — verification corrections:** The separate existing PR run `45250494766` passed API/docs/native-image checks but exposed inherited assertion failures on all three hosts: a shuffled subset may legitimately stay sorted; separately sampled name batches need not overlap after disableAll; `Wagga Wagga` is valid literal data. Fixed the shuffle checks with controlled draws and exact flag-dependent results, disableAll with a repeated draw, and the existing literal exceptions for Wagga Wagga and the previously recorded Lime #5. No production generator or dictionary changed. Capture `30f569e5-ca8b-4509-86cd-840587fd1f0a` passed focused JVM 11/21, travel, JS and formatting checks. External P3 feedback also led to explicit Faker initialization in the Markdown snippets and exclusive Node/Yarn repository routing. Corrected-source hosted checks and review remain pending.
+- **2026-11-23 — observed:** Corrected candidate `263938beb6481fce4cd368f559e073cb7869b374` passed [production run 45254467042](https://github.com/serpro69/kotlin-faker/actions/runs/45254467042) (16,333 cases, zero skips) and [the complete PR workflow 45254478142](https://github.com/serpro69/kotlin-faker/actions/runs/45254478142), including all three host checks and native-image smoke tests. The source fixes and documentation clarifications are verified; final evidence-review closure remains pending.
+- **2026-11-23 — complete:** Both independent reviewers approved the corrected source and final evidence, with no outstanding finding or essential evidence request. Task 26 is complete; stop after this requested task. Task 31 is next and remains a prerequisite for extraction. The exact literal exception is implemented, while Task 15 still owns deterministic literal/unresolved-placeholder coverage. Review receipt limits and PR synthetic-merge provenance are recorded in feasibility.md; no release or remote publication readiness is claimed.
 
 ## Task 31: Enforce target checks, coverage and publication guards
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Task 26
 - **Size:** M
 - **Can run in parallel with:** —
@@ -123,14 +185,53 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 31.1 Add required PR jobs for actual JVM/JS/iOS tests using Task 1 environments; select enabled portable modules as they opt in and require non-empty shared-test evidence.
-- [ ] 31.2 Install the selected coverage measurement before new production behavior, recording instrumentation limits separately from target behavior.
-- [ ] 31.3 Guard direct Maven and NMCP uploads, the root publish wrapper and release/tag entry points through Task 24; preserve project-local staging and prevent tagging after a skipped publish.
-- [ ] 31.4 Test the actual guard configuration with inert upload/tag actions in an isolated build and controlled failing target/coverage cases; dry-run alone is not proof and no real upload/tag is performed.
+- [x] 31.1 Add required PR jobs for actual JVM/JS/iOS tests using Task 1 environments; select enabled portable modules as they opt in and require non-empty shared-test evidence.
+- [x] 31.2 Install the selected coverage measurement before new production behavior, recording instrumentation limits separately from target behavior.
+- [x] 31.3 Guard direct Maven and NMCP uploads, the root publish wrapper and release/tag entry points through Task 24; preserve project-local staging and prevent tagging after a skipped publish.
+- [x] 31.4 Test the actual guard configuration with inert upload/tag actions in an isolated build and controlled failing target/coverage cases; dry-run alone is not proof and no real upload/tag is performed.
+
+### Execution context
+
+- **2026-11-23 — observed:** Started from clean `28a2aba03457afad5268cc997b24abf9422ca3d4` on `feat/kmp_support`. Task 26 is complete. The current PR aggregator accepts skipped jobs, production target evidence is a separate push workflow, and Maven file staging inherits dev/snapshot filters. Baseline configuration passed in capture `542d3246-76e6-4d81-b529-72eba60521bb`.
+- **2026-11-23 — approach:** Work in bounded slices: publication guard and inert-action integration checks; Kover measurement and shared-source coverage verification; required target workflows and evidence checks. Preserve JVM/provider behavior and API baselines. Enable checks for every module applying the portable convention. Keep the remote gate unconditionally closed; reopening it requires Task 24 completion and a separately authorized release change.
+- **2026-11-23 — verification scope:** Exercise actual configuration with inert uploads/tags, confirm real file staging, and inject controlled test/coverage failures in isolated copies. Reuse the recorded permission to push this feature branch for hosted Apple verification; no remote artifact upload, tag, merge or release is authorized. JVM coverage measures shared handwritten production sources only; browser/iOS execution remains separate evidence.
+- **2026-11-23 — observed:** Production `kmpCoverageCheck` passed with 4,423 tests on each JVM and 1/1 measured common lines (no executable branches), capture `ad16ca5f-e685-4fc4-8e73-22ec7d056afa`. Node/browser, repository API and formatting checks passed in `1207e9db-e740-44f5-b7c1-75ec848ec617`. Evidence-verifier negative checks passed in `c12e38dd-7db3-4a7b-bcf0-37d6102d9db6`.
+- **2026-11-23 — review correction:** The isolated reviewer found that one grouped upload/tag rejection could mask a missing direct-upload predicate. Strengthened the test to check every inventoried rejected path and invoke direct Maven and both NMCP upload types separately. Corrected-source execution and final evidence review remain pending; this finding is not treated as closed from the author edit alone.
+- **2026-11-23 — inherited assertion correction:** Control capture `60b6cde3-a0ba-4a80-ae37-f60316e5d6ed` verified all registered guard paths, skipped-upload/tag, configuration-cache attempts and actual dev/snapshot staging, then stopped on the existing FakerServiceTest assertion rejecting `The Hon. Burton Jacobi`. The English name dictionary permits the two-word prefix and the adjacent recursive-name test already permits four words. Aligned the cross-category author assertion with that data contract; no production data or resolver behavior changed. This failure is retained, not retried unchanged.
+- **2026-11-23 — observed:** Corrected guard capture `830df925-935f-4518-88e2-7969977a711d` passed the three isolated direct uploads, all-path/cache/tag checks and both staging versions. Its coverage-control setup then hit an inherited probabilistic assertion in `RandomClassProviderTest.kt:617` (five generated elements contained no configured `foo`). Negative controls now select common tests, which exercise the measured code; normal production checks still run the full JVM suites. **Deferred owner: Task 9 implementer** — make that collection-choice test deterministic with controlled draws and verify both nullable/custom-generation paths. The failure log remains under `build/kmp-controls/evidence/coverage-4zqli94t/` and in the capture; no retry of the unchanged failing control is claimed as evidence.
+- **2026-11-23 — observed:** Effective GitHub rules for `master` require `Final PR results` and CodeQL (ruleset 4466739); classic branch-protection endpoint returns 404 because enforcement is via a ruleset. The final PR job now requires selected KMP and dictionary-fidelity jobs to succeed. The unchanged master snapshot publishing job intentionally fails closed at the migration guard until Task 24 and a separately authorized release change.
+- **2026-11-23 — observed:** Corrected coverage controls passed in `079a6314-f4b6-4402-8dae-73c71f496616`: all 72 inventoried paths plus the root wrapper are named in rejection, direct Maven and both NMCP uploads fail independently, dev/snapshot staging produces JAR/POM files, and injected code reports one missed line/two missed branches before removal restores success. `581b2737-cc04-4200-924e-62788108e748` executes the actual PR selector against two dictionary-only paths and confirms both `run_tests` and `run_fidelity`; a docs-only control selects neither.
+- **2026-11-23 — review corrections:** Both reviewers closed the direct-upload finding in source. The external review's corpus-trigger concern was withdrawn after checking the accepted fixture baseline-update policy; contributor guidance now lists every pinned count/fingerprint and its update evidence. Target failure controls inspect each runner's failed XML rather than console text. Full JVM suites run in production checks; disposable controls select common tests. With PR enforcement installed, the old standalone production push trigger becomes manual-only and the feature-branch feasibility push duplicate is removed, avoiding duplicate Apple jobs while retaining both diagnostic workflows.
+- **2026-11-23 — observed:** Candidate `db7ed30b017384f17e25a90a355fbe8ebeb1bc63` is under [required PR verification 45263832590](https://github.com/serpro69/kotlin-faker/actions/runs/45263832590). Downloaded JVM/JS evidence verifies 4,423 successful cases per JVM, three per JS runtime and all four injected failure XMLs (`f88bfac6-13a8-4d4e-848f-c68049622336`). Hosted coverage/guard evidence verifies the 72 inventoried paths, three direct-upload rejections, both staging versions and coverage rejection/recovery (`db5db4ef-8b42-44bc-a932-f271d030a9c2`). iOS and complete final aggregation remain pending. Earlier duplicate diagnostic runs were cancelled because this candidate superseded them; no failed test was retried.
+
+### Resume checkpoint — 2026-11-23
+
+The user requested leaving CI running, recording the state and committing this checkpoint. At that point the four subtask checks were complete, but Task 5 remained blocked pending PR results and final review. The [December verification](#verification-resumed-on-2026-12-13) supersedes this checkpoint.
+
+- **Candidate:** implementation commits `49edcbba0` and `db7ed30b017384f17e25a90a355fbe8ebeb1bc63` are pushed to `feat/kmp_support` / PR #290. This documentation checkpoint is committed locally so the running candidate is unchanged.
+- **Verified production matrix:** required JVM, JS, iOS and coverage jobs all passed in [PR run 45263832590](https://github.com/serpro69/kotlin-faker/actions/runs/45263832590), a `pull_request` run at `db7ed30b0`. JVM 11/21 each executed 4,423 successful cases; Node, browser and iOS simulator each executed all three common cases. All five runtime failure controls produced the expected failed test XML. iOS device linking and common metadata compilation executed. Capture `59fa11c7-10e1-4ca5-8eaf-aa7b42efd05d` verifies the downloaded Apple reports. The iOS job took 10.62 minutes and coverage 5.27 minutes, both below the 40-minute limit.
+- **Other successful checks:** API validation, docs, native-image build/smoke, full Ubuntu and Windows checks, Linux fidelity/probe-consumer jobs, and the iOS compiler-floor probe. At the checkpoint, only the full macOS check is actively running: [job 138007242975](https://github.com/serpro69/kotlin-faker/actions/runs/45263832590/job/138007242975), in its `Run tests` step since 21:03:51 UTC.
+- **Scheduler cancellations, not test failures:** [producer iOS probe 138005743473](https://github.com/serpro69/kotlin-faker/actions/runs/45263832590/job/138005743473) and [published iOS consumer 138005743363](https://github.com/serpro69/kotlin-faker/actions/runs/45263832590/job/138005743363) were cancelled with empty runner names and no steps. GitHub annotations state: "The job was not acquired by Runner of type hosted even after multiple attempts" and report macOS Arm64 capacity constraints. Neither job executed tests. A targeted retry request was rejected while the overall run was still active; no retry started.
+- **Review:** the isolated code reviewer found no remaining source defect after reviewing the final aggregate diff and local raw evidence. External Claude review (`claude-opus-5-5`, PAL clink) also has no remaining P0–P2 finding; its P3 inherited collection-test concern is already assigned to Task 9 above. Both reviews still require the completed hosted evidence before task acceptance. External read receipts were stripped and some inspection commands denied, so its claimed read coverage is not independently certified. No systemic P0/P1 finding needs indexing.
+- **Evidence locations:** downloaded hosted reports, logs, run metadata, required-check rules and cancellation annotations are in `/tmp/kmp-task31-hosted/`; final source snapshot, criteria manifest, diff and local control evidence are in `/tmp/kmp-task31-final-review/`. Local raw control runs remain under `build/kmp-controls/evidence/`. These temporary paths supplement the linked GitHub artifacts and capture IDs, not a permanent retention guarantee.
+- **Remaining work — owner: next Task 31 implementer:** leave the active macOS job running. Once the run settles, inspect its result; diagnose any actual failure without retrying it unchanged. Reschedule only the two jobs cancelled before runner assignment and their required final aggregation, retaining successful results. `gh run rerun --job <databaseId>` takes the job ID alone; `gh run rerun <run-id> --failed` can be used only after confirming that unsuccessful jobs are the scheduler cancellations and dependent aggregation. Verify actual iOS fidelity/consumer execution and a successful `Final PR results`, then supply the final logs/metadata to the isolated reviewers (external continuation `0940d7c7-b757-4ce3-b713-4b3e7dc19cd1` if still available). Record the final disposition and mark Task 31 done only after those acceptance gates close. Remote publication and tagging remain blocked through Task 24 and a separately authorized release change.
+
+### Verification resumed on 2026-12-13
+
+- **Observed** — [PR #290](https://github.com/serpro69/kotlin-faker/pull/290) had been rebased to `f7c4a9e1d` when work resumed. The November run ended with three cancellations, including the full macOS check, and a failed final job. [Run 49100163580](https://github.com/serpro69/kotlin-faker/actions/runs/49100163580) superseded that run. Its merge commit `1bd3767f3` has the same Git tree as `f7c4a9e1d`. No obsolete job was retried.
+- **Observed** — Independent review identified two gaps in the checks. A Git rename from a dictionary to `docs/` reported only the destination to the PR selector. A reduced copy of the iOS report with one of three cases passed the verifier (capture `884a3a69-7d35-4b30-9bba-beab93fa46d3`). The corrections preserve the three Task 26 cases alongside dynamic discovery and include both paths when selecting checks for moves.
+- **Verified locally** — The corrected selector processed both sides of a Git rename, the dictionary deletion alone and the docs addition alone (`8a57e041-92e7-4e6f-9f9e-94a654c64631`). The verifier rejected missing and duplicate core cases in the unit test, accepted the four complete hosted report sets and rejected the reduced iOS XML (`c41c40cd-4bee-466d-92c2-8103382a161d`).
+- **Observed** — All KMP and fidelity jobs in run 49100163580 passed, including 4,425 cases on each JVM and all five iOS consumer cases. [Windows check 151037048817](https://github.com/serpro69/kotlin-faker/actions/runs/49100163580/job/151037048817) failed in the nullable collection example in `Extras.kt`, so the final job failed. Repeated keys can overwrite earlier map values, and all surviving values can legitimately be `"foo"`. This is the same probabilistic assumption recorded against `RandomClassProviderTest` in November.
+- **Corrected** — Both tests now use distinct keys and explicit custom and null results. A second seeded instance supplies the exact expected fallback values. This resolves the earlier Task 9 test follow-up here because it now blocks the PR. Local `:kotlin-faker:jvmTest` and `:kotlin-faker:jvmMaxJdkTest` filtered to `Extras` and `RandomClassProviderTest` passed 97 cases per JDK with zero skips, alongside `:kotlin-faker:spotlessCheck` (`ecd699b6-70b4-4361-8536-0962b549901e`). No production behavior changed.
+
+- **Verified on GitHub** — [Run 49101727426](https://github.com/serpro69/kotlin-faker/actions/runs/49101727426) passed all 20 jobs at `8b463cc5f`, including Windows and `Final PR results`. CodeQL passed separately. Attempt 2 rescheduled the three jobs stopped by Maven Central HTTP 429 and their dependents. [Hosted evidence](feasibility.md#task-31-hosted-verification-on-2026-12-13) records the tested tree, runner counts, coverage and release controls.
+- **Complete** — Both isolated reviewers approved `12c5792e6..8b463cc5f` after reviewing the corrections and hosted evidence. No acceptance findings or evidence requests remain. Task 5 is ready. Remote publication and tagging remain blocked through Task 24 and until a separate release action is authorized.
+- **Review follow-up for Task 5** — The current verifier pins the three established core cases. It cannot prove that every case in a future suite was discovered. When adding resolver tests, the Task 5 implementer should check their names against every runner's XML and demonstrate that a missing resolver case fails verification.
+- **Review follow-up for Task 22** — `VerifyCommonCoverage` checks counters present in Kover XML. A file absent from the report has no counters to check. Today's only handwritten common file is present. When expanding coverage enforcement, the Task 22 implementer should compare executable sources against report entries and verify rejection of an omitted executable file while allowing declaration-only sources.
 
 ## Task 5: Integrate dictionary resolution and remove legacy resources
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Task 31
 - **Size:** M
 - **Can run in parallel with:** —
@@ -139,14 +240,28 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 5.1 Promote internal generator/accessor code only; implement immutable projected/merged views keyed by locale, source/category/secondary-resource identity and overlay order, with JVM adapters.
-- [ ] 5.2 Preserve overlays/aliases/special categories; characterize third-level localized merging, record the preserve/fix decision and update stale reflection-based resolver KDoc.
-- [ ] 5.3 Remove main-artifact locales/** YAML/JSON at runtime cutover while retaining authoring/test inputs; adapt FakerIT enumeration to a generated locale manifest and explicit test-fixture lookup.
-- [ ] 5.4 Verify cold/warm caches and reversed sibling loads with identical generation calls on every target; inspect the JAR for complete embedded data, no legacy locale files and no probe scaffolding.
+- [x] 5.1 Promote internal generator/accessor code only; implement immutable projected/merged views keyed by locale, source/category/secondary-resource identity and overlay order, with JVM adapters.
+- [x] 5.2 Preserve overlays/aliases/special categories; characterize third-level localized merging, record the preserve/fix decision and update stale reflection-based resolver KDoc. Audit map sampling/rendering and English secondary-source selection per [Task 2's map-order follow-up](feasibility.md#migration-follow-up-map-order-and-iban-extraction).
+- [x] 5.3 Remove main-artifact locales/** YAML/JSON at runtime cutover while retaining authoring/test inputs; adapt FakerIT enumeration to a generated locale manifest and explicit test-fixture lookup.
+- [x] 5.4 Verify cold/warm caches and reversed sibling loads with identical generation calls on every target; inspect the JAR for complete embedded data, no legacy locale files and no probe scaffolding.
+
+### Execution context
+
+- **2026-12-13 — observed** — Started from clean `5aec5187a` after Task 31. The existing JVM service uses an accumulating category map and classloader streams. The standalone probe owns the tested generator and lazy decoder. Production and the probe will share those two mechanisms while keeping fixture APIs and integrity expectations out of production. Preserve JVM load signatures, aliases and one-to-three-key calls.
+- **2026-12-13 — decisions** — Work in slices covering generation and packaging, common decoding and resolution, JVM adaptation and immediate consumers, then verification. Capture `02d99385-162f-4f0b-91b9-67ab3fef1103` found no bundled partial third-level object requiring the old shallow replacement behavior. Merge missing leaves through the supported third level and characterize this with an explicit fixture. Select Norwegian by filename, preserve the parsed Boolean metadata and Spanish scalar, and reject unsupported Boolean generation explicitly. Keep canonical key order. Pull the named IBAN field lookup forward from Task 15 because canonical ordering otherwise breaks the existing provider.
+- **2026-12-13 — verification** — Initial JVM run `a850e722-a8c7-4070-aea1-688154d44f40` failed the address key-order check because Kotest rejected a set/list comparison. Compare two lists in canonical order. Coverage runs `a58f84bb-8e81-4744-8bd7-965a004d20bb` and `3cb5b455-ad2f-493d-864f-a25a21fcccd6` found uncovered branches and an unused compiler-generated companion getter. Added targeted cases and moved the shared regex to a file-private value. No coverage exclusions were added.
+- **2026-12-13 — verified locally** — Capture `7a4802ca-04c0-4ae1-9607-3cbab614bd6b` passed `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata :kotlin-faker:verifyEmbeddedDictionaries :kotlin-faker:apiCheck`. XML and Kover inspection `6e3ffdc0-6d2f-43f6-a0a5-9e1627a2d335` found 4,489 cases including 59 locale checks per JVM, 11 cases each on Node and headless Brave, and 326/326 lines plus 100/100 branches measured on JVM. Fixture `jvmTest` passed all 30 tests including source reconstruction (`e65fcb81-98b7-41f8-9969-f26c33dd568e`). The updated CI verifier rejected missing and duplicate cases for both required suites (`24a3f950-5cdd-4a71-94af-2bbe4ceea06e`). See [resolution and packaging decisions](feasibility.md#task-5--embedded-production-dictionaries).
+- **2026-12-13 — authorization** — Used the existing feature-branch permission for hosted iOS verification on PR #290.
+- **2026-12-13 — explicitly accepted** — The user chose “Reject unknown locales consistently, as the current candidate does. Keep English fallback for known partial locales.” This resolves the conflict between the old special cases and the design's unknown-locale rule. For example, `eo` now fails for currency, separator and cell phone as well as address. For known locales, exact overrides base, which overrides English.
+- **2026-12-13 — explicitly accepted** — For partial regional phone files, the user chose “Use exact locale, then base language, then English for all providers.” Added cases for `fr-CH` landline and cell formats, French country code, English area code, Japanese base fallback and consistent unknown-locale errors.
+- **2026-12-13 — review corrections** — [Run 49106232935](https://github.com/serpro69/kotlin-faker/actions/runs/49106232935) at `3769c93f8` passed the production iOS check. Its coverage control reported three missed lines in `Category.ofName` when selecting only shared tests. The sibling test now uses the real category factory. Local control `c243fdd0-2a7b-49d3-ba31-3126ecee9b5a` rejected only the injected line and two branches, then passed 326 lines and 100 branches. The Ubuntu job could not resolve Kotlin build dependencies. Full local `jvmTest test apiCheck spotlessCheck` passed in `95250dbd-2cd1-4d02-9df6-8a60686ba5f0`. The JAR check now includes all generated indexes and rejects generated expectation classes. The fixture README identifies the new production corpus pins.
+
+- **2026-12-13 — verified** — The initial run was superseded while macOS was still active. A local Gradle daemon stopped during `fd931d8c-1e15-4b7f-b1ac-a73567aecca8`. Repeating with `--no-daemon --max-workers=3` passed the strengthened JAR check, both JVMs, browser, Node, common metadata, coverage, API and formatting checks (`058363d3-565d-4b9b-af74-0b4a1b3186a2`). [Corrected hosted run 49107618000](https://github.com/serpro69/kotlin-faker/actions/runs/49107618000) passed all 20 jobs, including the revised iOS assertions. [Verification evidence](feasibility.md#task-5-verification-on-2026-12-13) records the two dependency-resolution interruptions, the successful Java 11 probe and the tested tree.
+- **2026-12-13 — complete** — The isolated code reviewer approved `5aec5187a..28b0de9ef` after inspecting the corrections, hosted XML, task logs and job metadata. All findings and evidence requests are closed. External Claude review via PAL timed out after 1,800 seconds without a result. No external corroboration is claimed. Task 6 can now begin. Remote publication and release tagging remain disabled.
 
 ## Task 6: Integrate controlled seeded primitive operations
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Tasks 5, 25
 - **Size:** M
 - **Can run in parallel with:** —
@@ -155,14 +270,32 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 6.1 Promote the approved seeded stream/sampling and refactor runtime/configuration ownership so scalar seeds create independent same-start streams per Faker.
-- [ ] 6.2 Route primitive operations and owned collection selection through common components used by the JVM adapters; common code cannot depend on legacy JVM interfaces.
-- [ ] 6.3 Test/document same-seed cross-family correlation, intentionally shared injected Random state, interleaving, seed precedence and caller-input conditions; do not add per-family seed mixing.
-- [ ] 6.4 Execute actual production common boundary/mixed-operation/cache-independence vectors on every Task 26 target and retain JVM facade checks.
+- [x] 6.1 Promote the approved seeded stream/sampling and refactor runtime/configuration ownership so scalar seeds create independent same-start streams per Faker.
+- [x] 6.2 Route primitive operations and owned collection selection through common components used by the JVM adapters; common code cannot depend on legacy JVM interfaces.
+- [x] 6.3 Test/document same-seed cross-family correlation, intentionally shared injected Random state, interleaving, seed precedence and caller-input conditions; do not add per-family seed mixing.
+- [x] 6.4 Execute actual production common boundary/mixed-operation/cache-independence vectors on every Task 26 target and retain JVM facade checks.
+
+### Execution context
+
+- **2026-12-13 — observed** — Clean start at `173e224b2` on PR #290. `FakerConfig.Builder.build` creates one advancing seeded Kotlin Random and each `AbstractFaker.fakerService` access creates another service. Direct draws occur in RandomService, Person and the JVM regex bridge. Class generation and its copies create their own services. RandomProvider already delegates to the service through uniqueness wrappers. Domain providers use the inherited services.
+- **2026-12-13 — explicitly accepted** — The user chose inclusive endpoints for both Long overloads, matching IRandom and the Task 25 sampler. Previously `nextLong(7L..7L)` failed and `nextLong(6L, 8L)` could never return 8. Keep the existing timestamp sampling interval separate until Task 11.
+- **2026-12-13 — approach** — Promote the mechanism and vectors once and compile them in both builds. Then integrate per-owner configuration and services, route JVM consumers and collection draws, and verify behavior and CI evidence in separate slices. Preserve public builder and provider calls and injected Random identity. The user explicitly authorized committing and pushing Task 6 to the existing feature branch for CI. No release action is in scope.
+- **2026-12-13 — local verification** — Fixture JVM and Node plus both JaCoCo gates passed in `413748d8-028f-4b6f-bcd0-67ec57c0c529`. Focused JVM tests passed in `cde07037-210c-4b8a-9581-948ff9800eda`, but the API check exposed the common configuration in a synthetic constructor. The revised signature adds only a nullable Long to the synthetic constructor. Updated the active JVM baseline. Production coverage, JS, common metadata, API, formatting and books passed in `735130c5-317e-4e3c-9130-fccbf2266d6e` before the last JVM shuffle test. XML inspection `f85760a1-2119-4894-aef1-f556e4d93972` confirmed 15 new cases per runner, 4,508 cases on each JVM, 26 each on Node and Brave, and 229 in books. Kover measured 390 shared lines and 168 branches with no misses. Python 3.12 verifier controls passed in `ad8ae8bf-7033-4909-9379-c82238720706`.
+
+- **2026-12-13 — review and user decision** — Local full JVM, API, formatting and KMP checks passed on `c5f76a3e4` (`a25ba7c9-fabf-41b2-801a-a9a0865b6019`). The isolated reviewer identified two compatibility gaps. Tracing `FakerExt.kt` confirmed that reconstructing the provider on each call replayed the first value (P1). The user explicitly chose an advancing stream for direct config reads and standalone JVM helpers. Each seeded Faker still starts independently. Tracing the Int overloads confirmed that a custom `nextInt(until)` override could be bypassed (P2). Preserve bounded dispatch where the width fits, and range dispatch for letter, date and collection selections. See [seeded randomness](design.md#seeded-randomness). The corrected candidate supersedes [the first CI run](https://github.com/serpro69/kotlin-faker/actions/runs/49111326074).
+
+- **2026-12-13 — corrections verified** — Full local `jvmTest test apiCheck spotlessCheck kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata` passed at `8bb76adb4` (`c76aaa09-47e8-494f-93f6-daba6e70d5c4`). The reviewer found one remaining P3 dispatch difference for a virtual list of size `Int.MAX_VALUE`. Kotlin 2.3.21 bytecode confirmed the shifted two-argument call. The final correction also rejects unavailable collection and locale choices before a custom draw. All 13 focused configuration tests passed (`d0fd8ad9-5e37-4bcb-89a4-313bdb3eb763`). Both JVMs, coverage, books, core API and formatting checks passed at `9310304ad` (`be4a9f65-aff5-4653-b8a3-11be5e47b920`).
+- **2026-12-13 — complete** — [PR run 49112339194](https://github.com/serpro69/kotlin-faker/actions/runs/49112339194) passed all 20 jobs after a targeted retry of the JVM job interrupted by Maven Central HTTP 429. [Verification evidence](feasibility.md#task-6-verification-on-2026-12-13) records CodeQL, target execution, device linking and coverage. The isolated reviewer approved `173e224b2..9310304ad` after inspecting the corrections, source, XML and logs. All three findings are closed. PAL was unavailable, so no external corroboration is claimed. Task 7 is next. Remote publication and tagging remain disabled.
+
+- **2026-12-13 — CI follow-up** — The [Windows host check](https://github.com/serpro69/kotlin-faker/actions/runs/49114868622/job/151083538363) on the evidence-only commit passed all Task 6 cases but timed out in the existing Task 5 Node projection check (3.402 seconds against Mocha's two-second default). The dedicated JS job passed. Set a ten-second timeout for core Node cases only, keeping every payload assertion, required case and coverage check. Local `:kotlin-faker:jsNodeTest --rerun --info` (`146ac6fa-58c0-412c-b431-439f41ab4059`) confirmed `--timeout 10s` on the actual runner and 26 passing cases. Core formatting passed in `f533d2df-5068-45fd-9a60-3ec21725510c`.
+
+- **2026-12-13 — CI follow-up** — [Windows run 49116707632](https://github.com/serpro69/kotlin-faker/actions/runs/49116707632/job/151089269827) passed the Node check, then the existing music integration heuristic rejected the literal title `Sweet Sweet` from `smashing_pumpkins.yml` line 330. Allow only that title for `smashingPumpkins.songs`. The deterministic regression also checks a different repeated title, a different method and another provider. Production generation and dictionary data are unchanged.
+
+- **2026-12-13 — CI follow-up** — Both local music suites passed 239 cases (`4fed545c-150c-49f1-ac61-129a7d55789b`). Windows passed on `09ddde929`. The [Ubuntu host](https://github.com/serpro69/kotlin-faker/actions/runs/49118297202/job/151094234128) hit the same two-second timeout on the dictionary projection test in headless Chrome. Apply the same ten-second per-test limit in the core Karma configuration. The separate JVM/web consumer job stopped during plugin resolution on Maven Central HTTP 429.
 
 ## Task 7: Port uniqueness with Kotlin Regex exclusions
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -170,14 +303,32 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 7.1 Replace reflective clone/return-type inspection with common state, identities and typed factories, including additional Internet/Dune/Finance dependencies.
-- [ ] 7.2 Preserve provider/function global scopes, local precedence and characterized reset/wrapped-call behavior.
-- [ ] 7.3 Keep Regex.containsMatchIn exclusions; document cross-target equivalent matching as a caller-input condition and bound every rejection path, including all-values-excluded cases.
-- [ ] 7.4 Run actual common interleaving/reset/exclusion/exhaustion tests on all targets plus JVM adapter checks; no exclusion DSL or separate engine gate is introduced.
+- [x] 7.1 Replace reflective clone/return-type inspection with common state, identities and typed factories, including additional Internet/Dune/Finance dependencies.
+- [x] 7.2 Preserve provider/function global scopes, local precedence and characterized reset/wrapped-call behavior.
+- [x] 7.3 Keep Regex.containsMatchIn exclusions; document cross-target equivalent matching as a caller-input condition and bound every rejection path, including all-values-excluded cases.
+- [x] 7.4 Run actual common interleaving/reset/exclusion/exhaustion tests on all targets plus JVM adapter checks; no exclusion DSL or separate engine gate is introduced.
+
+### Execution context
+
+- **2026-12-13 — observed** — Started from clean `f05ed452c`. The JVM delegate already reflects over extra constructor arguments. Replace those lookups with typed factories, preserving the same services, provider references and nested keys. Keep the bound provider references in configuration, using the instance for class identity. Global `clearAll()` drops function records and function exclusions but retains provider and global exclusions. Clearing one provider also drops its provider exclusions. Local records are separate.
+- **2026-12-13 — explicitly accepted** — The user chose an initial draw plus the configured retries. With a limit of one, a fresh second candidate succeeds. The previous duplicate path discarded it. Apply the same budget to exclusions. The user authorized committing and pushing Task 7 to `feat/kmp_support` for CI on PR #290.
+- **2026-12-13 — approach** — Separate common state and configuration, typed factory registrations and adapter integration, then target tests and verification. Custom providers will use `override val unique by uniqueView { MyProvider(fakerService) }` in place of the reflective delegate. Keep the concrete JVM facade until the planned runtime and provider migrations.
+
+- **2026-12-13 — observed** — The first compile passed but changed the erased return type of `getUnique()`. Moving the type constraint to the protected factory preserved those getters (`2c8f3ed2-f83d-4ac8-b0b2-f2f14d276a70`). The core API dump records removal of the old delegate and changes to published internals. Recompile callers of inline exclusions. The configuration syntax is unchanged. Reading a bound property now initializes its provider.
+- **2026-12-13 — verification** — Focused JVM, domain and JS checks passed (`7bef08e7-add8-4814-bcde-ab34902e6fdb`). The first full check (`1be71a04-6ba0-4657-8cf8-5b0f4e854992`) reported three uncovered branches in disabled-provider exclusions. Added a shared case exercising every overload before enabling and checking the provider.
+
+- **2026-12-13 — verified locally** — Capture `310c03ee-a9bc-44d8-b5d8-0f2a42bf6138` passed the Python evidence control, `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` on the tree committed as `dd4a87e31`. Both JVM reports contain 4,522 passing core cases. Node and browser each passed 33 cases. All four reports contain the seven required uniqueness cases. Kover measured all 73 lines and 40 branches in the shared uniqueness and retry files with zero misses.
+- **2026-12-13 — review correction** — The isolated reviewer identified a P2 mismatch between the anonymous European Union airport subclass and typed `IataCode` exclusions. Capture `0e2d879b-dab7-4262-b736-0d61ed439139` reproduced the missing retry exception. Use the same provider type for both countries and preserve the missing EU small-airport error on ordinary and unique calls. The regression exercises per-country keys, provider exclusions and clearing.
+
+- **2026-12-13 — correction verified** — The travel API and formatting checks passed and both JVMs passed all 123 `TravelFakerIT` cases (`e3302ff9-4686-4413-b1bc-3ba2a1f2deb7`). The reviewer closed the P2 and identified a P3 migration note. The [uniqueness contract](design.md#uniqueness) records the change from `DictionaryKeyNotFoundException` to `NoSuchElementException` for `europeanUnion.iataCode.unique.small()`. The ordinary call keeps its exception. The first [Ubuntu check](https://github.com/serpro69/kotlin-faker/actions/runs/49127590065/job/151123849419) stopped during build plugin resolution on Maven Central HTTP 429. The airport correction superseded that run.
+
+- **2026-12-13 — verified on GitHub** — All 20 jobs passed in [PR #290 run 49129931077](https://github.com/serpro69/kotlin-faker/actions/runs/49129931077), including the three host checks, native image, API, coverage and final aggregation. [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49129931026) passed separately. Head `39d43ee4f` and merge commit `80fbb2b71` shared tree `a51783a25b8e6f2b8ee58d8aa5e8364c4850d098`.
+- **2026-12-13 — execution evidence** — Capture `4f9a1b90-5c71-4373-a8f7-20847f6e9144` checked downloaded XML and logs. All seven uniqueness cases ran exactly once per target, among 4,522 passing core tests per JVM and 33 each on Node, Chrome and iOS Arm64 simulator. Common metadata compilation and iOS device linking executed. Kover measured 467/467 handwritten common lines and 214/214 branches on JVM, including 73 lines and 40 branches in uniqueness and retry files. JS and iOS evidence covers execution only.
+- **2026-12-13 — complete** — The isolated code reviewer approved `f05ed452c..39d43ee4f` and the migration note after inspecting the corrections and target reports. Both findings are closed. The external Claude review via PAL timed out after 1,800 seconds without a result. Task 8 is next. Publication and release tags remain gated.
 
 ## Task 8: Integrate portable string and regex generation
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Tasks 5, 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -186,14 +337,34 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 8.1 Promote the Task 3 parser/generator into common production code and route JVM StringProvider/FakerService adapters through that exact implementation.
-- [ ] 8.2 Preserve address/bank/finance/vehicle/cryptography preprocessing and specify any retained Regex-overload options.
-- [ ] 8.3 Update grammar KDoc and remove runtime RgxGen after its final caller migrates.
-- [ ] 8.4 Run actual common corpus/semantic/seeded/fail-loud tests on all targets; current uniqueness wrappers may remain until Task 7.
+- [x] 8.1 Promote the Task 3 parser/generator into common production code and route JVM StringProvider/FakerService adapters through that exact implementation.
+- [x] 8.2 Preserve address/bank/finance/vehicle/cryptography preprocessing and specify any retained Regex-overload options.
+- [x] 8.3 Update grammar KDoc and remove runtime RgxGen after its final caller migrates.
+- [x] 8.4 Run actual common corpus/semantic/seeded/fail-loud tests on all targets; current uniqueness wrappers may remain until Task 7.
+
+### Execution context
+
+- **2026-12-13 — observed** — Started from clean `651883b17`. Tasks 5–7 are complete. Only `FakerService` calls RgxGen, using the owner's random source. `StringProvider` currently discards options. Address skips regex generation for digit templates and strips slashes after regex generation. Bank reads the named BBAN field. Finance and Vehicle substitute placeholders first. Cryptography constructs fixed-length lowercase hexadecimal patterns.
+- **2026-12-13 — explicitly accepted** — The user chose to retain the `Regex` overload and reject nonempty options before drawing randomness. The user authorized committing and pushing Task 8 to `feat/kmp_support` for PR #290 CI.
+- **2026-12-13 — approach** — Promote the Task 3 mechanism and share its sources with the fixture. Then route template and regex calls through the same per-owner stream, preserve uniqueness keys, and remove RgxGen. Verify the common corpus against current projections and the independent JVM YAML inventory, pin the target evidence, and exercise unsupported dictionary input in isolation. The public provider facade stays in JVM sources for now.
+
+- **2026-12-13 — verified locally** — The standalone fixture passed JVM, Node, browser and both JaCoCo gates (`de4523c2-20ea-4b01-a54a-054753c53137`). It matched 122,923 occurrences to the YAML inventory, including duplicate patterns. The shared tests check every shorthand index and the existing output fingerprint. The fixture imports the promoted sources and tests directly.
+- **2026-12-13 — verified locally** — Focused JVM and JS tests, metadata and API passed (`50551887-b03c-459e-97bd-b14accb50ea1`). Capture `d46d8fdb-2cdb-4bc6-9681-1b192ba4a5eb` passed the Python evidence control, `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` and core runtime dependency reporting. Core ran 4,537 cases on each JVM and 46 each in Node and browser. The regex and template files had 173/173 lines and 217/217 branches covered on JVM.
+- **2026-12-13 — negative control** — In a disposable checkout, adding only `(?=bad)bad` to the English postcode list selected both tests and fidelity in the PR selector. The production JVM `RegexCorpusTest` failed on the unsupported group at position zero (`474d76a9-33fc-4c0b-9e6a-7b22eeb30f61`). The real dictionaries are unchanged.
+
+- **2026-12-13 — review corrections** — The reviewer found two P2 gaps and one P3 CI omission in `33fda3df8`. A JDK 21 check with Kotlin 2.3.21 (`61ae4366-80c7-4dfe-b9e7-8a7aa05beb17`) showed `Pattern.UNICODE_CHARACTER_CLASS` produced native flags 320 and an empty Kotlin options set. Reject Java-only flags in the JVM adapter. A Finance template containing `[#-5]` could pass as `[0-5]` and later expand to `[9-5]`. Check the parsed position of every substitution against literal atoms, keep all four count assertions on every target after semantic validation, and require the new names in both workflows.
+- **2026-12-13 — incremental JS failure** — Capture `3371a8ea-3d96-4a5d-9845-1f16f962aac8` failed the malformed-surrogate case. The compiled Node test contained `[?]` instead of the intended unpaired high surrogate in brackets. Construct those code units at runtime and assert their numeric values before the unchanged rejection checks.
+
+- **2026-12-13 — corrections verified** — Focused production and fixture JVM and JS suites passed with fixture coverage (`3d30828b-9904-4b2f-a0d7-0263c3d67ca9`). Capture `700ae9c0-2388-4915-8c47-bfbc26516ca1` passed the full local checks on the source committed as `762b8ff47`. The isolated Finance control (`65f8fe98-1958-420b-876c-9a09c880b11c`) rejected the nonliteral placeholder at offset 4 of `diners_club[0]`. The reviewer closed all three original findings.
+- **2026-12-13 — review follow-up** — The reviewer identified a P3 bypass for future postcode references. The resolver expands dictionary references before the provider checks for digit placeholders. Reject unclassified references such as `#{city_prefix}(?=bad)bad` before the inventory skips digit templates. Keep `#####` and `#{4}?` valid. No dictionary edits are required.
+
+- **2026-12-13 — verified on GitHub** — Local production and fixture checks passed after the postcode regression (`c291b043-fb87-46c1-ad0b-84cb734e4a78`). The two review corrections superseded the initial PR runs. [Run 49135681279](https://github.com/serpro69/kotlin-faker/actions/runs/49135681279) passed all 20 jobs, including the three hosts, fixture and consumer matrix, native image and final aggregation. [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49135681245) passed separately. Head `05a1d51b3` and merge commit `17ee64642` shared tree `54a8c76b6c4d155285779a392cdc53406aa8a64d`.
+- **2026-12-13 — execution evidence** — Downloaded reports and logs (`74cbea51-ac01-4e08-a9e0-fe237c0c2014`) show 4,538 passing core cases on each JVM and 47 each in Node, Chrome and the iOS Arm64 simulator. All 14 Task 8 cases ran exactly once on each runner. Common metadata compilation and iOS device linking executed. JVM Kover reported 640/640 common lines and 431/431 branches, including 173 lines and 217 branches in the regex and template files. JS and iOS results establish execution only.
+- **2026-12-13 — complete** — The isolated code reviewer approved `651883b17..05a1d51b3` after checking all four fixes and the hosted reports. No findings or evidence requests remain. External review was unavailable because PAL model discovery timed out after 1,800 seconds. Task 9 is next. Publication and release tags remain gated.
 
 ## Task 9: Isolate JVM class-generation APIs
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -201,14 +372,32 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 9.1 Remove reflection-only configuration, define the JVM factory and move clean FakerConfig/builder declarations to common sources.
-- [ ] 9.2 Keep `RandomClassProvider`, `ParameterInfo`, class-generation helpers and Java `FunctionalUtil` in JVM sources.
-- [ ] 9.3 Adapt JVM callers to existing common primitives; retain Java date/locale bridges until Tasks 11/12 supply replacements, avoiding a dependency on future date APIs.
-- [ ] 9.4 Verify class-construction/Java tests and absence of JVM-only types or throwing target stubs in the common contract.
+- [x] 9.1 Remove reflection-only configuration, define the JVM factory and move clean FakerConfig/builder declarations to common sources.
+- [x] 9.2 Keep `RandomClassProvider`, `ParameterInfo`, class-generation helpers and Java `FunctionalUtil` in JVM sources.
+- [x] 9.3 Adapt JVM callers to existing common primitives; retain Java date/locale bridges until Tasks 11/12 supply replacements, avoiding a dependency on future date APIs.
+- [x] 9.4 Verify class-construction/Java tests and absence of JVM-only types or throwing target stubs in the common contract.
+
+### Execution context
+
+- **2026-12-13 — observed** — Clean start at `dc4d2bfaf`. The JVM `FakerConfig.Builder` retains a mutable `RandomProviderConfig` and `Faker.randomClass` creates its provider lazily on the owner's stream. Standalone helpers use `config.random`. Retain the Task 6 stream contract, configuration precedence, `new()` and `copy()`, Java builder entry points and the existing JVM date and locale bridges.
+- **2026-12-13 — baseline** — The [previous JVM job](https://github.com/serpro69/kotlin-faker/actions/runs/49137662733/job/151155119117) failed at `RandomClassProviderTest.kt:116` when `PICK_RANDOMLY` selected no recognized default. A valid random choice can select all generated values. Use a scripted source to verify each choice. [Ubuntu](https://github.com/serpro69/kotlin-faker/actions/runs/49137662733/job/151155816493) stopped while resolving the Kotlin build plugin BOM.
+- **2026-12-13 — approach** — First move the configuration, DSL marker and builder into common sources with common tests for both builder styles. Retain Java's static `FakerConfig.builder()` and `FakerConfigBuilder.fakerConfig(...)` through the common optional annotations. Then isolate JVM class construction, update its callers and examples, and verify target execution and the active JVM API dump.
+
+- **2026-12-13 — explicitly accepted** — The user agreed to `val classes = faker.randomClassProvider { … }`. Each factory call creates a separate, reusable JVM provider on the Faker's existing stream. The user authorized committing and pushing Task 9 to `feat/kmp_support` for PR #290 CI.
+- **2026-12-13 — API decisions** — Keep both standalone helper families and provide `randomClassProvider(config) { … }` for callers combining standalone seeded generation with reusable settings. Capture the initial settings once. `new()` restores that snapshot, `copy()` copies the current rules and `reset()` restores library defaults. One-call overrides remain independent. Java can use `FakerExtKt.randomClassProvider(faker, FunctionalUtil.fromConsumer(...))` and `classes.randomClassInstance(MyType.class)`. Remove the old builder hook and Faker getter in this major-version migration.
+- **2026-12-13 — baseline correction verified** — Before moving configuration, the controlled default-value test passed with all 67 `RandomClassProviderTest` cases on both JDKs (`52fd7df4-6dd6-4b79-97e8-b20ddde6f15a`).
+
+- **2026-12-13 — local verification** — Common metadata, the JVM API dump and both JS runtimes passed in `904d4d2b-1b5a-468d-98ee-f8aca5428eec`. Inspection of the compiled common package metadata showed the builder, configuration, type alias and DSL marker without class construction or JVM reflection types. No target stubs were added. The JVM configuration test, Java callers, Kotest extension and executable examples passed in `eb600d6c-e634-4f2c-8292-cf19afcf9b92`. The existing reset implementation omitted collection element and map generators. Reset now clears them too, with a regression for restoring the original factory snapshot.
+- **2026-12-13 — coverage control** — Local `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` and the Python verifier unit test passed (`b84777a2-ccde-42f8-9755-a8d46db9b4c8`). A separate run restricted to common tests (`db9b3e1a-dd76-4362-bf98-9be64bd6e144`) missed one line attributed to the static Java bridge for `FakerConfig.builder()`. Kotlin calls the companion directly. Include `FakerConfigTestJava` in the disposable coverage control without excluding code from measurement.
+
+- **2026-12-13 — controls verified** — The revised disposable build caught only the injected line and two branches, then recovered to 663 lines and 431 branches with zero misses (`f1a696a3-199b-445a-9c00-88d5549c7653`). Core coverage, formatting and API verification passed in `ecccfcb7-4f7d-4220-9039-112a595d5e49`.
+- **2026-12-13 — verified on GitHub** — Head `166d3b97a` and PR merge commit `58f98bb4d` shared tree `a7b8f45d1dd3d6bc71c68c9897deb74ac1a42349`. All 20 jobs passed in [PR #290 run 49140021981](https://github.com/serpro69/kotlin-faker/actions/runs/49140021981). [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49140022002) passed separately. Attempt 2 rescheduled the JS and Ubuntu checks interrupted by Maven Central HTTP 429, the iOS compiler-floor probe cancelled without a runner or steps, and the dependent final job. No failed assertion was retried.
+- **2026-12-13 — execution evidence** — Downloaded XML and logs (`87c75c51-c114-450c-affd-38f8c5038faf`) confirm 4,544 successful core cases per JDK, including 69 class-provider tests and six Java tests. Node, Chrome and iOS Arm64 simulator each passed 49 shared cases. Both configuration cases ran once on each runner. Common metadata compilation, simulator execution and device linking ran. Hosted JVM coverage measured 663/663 lines and 431/431 branches in common code, including all 23 measured lines of `FakerConfig.kt`. JS and iOS results establish execution only.
+- **2026-12-13 — complete** — The isolated code reviewer approved `dc4d2bfaf..166d3b97a` and the migration notes after inspecting the target reports. No findings or evidence requests remain. PAL discovery was stopped after over 20 minutes without a response, so no external review is claimed. Task 10 is next. Release and publication remain gated.
 
 ## Task 10: Port UUID, collections and text utilities
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -217,14 +406,31 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 10.1 Finish common UUID/collection sampling and shuffle components, specifying UUID version/format and ordering.
-- [ ] 10.2 Replace JVM formatting and ambiguous owned text operations in Internet/helper paths while retaining explicit transliteration.
-- [ ] 10.3 Audit money/formatting consumers for controlled randomness; keep JVM adapters calling the same common functions.
-- [ ] 10.4 Execute actual production utility tests on all targets for UUID/range/order/MAC/Unicode invariants and equal vectors.
+- [x] 10.1 Finish common UUID/collection sampling and shuffle components, specifying UUID version/format and ordering.
+- [x] 10.2 Replace JVM formatting and ambiguous owned text operations in Internet/helper paths while retaining explicit transliteration.
+- [x] 10.3 Audit money/formatting consumers for controlled randomness; keep JVM adapters calling the same common functions.
+- [x] 10.4 Execute actual production utility tests on all targets for UUID/range/order/MAC/Unicode invariants and equal vectors.
+
+### Execution context
+
+- **2026-12-13 — observed** — Clean start at `62033679c`. Task 6 already supplies inclusive ranges, byte ordering and descending Fisher–Yates. JVM `RandomService` chooses slice boundaries before shuffling and hashes masked UUID bytes. `RandomProvider` wraps those service calls with existing uniqueness keys. Keep the public signatures, injected source dispatch and owner stream.
+- **2026-12-13 — explicitly accepted** — The user chose lowercase v4 UUIDs from the same 16 bytes and preservation of Russian transliteration, including omission of ы and Ы. The user authorized committing and pushing Task 10 to `feat/kmp_support` for PR #290 CI.
+- **2026-12-13 — approach** — First extract UUID and collection operations with shared tests. Then port Internet text and MAC helpers, audit formatting consumers and require the new cases in runner reports. Tasks 30 and 28 own the common facade and provider moves.
+- **2026-12-13 — explicitly accepted** — The user chose ASCII lowercasing for generated email names, preserving all other characters and the casing of caller-supplied names.
+- **2026-12-13 — audit** — `Money.amount` already uses the owner's inclusive Int range for the amount and optional hundredths, then resolves its lazy currency symbol. IPv4 and IPv6 call the same service. MAC uses one bounded draw per missing byte. The JVM regression interleaves ordinary and unique UUIDs, a prefixed MAC, a supplied domain, a money amount and two raw words. No new random source or JVM API signature is needed.
+- **2026-12-13 — verified locally** — Focused JVM tests, common metadata and formatting passed in `cb1bdd97-630d-480f-834f-f360ed4cbaaf`. Python 3.12 verifier controls and `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata :kotlin-faker:apiCheck :kotlin-faker:spotlessCheck` passed in `1fe9eb16-fb02-42eb-9be2-9d8b39ac8d7a`. Both JVMs passed 4,553 cases each. Node and headless Brave passed 57 each. All four reports include the eight new common cases. JVM Kover measured 793/793 common lines and 489/489 branches, including 130 lines and 58 branches in the new utilities.
+
+- **2026-12-13 — review corrections** — Full local `jvmTest test apiCheck spotlessCheck` and shared checks passed at `dbe769801` (`c0aae788-1895-409a-9116-7a2714cd4292`). The isolated reviewer identified the Angstrom sign in domain labels and the Kelvin sign in bot keys. A direct comparison against the original `Char.kt` blob `5676ff0b3` found exactly two domain differences per locale on JDK 11 and 21 for all 65,536 single UTF-16 units in English, Ukrainian and Russian (`efed3e13-736b-4988-90ff-2b55433dd1fd`). Preserve `Å` → `aa`, omit `ẞ` and accept `DuckDucKBot` as `duckduckbot`. The correction supersedes [the initial run](https://github.com/serpro69/kotlin-faker/actions/runs/49151227901).
+
+- **2026-12-13 — corrections verified** — At `ab502b288`, the same comparison against `62033679c` reported zero differences for all three locales on both JDKs. The common and public regressions, Python verifier, JVM coverage, JS checks, metadata, API and formatting passed (`305dc192-016a-4248-8bb4-722cee1496bd`). Repository-wide `jvmTest test apiCheck spotlessCheck` passed in `c3ba8cf2-c1d9-4467-9457-222454afd20f`.
+- **2026-12-13 — target execution** — [PR #290 run 49151744568](https://github.com/serpro69/kotlin-faker/actions/runs/49151744568) tested merge `c5047ec8b` with the same tree `fae33a06ef53508a271e7f8795e36c42a823b00c` as `ab502b288`. Downloaded XML and logs confirmed 4,555 successful core cases per JDK and 58 each on Node, Chrome and the iOS Arm64 simulator. All nine new cases ran exactly once on every runner. Common metadata compilation and iOS device linking ran (`e463b517-a299-4a5f-ba24-896b050b26cd`, `6bc13080-08a1-4758-bacd-6dc794636de9`). Kover measured 794/794 common lines and 489/489 branches on JVM, including 131 lines and 58 branches in the utility files (`6121e53f-b2d7-4277-9a22-173e1a56586e`). JS and iOS results establish execution only.
+
+- **2026-12-13 — hosted checks** — All 20 jobs in [run 49151744568](https://github.com/serpro69/kotlin-faker/actions/runs/49151744568) and [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49151744545) passed. Maven Central HTTP 429 interrupted the first Ubuntu and CodeQL builds during dependency resolution. Only those jobs and the dependent final result were rescheduled. No failed assertion was retried.
+- **2026-12-13 — complete** — The isolated code reviewer approved `62033679c..ab502b288` after reviewing both corrections and hosted evidence. No open findings or evidence requests remain. PAL was unavailable for external review. Task 11 is next. Publication and release tags remain gated.
 
 ## Task 11: Port birth dates and random timestamps
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Tasks 6, 9
 - **Size:** M
 - **Can run in parallel with:** —
@@ -233,10 +439,27 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 ### Subtasks
 
-- [ ] 11.1 Record common date/timestamp return shapes, offsets, precision, bounds and clock defaults before changing signatures.
-- [ ] 11.2 Implement common Person/date operations with explicit reference times and JVM adapters to those actual components.
-- [ ] 11.3 Adapt the Task 9 JVM class-generation facade and conversion helpers, recording API-baseline/migration changes.
-- [ ] 11.4 Execute actual common age/leap-day/bounds/offset cases with equal seeded outputs on all Task 26 targets.
+- [x] 11.1 Record common date/timestamp return shapes, offsets, precision, bounds and clock defaults before changing signatures.
+- [x] 11.2 Implement common Person/date operations with explicit reference times and JVM adapters to those actual components.
+- [x] 11.3 Adapt the Task 9 JVM class-generation facade and conversion helpers, recording API-baseline/migration changes.
+- [x] 11.4 Execute actual common age/leap-day/bounds/offset cases with equal seeded outputs on all Task 26 targets.
+
+### Execution context
+
+- **2026-12-13 — observed** — Clean start at `1ab4f4830`. `Person` draws three times and can miss valid birthdays. JVM `RandomService` truncates both bounds and samples below the upper second, conflicting with `IRandom`'s inclusive interval. A future draw can precede the reference. `RandomProvider.randomDate` incorrectly shares the subset history. `Database.mongodbObjectId` consumes epoch seconds and the native CLI registers the JVM birth-date signature.
+- **2026-12-13 — approach** — Use Task 1's Kotlin 2.3.21 and kotlinx-datetime 0.8.0. First implement the common calendar and timestamp components with shared tests, then migrate the JVM wrappers, consumers and API baseline. `RandomClassProvider` has no built-in calendar cases. Preserve its existing `typeGenerator` precedence and verify Java date construction through that factory and JVM conversions.
+
+- **2026-12-13 — explicitly accepted** — The user selected `FakerTimestamp` with an instant and fixed offset for all three methods, whole seconds inside documented bounds, strict reference exclusion and rejection of empty intervals. Use a single day draw, March 1 for leap birthdays in non-leap years and UTC for the default date. The user authorized committing and pushing Task 11 to `feat/kmp_support` for PR #290 CI. The [date contract](design.md#locale-characters-dates-and-other-jvm-types) records signatures, defaults, range and conversion decisions before changing callers.
+
+- **2026-12-13 — local checks** — Core metadata, JS, database compilation and the active `kotlin-faker.api` dump passed in `1c8e371a-8563-4e7c-9f89-a42378056c7f`. Focused JVM, Node and browser tests passed in `ee30ea41-5146-43f4-a316-9e2c101b9bfc`. The broader build in `247108e1-557e-4cd7-98b5-bed1cbafccfd` exposed a Java example using a Kotlin-only parsing shortcut. The [Java example](../../../wiki/java-interop.md#timestamps) now uses `ConvertersKt.toKotlinUtcOffset`. Added explicit minimum and maximum instant tests as a seventh required common case.
+
+- **2026-12-13 — coverage** — The first full run after the Java correction (`824bfb80-c594-4562-afa1-a192d1b80a51`) missed one branch for a reference beyond year 999999. A Java caller now tests that JVM-only input and the next seeded word. The corrected run (`c45f2efb-60da-4c37-8a9c-646c442c05d1`) passed both JVMs, JS, common metadata, repository tests, API, formatting, CLI and verifier checks at `996953867`. The [first PR run](https://github.com/serpro69/kotlin-faker/actions/runs/49157377107) stopped in both JS and JVM controls when Maven Central returned HTTP 429 for the build plugins.
+- **2026-12-13 — review corrections** — The isolated reviewer identified two compatibility issues. Java conversion can exceed the local date range. Both JDKs reproduced the documented `DateTimeException` for the earliest instant and for an eastward offset at the last UTC second of year 999999999 (`4ad86256-0ff6-40c7-93e3-e9933f7fb85d`). Global exclusions match `candidate.toString()`. The user explicitly chose the prior ISO offset representation for generated timestamps. The common formatter retains zero-second omission and distinguishes values beyond the range of a shifted instant.
+
+- **2026-12-13 — corrections verified** — The new exclusion test used the wrong DSL receiver (`13fa2419-8f03-455c-962d-6e88d8ac7edd`). Registering exclusions via `faker.unique.configuration` fixed compilation. Python verifier controls and `-PkotlinFaker_enableCli kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test :cli-bot:check` passed with the corrections (`a4e5810b-9d75-41e0-bc92-3e28ba257d84`). The [timestamp migration guide](../../../pages/data-provider/core/random.md#timestamps) explains the function exclusion key change from `RANDOM_SUBSET` to `RANDOM_DATE`.
+- **2026-12-13 — target evidence** — [PR #290 run 49158064754](https://github.com/serpro69/kotlin-faker/actions/runs/49158064754) tested merge `0cb9a43fb` with the same tree `d4e9ac80863f3afdaeb6f447d719acb21d9281b5` as `1c53f44c9`. Downloaded XML and logs confirm all eight shared date cases ran once on each runner, among 4,569 core cases per JDK and 66 each in Node, Chrome and the iOS Arm64 simulator. Common metadata compilation and device linking ran. JVM Kover covered 812/812 common lines and 511/511 branches, including 18 lines and 22 branches in Person and FakerTimestamp. JS and iOS establish execution only (`80a1180d-e5ae-490b-b40b-2fc3fcdfaf9e`, `33c3e499-c681-43f8-aee0-f9faa477983b`). The [native CLI job](https://github.com/serpro69/kotlin-faker/actions/runs/49158064754/job/151221366966) compiled and passed verbose list and lookup checks.
+
+- **2026-12-13 — complete** — All 20 jobs passed on the corrected revision, including the three full host checks and final aggregation. [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49158064774) also passed. The isolated code reviewer approved `1ab4f4830..1c53f44c9` after reviewing both fixes and hosted reports. No findings or evidence requests remain. PAL was unavailable for external review. Task 12 is next. Publication and release tags remain gated.
 
 ## Task 12: Port locale-aware random strings
 
@@ -283,6 +506,7 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 - [ ] 27.1 Move common-ready Name/Color/Currency/File/Gender/IdNumber/Measurement/Source providers to common sources using the established runtime.
 - [ ] 27.2 Move StringProvider/CryptographyProvider through the proven generator paths and adapt identical factory registrations.
+  - Preserve Task 8's JVM-only flag rejection when moving StringProvider. Java Pattern flags can be absent from Kotlin's options set. Keep that check behind a JVM boundary and verify with the existing `FakerServiceTest` regression.
 - [ ] 27.3 Add typed invocation coverage and remaining provider-specific semantic assertions; no target convention or new runtime algorithm belongs in this task.
 - [ ] 27.4 Run every listed provider path on all production targets; split any discovered bespoke behavior rather than treating it as a mechanical move.
 
@@ -359,8 +583,8 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 ### Subtasks
 
 - [ ] 15.1 Move `faker/commerce` and `faker/tech` to common sources/dependencies and typed factories.
-- [ ] 15.2 Adapt Finance/Bank/Company/Vehicle behavior to the common utilities without losing argument/preprocessing semantics.
-- [ ] 15.3 Cover every shared function through typed cases and focused banking/card/plate pattern tests.
+- [ ] 15.2 Adapt Finance/Bank/Company/Vehicle behavior to the common utilities without losing argument/preprocessing semantics. Replace IBAN last-field string parsing with named `bban_pattern` access per [Task 2's map-order follow-up](feasibility.md#migration-follow-up-map-order-and-iban-extraction).
+- [ ] 15.3 Cover every shared function through typed cases and focused banking/card/plate pattern tests. Retain Task 26's `Lime #5` literal exception and add deterministic coverage of that literal and a genuinely unresolved placeholder per [the recorded CI failure](feasibility.md#separate-inherited-repository-check-failure).
 - [ ] 15.4 Verify published variants and seeded/semantic behavior on JVM, JS and iOS.
 
 ## Task 16: Port creatures, games and Japanese media
@@ -405,6 +629,7 @@ Target checks follow the design's explicit matrix: run JVM, browser, Node and th
 
 - [ ] 18.1 Move `faker/movies`, `faker/music` and `faker/tvshows` to common sources/dependencies, retaining current package names.
 - [ ] 18.2 Adapt factories and nested providers and preserve dedicated behavior tests such as Star Wars cases.
+  - **2026-12-13 — inherited test issue, Task 18 implementer** — [Ubuntu before Task 10](https://github.com/serpro69/kotlin-faker/actions/runs/49142580074/job/151171421186) rejected the literal episode title `#HappyHolograms`. The unrelated TV provider stays outside the utility port. Test both that title and `#REHASH` from `south_park.yml` as literals for `southPark.episodes`, and verify that an actual unresolved placeholder still fails.
 - [ ] 18.3 Cover every shared function with typed common invocations and seeded cases.
 - [ ] 18.4 Verify all three published modules execute on every advertised target.
 
