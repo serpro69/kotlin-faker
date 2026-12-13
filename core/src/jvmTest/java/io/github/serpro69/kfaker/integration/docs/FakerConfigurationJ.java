@@ -64,7 +64,7 @@ class FakerConfigurationJ {
         String city1 = faker.getAddress().city();
 
         FakerConfig otherConfig = FakerConfig.builder()
-            .withRandom(Random(42))
+            .withRandomSeed(42)
             .build();
         Faker otherFaker = new Faker(otherConfig);
         String city2 = otherFaker.getAddress().city();

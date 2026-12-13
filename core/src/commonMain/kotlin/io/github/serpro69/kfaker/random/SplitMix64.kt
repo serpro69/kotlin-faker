@@ -1,4 +1,4 @@
-package probe.random
+package io.github.serpro69.kfaker.random
 
 /** A whole-word source so sampling can be verified independently of the seeded generator. */
 internal fun interface RandomWords {

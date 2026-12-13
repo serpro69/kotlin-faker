@@ -261,7 +261,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 6: Integrate controlled seeded primitive operations
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Tasks 5, 25
 - **Size:** M
 - **Can run in parallel with:** —
@@ -270,10 +270,17 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 6.1 Promote the approved seeded stream/sampling and refactor runtime/configuration ownership so scalar seeds create independent same-start streams per Faker.
-- [ ] 6.2 Route primitive operations and owned collection selection through common components used by the JVM adapters; common code cannot depend on legacy JVM interfaces.
-- [ ] 6.3 Test/document same-seed cross-family correlation, intentionally shared injected Random state, interleaving, seed precedence and caller-input conditions; do not add per-family seed mixing.
+- [x] 6.1 Promote the approved seeded stream/sampling and refactor runtime/configuration ownership so scalar seeds create independent same-start streams per Faker.
+- [x] 6.2 Route primitive operations and owned collection selection through common components used by the JVM adapters; common code cannot depend on legacy JVM interfaces.
+- [x] 6.3 Test/document same-seed cross-family correlation, intentionally shared injected Random state, interleaving, seed precedence and caller-input conditions; do not add per-family seed mixing.
 - [ ] 6.4 Execute actual production common boundary/mixed-operation/cache-independence vectors on every Task 26 target and retain JVM facade checks.
+
+### Execution context
+
+- **2026-12-13 — observed** — Clean start at `173e224b2` on PR #290. `FakerConfig.Builder.build` creates one advancing seeded Kotlin Random and each `AbstractFaker.fakerService` access creates another service. Direct draws occur in RandomService, Person and the JVM regex bridge. Class generation and its copies create their own services. RandomProvider already delegates to the service through uniqueness wrappers. Domain providers use the inherited services.
+- **2026-12-13 — explicitly accepted** — The user chose inclusive endpoints for both Long overloads, matching IRandom and the Task 25 sampler. Previously `nextLong(7L..7L)` failed and `nextLong(6L, 8L)` could never return 8. Keep the existing timestamp sampling interval separate until Task 11.
+- **2026-12-13 — approach** — Promote the mechanism and vectors once and compile them in both builds. Then integrate per-owner configuration and services, route JVM consumers and collection draws, and verify behavior and CI evidence in separate slices. Preserve public builder and provider calls and injected Random identity. The user explicitly authorized committing and pushing Task 6 to the existing feature branch for CI. No release action is in scope.
+- **2026-12-13 — local verification** — Fixture JVM and Node plus both JaCoCo gates passed in `413748d8-028f-4b6f-bcd0-67ec57c0c529`. Focused JVM tests passed in `cde07037-210c-4b8a-9581-948ff9800eda`, but the API check exposed the common configuration in a synthetic constructor. The revised signature adds only a nullable Long to the synthetic constructor. Updated the active JVM baseline. Production coverage, JS, common metadata, API, formatting and books passed in `735130c5-317e-4e3c-9130-fccbf2266d6e` before the last JVM shuffle test. XML inspection `f85760a1-2119-4894-aef1-f556e4d93972` confirmed 15 new cases per runner, 4,508 cases on each JVM, 26 each on Node and Brave, and 229 in books. Kover measured 390 shared lines and 168 branches with no misses. Python 3.12 verifier controls passed in `ad8ae8bf-7033-4909-9379-c82238720706`.
 
 ## Task 7: Port uniqueness with Kotlin Regex exclusions
 

@@ -4,7 +4,7 @@ import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
 import io.github.serpro69.kfaker.dictionary.payload.localeLayers
 import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
 import io.github.serpro69.kfaker.dictionary.payload.payloadSources
-import probe.random.RandomSampling
+import io.github.serpro69.kfaker.random.RandomSampling
 import probe.regex.PortableRegex
 
 /** Local publication boundary only. Never promote this facade into production artifacts. */

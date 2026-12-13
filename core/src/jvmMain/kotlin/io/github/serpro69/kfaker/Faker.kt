@@ -41,7 +41,7 @@ class Faker @JvmOverloads constructor(config: FakerConfig = fakerConfig {}) :
     // misc providers
     val crypto: CryptographyProvider by lazy { CryptographyProvider(fakerService) }
     val random: RandomProvider by lazy { RandomProvider(fakerService) }
-    val randomClass: RandomClassProvider by lazy { RandomClassProvider(config) }
+    val randomClass: RandomClassProvider by lazy { RandomClassProvider(randomService) }
     val string: StringProvider by lazy { StringProvider(fakerService) }
 
     // yml dictionary-based providers
@@ -56,7 +56,7 @@ class Faker @JvmOverloads constructor(config: FakerConfig = fakerConfig {}) :
     val measurement: Measurement by lazy { Measurement(fakerService) }
     val money: Money by lazy { Money(fakerService) }
     val name: Name by lazy { Name(fakerService) }
-    val person: Person by lazy { Person(config.random) }
+    val person: Person by lazy { Person(randomService.random) }
     val phoneNumber: PhoneNumber by lazy { PhoneNumber(fakerService) }
     val separator: Separator by lazy { Separator(fakerService) }
 

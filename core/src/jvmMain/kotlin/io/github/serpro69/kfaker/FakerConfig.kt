@@ -3,22 +3,26 @@
 package io.github.serpro69.kfaker
 
 import io.github.serpro69.kfaker.provider.misc.RandomProviderConfig
+import io.github.serpro69.kfaker.runtime.GenerationConfiguration
 import kotlin.random.Random
 
 /** Configuration for implementations of [AbstractFaker]. */
 class FakerConfig
-private constructor(val locale: String, val random: Random, val uniqueGeneratorRetryLimit: Int) {
-    internal var randomProviderConfig: RandomProviderConfig? = null
-        private set
+private constructor(
+    val locale: String,
+    random: Random,
+    randomSeed: Long?,
+    val uniqueGeneratorRetryLimit: Int,
+    internal val randomProviderConfig: RandomProviderConfig?,
+) {
+    private val generation = GenerationConfiguration(locale, randomSeed, random)
 
-    private constructor(
-        locale: String,
-        random: Random,
-        uniqueGeneratorRetryLimit: Int,
-        randomProviderConfig: RandomProviderConfig?,
-    ) : this(locale, random, uniqueGeneratorRetryLimit) {
-        this.randomProviderConfig = randomProviderConfig
-    }
+    /**
+     * Each read starts a fresh stream when a seed was configured. Otherwise returns the original
+     * caller-supplied source or [Random.Default]. Use [Faker.random] for consecutive draws.
+     */
+    val random: Random
+        get() = generation.newRandom()
 
     companion object {
         @JvmStatic fun builder() = Builder()
@@ -27,11 +31,10 @@ private constructor(val locale: String, val random: Random, val uniqueGeneratorR
     /**
      * @property locale Sets the [FakerConfig.locale] when creating an instance of [FakerConfig]
      *   with this [Builder]. Default: `"en"`.
-     * @property random Sets the [FakerConfig.random] when creating an instance of [FakerConfig]
-     *   with this [Builder]. Default: `"en"`.
-     * @property randomSeed Sets the seed for [FakerConfig.random]. If specified, the [random]
-     *   property will be ignored when creating an instance of [FakerConfig] with this [Builder].
-     *   Default: `null`.
+     * @property random Shared caller-owned source. Calls from different Fakers advance the same
+     *   stream in call order. Defaults to [Random.Default].
+     * @property randomSeed Takes precedence over [random]. Each Faker starts independently at the
+     *   same position, so choices can correlate across families. Use distinct seeds to avoid this.
      * @property uniqueGeneratorRetryLimit Sets the [FakerConfig.uniqueGeneratorRetryLimit] when
      *   creating an instance of [FakerConfig] with this [Builder]. Default: `100`.
      */
@@ -64,9 +67,13 @@ private constructor(val locale: String, val random: Random, val uniqueGeneratorR
         }
 
         fun build() =
-            randomSeed?.let {
-                FakerConfig(locale, Random(it), uniqueGeneratorRetryLimit, randomProviderConfig)
-            } ?: FakerConfig(locale, random, uniqueGeneratorRetryLimit, randomProviderConfig)
+            FakerConfig(
+                locale,
+                random,
+                randomSeed,
+                uniqueGeneratorRetryLimit,
+                randomProviderConfig,
+            )
 
         fun randomClassInstance(configurator: RandomProviderConfig.() -> Unit) {
             randomProviderConfig?.apply(configurator)

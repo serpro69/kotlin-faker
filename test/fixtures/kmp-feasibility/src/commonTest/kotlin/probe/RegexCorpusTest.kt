@@ -11,8 +11,8 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import probe.random.RandomSampling
-import probe.random.RandomWords
+import io.github.serpro69.kfaker.random.RandomSampling
+import io.github.serpro69.kfaker.random.RandomWords
 import probe.regex.PortableRegex
 
 internal data class RegexInput(val source: String, val key: String, val input: String, val pattern: String)
