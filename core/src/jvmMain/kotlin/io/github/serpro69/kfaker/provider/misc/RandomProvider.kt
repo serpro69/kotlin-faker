@@ -2,6 +2,7 @@ package io.github.serpro69.kfaker.provider.misc
 
 import io.github.serpro69.kfaker.FakerConfig
 import io.github.serpro69.kfaker.FakerService
+import io.github.serpro69.kfaker.FakerTimestamp
 import io.github.serpro69.kfaker.IRandom
 import io.github.serpro69.kfaker.RandomService
 import io.github.serpro69.kfaker.dictionary.Category
@@ -20,10 +21,9 @@ import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_SUBLIST
 import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_SUBSET
 import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_VALUE
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
-import java.util.*
+import java.util.Locale
+import kotlin.time.Instant
+import kotlinx.datetime.UtcOffset
 
 /** Provides data-generator-like functionality for the functions of [RandomService]. */
 class RandomProvider internal constructor(fakerService: FakerService) :
@@ -195,20 +195,14 @@ class RandomProvider internal constructor(fakerService: FakerService) :
         }
     }
 
-    override fun randomPastDate(): OffsetDateTime =
-        resolveUnique(RANDOM_DATE) { rs.randomPastDate() }
+    override fun randomPastDate(min: Instant, at: Instant): FakerTimestamp =
+        resolveUnique(RANDOM_DATE) { rs.randomPastDate(min, at) }
 
-    override fun randomPastDate(min: Instant): OffsetDateTime =
-        resolveUnique(RANDOM_DATE) { rs.randomPastDate(min) }
+    override fun randomFutureDate(max: Instant?, at: Instant): FakerTimestamp =
+        resolveUnique(RANDOM_DATE) { rs.randomFutureDate(max, at) }
 
-    override fun randomFutureDate(): OffsetDateTime =
-        resolveUnique(RANDOM_DATE) { rs.randomFutureDate() }
-
-    override fun randomFutureDate(max: Instant): OffsetDateTime =
-        resolveUnique(RANDOM_DATE) { rs.randomFutureDate(max) }
-
-    override fun randomDate(min: Instant, max: Instant, zoneOffset: ZoneOffset): OffsetDateTime =
-        resolveUnique(RANDOM_SUBSET) { rs.randomDate(min, max, zoneOffset) }
+    override fun randomDate(min: Instant, max: Instant, zoneOffset: UtcOffset): FakerTimestamp =
+        resolveUnique(RANDOM_DATE) { rs.randomDate(min, max, zoneOffset) }
 
     @PublishedApi
     internal fun <T> resolveUnique(key: Key, f: () -> T): T = resolveUniqueValue(key.name, f)

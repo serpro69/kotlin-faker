@@ -24,7 +24,7 @@ internal constructor(fakerService: FakerService, private val randomService: Rand
     fun mongodbObjectId() =
         resolveUniqueValue("objectId") {
             val date = randomService.randomPastDate()
-            val epochSeconds = date.toInstant().toEpochMilli() / 1000
+            val epochSeconds = date.instant.epochSeconds
             val epochSecondsInHexa = epochSeconds.toString(16)
 
             "${epochSecondsInHexa}0000000000000000"

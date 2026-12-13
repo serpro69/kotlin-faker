@@ -1,15 +1,19 @@
 package io.github.serpro69.kfaker
 
+import io.github.serpro69.kfaker.exception.RetryLimitException
+import io.github.serpro69.kfaker.provider.misc.RandomProvider
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import java.time.OffsetDateTime
 import java.util.*
 import kotlin.random.Random
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinUtcOffset
 
 class FakerConfigTest : DescribeSpec() {
 
@@ -196,9 +200,9 @@ class FakerConfigTest : DescribeSpec() {
             val config = fakerConfig { randomSeed = 1 }
             Faker(config).random.nextLong(6L..8L) shouldBe 8L
             Faker(config).random.nextLong(6L, 8L) shouldBe 8L
-            val start = Instant.EPOCH
-            Faker(config).random.randomDate(start, start.plusSeconds(1), ZoneOffset.UTC)
-                .toInstant() shouldBe start
+            val start = Instant.fromEpochSeconds(0)
+            val end = Instant.fromEpochSeconds(1)
+            Faker(config).random.randomDate(start, end).instant shouldBe end
         }
 
         it("keeps provider construction, class copies and birth dates on one stream") {
@@ -209,8 +213,42 @@ class FakerConfigTest : DescribeSpec() {
             val classes = faker.randomClassProvider()
             classes.copy().randomClassInstance<Long>() shouldBe 7960286522194355700L
             classes.new().randomClassInstance<Long>() shouldBe 487617019471545679L
-            faker.person.birthDate(30, LocalDate.of(2025, 5, 1))
-            faker.random.nextLong() shouldBe 3207296026000306913L
+            faker.person.birthDate(30, LocalDate(2025, 5, 1))
+            faker.random.nextLong() shouldBe 1961750202426094747L
+        }
+
+        it("converts shared dates for JVM constructor parameters on the same stream") {
+            // --8<-- [start:java_date_parameters]
+            class Event(val birthday: java.time.LocalDate, val start: OffsetDateTime)
+            val faker = Faker(fakerConfig { randomSeed = 42 })
+            val at = LocalDate(2024, 2, 29)
+            val offset = java.time.ZoneOffset.ofHoursMinutes(5, 45).toKotlinUtcOffset()
+            val classes = faker.randomClassProvider {
+                typeGenerator<java.time.LocalDate> { faker.person.birthDate(30, at).toJavaLocalDate() }
+                typeGenerator<OffsetDateTime> {
+                    faker.random.randomDate(Instant.fromEpochSeconds(-10), Instant.fromEpochSeconds(10), offset)
+                        .toJavaOffsetDateTime()
+                }
+            }
+            val event = classes.randomClassInstance<Event>()
+            // --8<-- [end:java_date_parameters]
+            event.birthday shouldBe java.time.LocalDate.of(1993, 4, 13)
+            event.start shouldBe OffsetDateTime.parse("1970-01-01T05:45:09+05:45")
+            val epoch = Instant.fromEpochSeconds(0)
+            faker.random.randomPastDate(Instant.fromEpochSeconds(-4), epoch).instant.epochSeconds shouldBe -2L
+            faker.random.randomFutureDate(Instant.fromEpochSeconds(4), epoch).instant.epochSeconds shouldBe 1L
+            faker.random.nextLong() shouldBe 701532786141963250L
+        }
+
+        it("keeps date uniqueness separate from subsets across all timestamp calls") {
+            val random = Faker(fakerConfig { uniqueGeneratorRetryLimit = 0 }).random.unique
+            val epoch = Instant.fromEpochSeconds(0)
+            val value = random.randomDate(epoch, epoch)
+            random.clear(RandomProvider.Key.RANDOM_SUBSET)
+            shouldThrow<RetryLimitException> { random.randomPastDate(at = Instant.fromEpochSeconds(1)) }
+            random.clear(RandomProvider.Key.RANDOM_DATE)
+            random.randomFutureDate(epoch, Instant.fromEpochSeconds(-1)) shouldBe value
+            shouldThrow<RetryLimitException> { random.randomDate(epoch, epoch) }
         }
 
         it("retains the JVM domain and user agent aliases") {

@@ -56,6 +56,25 @@ Calling a faker method is pretty straightforward. The only difference between ko
     faker.address.city()
     ```
 
+## Timestamps
+
+The next major release uses `kotlin.time.Instant` and `kotlinx.datetime.UtcOffset`.
+Java callers pass every argument, including the reference instant for
+`randomPastDate(min, at)` and `randomFutureDate(max, at)`. Pass `null` as the future
+maximum for the default horizon. Convert the result to `java.time.OffsetDateTime`
+with the JVM helper.
+
+```java
+import io.github.serpro69.kfaker.*;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import kotlin.time.Instant;
+import kotlinx.datetime.ConvertersKt;
+import kotlinx.datetime.UtcOffset;
+
+--8<-- "core/src/jvmTest/java/io/github/serpro69/kfaker/FakerConfigTestJava.java:java_timestamp"
+```
+
 ## Generating class instances
 
 Replace `faker.getRandomClass()` with `FakerExtKt.randomClassProvider(faker)`.
