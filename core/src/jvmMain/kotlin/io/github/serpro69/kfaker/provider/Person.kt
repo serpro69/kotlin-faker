@@ -1,6 +1,5 @@
 package io.github.serpro69.kfaker.provider
 
-import io.github.serpro69.kfaker.runtime.inclusive
 import java.time.LocalDate
 import kotlin.random.Random
 
@@ -33,8 +32,8 @@ class Person internal constructor(private val random: Random) {
         val endDate = startDate.plusYears(1).minusDays(1)
         val startMaxDays = if (startDate.isLeapYear) 366 else 365
         val lower =
-            LocalDate.ofYearDay(startDate.year, random.inclusive(startDate.dayOfYear, startMaxDays))
-        val upper = LocalDate.ofYearDay(endDate.year, random.inclusive(1, endDate.dayOfYear))
+            LocalDate.ofYearDay(startDate.year, random.nextInt(startDate.dayOfYear, startMaxDays + 1))
+        val upper = LocalDate.ofYearDay(endDate.year, random.nextInt(1, endDate.dayOfYear + 1))
         val dates =
             if (lower.month == at.month && lower.dayOfMonth == at.dayOfMonth) {
                 lower.plusDays(1) to upper

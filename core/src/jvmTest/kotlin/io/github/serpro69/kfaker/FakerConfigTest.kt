@@ -99,6 +99,18 @@ class FakerConfigTest : DescribeSpec() {
             supplied.nextLong() shouldBe Random(123).nextLong()
         }
 
+        it("advances standalone class calls and direct reads separately from seeded Fakers") {
+            val config = fakerConfig { randomSeed = 0 }
+            val owner = Faker(config)
+            randomClassInstance<Long>(config) shouldBe -2152535657050944081L
+            config.random.nextLong() shouldBe 7960286522194355700L
+            owner.random.nextLong() shouldBe -2152535657050944081L
+            randomClassInstance(Long::class, config) shouldBe 487617019471545679L
+            config.random.nextLong() shouldBe -537132696929009172L
+            Faker(config).random.nextLong() shouldBe -2152535657050944081L
+            owner.random.nextLong() shouldBe 7960286522194355700L
+        }
+
         it("interleaved owners advance a shared injected source in call order") {
             val supplied = Random(42)
             val expected = Random(42)
@@ -107,8 +119,38 @@ class FakerConfigTest : DescribeSpec() {
             val second = Faker(config)
             first.random.nextInt(17) shouldBe expected.nextInt(17)
             second.random.nextLong() shouldBe expected.nextLong()
+            randomClassInstance<Long>(config) shouldBe expected.nextLong()
+            config.random.nextInt() shouldBe expected.nextInt()
             first.random.nextDouble() shouldBe expected.nextDouble()
             supplied.nextInt() shouldBe expected.nextInt()
+        }
+
+        it("retains custom source overrides for bounded integers and range selections") {
+            val custom = object : Random() {
+                override fun nextBits(bitCount: Int): Int = error("unexpected bit draw")
+                override fun nextInt(until: Int) = until - 1
+                override fun nextInt(from: Int, until: Int) = from
+            }
+            val random = Faker(fakerConfig { random = custom }).random
+            random.nextInt(10, 12) shouldBe 12
+            random.nextInt(10..12) shouldBe 12
+            random.nextLetter(false) shouldBe 'a'
+            random.randomSublist(listOf(1, 2, 3), 2) shouldBe listOf(1, 2)
+            random.randomSubset(linkedSetOf(1, 2, 3)) shouldBe emptySet<Int>()
+        }
+
+        it("can select the last element of a maximum-size list without overflowing the end") {
+            val input = object : AbstractList<Int>() {
+                override val size = Int.MAX_VALUE
+                override fun get(index: Int) = index
+            }
+            val last = object : Random() {
+                override fun nextBits(bitCount: Int): Int = error("unexpected bit draw")
+                override fun nextInt(from: Int, until: Int) = until - 1
+                override fun nextInt(until: Int) = until - 1
+            }
+            val random = Faker(fakerConfig { random = last }).random
+            random.randomSublist(input) shouldBe listOf(Int.MAX_VALUE - 1)
         }
 
         it("uses inclusive intervals and exclusive bounds without drawing on invalid ranges") {

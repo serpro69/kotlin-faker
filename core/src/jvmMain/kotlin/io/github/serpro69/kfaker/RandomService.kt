@@ -27,8 +27,12 @@ import kotlin.random.Random
  * Seeded sequences are for sequential use within one library version. They are unsuitable
  * for cryptographic use. Caller collections must have the same iteration order for replay.
  */
-class RandomService internal constructor(override val config: FakerConfig) : IRandom {
-    internal val random = config.random
+class RandomService internal constructor(
+    override val config: FakerConfig,
+    internal val random: Random,
+) : IRandom {
+    internal constructor(config: FakerConfig) : this(config, config.newRandom())
+
     private val numericCharset = ('0'..'9')
 
     override fun nextInt() = random.nextInt()
@@ -219,10 +223,11 @@ class RandomService internal constructor(override val config: FakerConfig) : IRa
 
     private fun <T> Collection<T>.randomFromToIndices(s: Int): Pair<Int, Int> {
         if (s > 0) {
-            val start = nextInt(0, size - s)
+            val start = random.nextInt(0, size - s + 1)
             return start to start + s
         }
-        val start = nextInt(size)
-        return start to nextInt(start, size)
+        val start = random.nextInt(0, size)
+        val end = if (size == Int.MAX_VALUE) nextInt(start, size) else random.nextInt(start, size + 1)
+        return start to end
     }
 }

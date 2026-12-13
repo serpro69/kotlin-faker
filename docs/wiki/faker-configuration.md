@@ -35,8 +35,11 @@ seeded configuration starts each Faker at the beginning of its own SplitMix64 st
 This changes the sequences produced by earlier releases. Families such as `Faker` and
 `BooksFaker` start with identical random bits, so their choices can correlate. For example,
 `name.name()` and `book.author()` both use the name dictionary. Use distinct seeds when
-you want different streams. Each read of a seeded `config.random` also starts a fresh stream.
-Use `faker.random` for successive draws on an existing Faker.
+you want different streams. Use `faker.random` for successive draws on an existing Faker.
+
+Direct `config.random` reads and standalone JVM calls to `randomClassInstance(config)`
+share one advancing stream. With a scalar seed, these calls leave each Faker's stream
+untouched. With an injected source alone, they advance the same source as the Fakers.
 
 Replay requires the same library versions, configuration, input values and sequential call order.
 Use the same iteration order for collections and the same explicit reference times for dates.

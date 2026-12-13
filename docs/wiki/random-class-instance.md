@@ -322,7 +322,11 @@ For these cases you can import `randomClassInstance` top-level function and use 
     val randomClass = randomClassInstance<MyClass>()
     ```
 
-It can also be configured via `configurator` lambda parameter, or via `FakerConfig` instance:
+You can configure class generation with a `configurator` lambda or a `FakerConfig` instance.
+
+Reusing a configuration across top-level calls continues the sequence from `cfg.random`.
+With `randomSeed`, each `Faker(cfg)` has a separate stream. With only an injected `Random`,
+all of these calls advance the supplied object.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
