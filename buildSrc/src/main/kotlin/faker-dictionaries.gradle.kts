@@ -22,18 +22,21 @@ val verifyEmbeddedDictionaries by tasks.registering {
     inputs.dir(generatedPayload)
     dependsOn(tasks.named("generatePayload"))
     doLast {
-        val suppliers = generatedPayload.get().asFile.listFiles()!!.filter {
-            it.name.matches(Regex("""Payload\d+\.kt"""))
-        }
-        check(suppliers.isNotEmpty()) { "No generated dictionary suppliers" }
+        val sources = generatedPayload.get().asFileTree.matching { include("*.kt") }
+        check(sources.any { it.name == "Payload0.kt" }) { "No generated dictionary suppliers" }
+        val prefix = "io/github/serpro69/kfaker/dictionary/payload/"
         ZipFile(jar.get().asFile).use { zip ->
             val entries = zip.entries().asSequence().map { it.name }.toSet()
-            check(entries.none { it.startsWith("locales/") || it.startsWith("probe/") }) {
-                "Legacy dictionary resources or feasibility code in the JVM JAR"
+            val forbidden = entries.filter {
+                it.startsWith("locales/") || it.startsWith("probe/") ||
+                    it.startsWith(prefix + "GeneratedExpectations") ||
+                    it.startsWith(prefix + "PayloadExpectation")
             }
-            for (source in suppliers) {
-                val name = "io/github/serpro69/kfaker/dictionary/payload/${source.nameWithoutExtension}Kt.class"
-                check(name in entries) { "Missing embedded dictionary supplier $name" }
+            check(forbidden.isEmpty()) { "Unexpected JVM dictionary entries: $forbidden" }
+            // Each generated source contains top-level declarations, including the split indexes.
+            for (source in sources) {
+                val name = source.nameWithoutExtension.replaceFirstChar { it.uppercase() }
+                check("${prefix}${name}Kt.class" in entries) { "Missing JVM dictionary class $name" }
             }
         }
     }

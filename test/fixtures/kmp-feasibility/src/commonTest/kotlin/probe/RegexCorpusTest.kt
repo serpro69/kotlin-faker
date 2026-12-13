@@ -1,5 +1,8 @@
 package probe
 
+import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
+import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
+import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -8,9 +11,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
-import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
-import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 import probe.random.RandomSampling
 import probe.random.RandomWords
 import probe.regex.PortableRegex
