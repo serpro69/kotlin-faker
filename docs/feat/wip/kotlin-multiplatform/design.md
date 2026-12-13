@@ -1,6 +1,6 @@
 # Kotlin Multiplatform support
 
-Tasks 1–6, 25, 26 and 31 are complete. The JVM facade uses embedded dictionaries, the common resolver and the common seeded sampler. Task 7 is next. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
+Tasks 1–7, 25, 26 and 31 are complete. The JVM facade uses embedded dictionaries, the common resolver, the common seeded sampler and shared uniqueness rules. Task 8 is next. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
 
 Issue: [#226](https://github.com/serpro69/kotlin-faker/issues/226). Target: the next major release; no numeric release version is assumed. Companion documents: [implementation](implementation.md), [tasks](tasks.md), [isolated fact-check](verification.md).
 
@@ -110,6 +110,12 @@ A caller-supplied `Random` object remains caller-owned: reusing that object acro
 The contract assumes sequential use of each Faker instance. Concurrent scheduling of calls and unseeded output are not reproducible contracts. Neither generation nor uniqueness becomes a cryptographic or thread-safety feature in this migration.
 
 ### Uniqueness
+
+Task 7 uses a typed `uniqueView { MyProvider(fakerService) }` factory in place of `UniqueProviderDelegate`. Capture any additional constructor arguments from the original provider. Existing configuration calls keep their syntax. Enabling, disabling or clearing a bound property reads it to identify the provider type, which can initialize a lazy provider. Recompile custom providers and callers of inline exclusion methods against the new major version.
+
+On 2026-12-13 the user chose one initial draw plus up to `uniqueGeneratorRetryLimit` retries. A fresh final draw succeeds. A duplicate or exclusion on that draw raises `RetryLimitException`. Local clearing affects only the corresponding provider and its view. Global `clearAll()` removes function history and function exclusions while retaining provider and global exclusions. Clearing a single enabled provider also drops its provider exclusions.
+
+Both airport regions now use the `IataCode` type for configuration and exclusions. Their function keys still include the country. The European Union dictionary has no small-airport codes. The unique call `europeanUnion.iataCode.unique.small()` now throws `NoSuchElementException`, matching the ordinary call. Previously the reflective clone reached dictionary lookup and threw `DictionaryKeyNotFoundException`. Callers catching that exception on the unique path should update the catch type.
 
 Replace `UniqueProviderDelegate` reflection with explicit typed factories that construct the unique view using the same runtime and intended unique state. Factories capture additional dependencies such as `Internet`'s `Name` or `Finance`'s random service. The unique view must not mark the ordinary provider instance as permanently unique.
 

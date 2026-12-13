@@ -12,7 +12,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–6, 25, 26 and 31 are complete. Task 7 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–7, 25, 26 and 31 are complete. Task 8 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -295,7 +295,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 7: Port uniqueness with Kotlin Regex exclusions
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -306,7 +306,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 7.1 Replace reflective clone/return-type inspection with common state, identities and typed factories, including additional Internet/Dune/Finance dependencies.
 - [x] 7.2 Preserve provider/function global scopes, local precedence and characterized reset/wrapped-call behavior.
 - [x] 7.3 Keep Regex.containsMatchIn exclusions; document cross-target equivalent matching as a caller-input condition and bound every rejection path, including all-values-excluded cases.
-- [ ] 7.4 Run actual common interleaving/reset/exclusion/exhaustion tests on all targets plus JVM adapter checks; no exclusion DSL or separate engine gate is introduced.
+- [x] 7.4 Run actual common interleaving/reset/exclusion/exhaustion tests on all targets plus JVM adapter checks; no exclusion DSL or separate engine gate is introduced.
 
 ### Execution context
 
@@ -319,6 +319,12 @@ The user requested leaving CI running, recording the state and committing this c
 
 - **2026-12-13 — verified locally** — Capture `310c03ee-a9bc-44d8-b5d8-0f2a42bf6138` passed the Python evidence control, `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` on the tree committed as `dd4a87e31`. Both JVM reports contain 4,522 passing core cases. Node and browser each passed 33 cases. All four reports contain the seven required uniqueness cases. Kover measured all 73 lines and 40 branches in the shared uniqueness and retry files with zero misses.
 - **2026-12-13 — review correction** — The isolated reviewer identified a P2 mismatch between the anonymous European Union airport subclass and typed `IataCode` exclusions. Capture `0e2d879b-dab7-4262-b736-0d61ed439139` reproduced the missing retry exception. Use the same provider type for both countries and preserve the missing EU small-airport error on ordinary and unique calls. The regression exercises per-country keys, provider exclusions and clearing.
+
+- **2026-12-13 — correction verified** — The travel API and formatting checks passed and both JVMs passed all 123 `TravelFakerIT` cases (`e3302ff9-4686-4413-b1bc-3ba2a1f2deb7`). The reviewer closed the P2 and identified a P3 migration note. The [uniqueness contract](design.md#uniqueness) records the change from `DictionaryKeyNotFoundException` to `NoSuchElementException` for `europeanUnion.iataCode.unique.small()`. The ordinary call keeps its exception. The first [Ubuntu check](https://github.com/serpro69/kotlin-faker/actions/runs/49127590065/job/151123849419) stopped during build plugin resolution on Maven Central HTTP 429. The airport correction superseded that run.
+
+- **2026-12-13 — verified on GitHub** — All 20 jobs passed in [PR #290 run 49129931077](https://github.com/serpro69/kotlin-faker/actions/runs/49129931077), including the three host checks, native image, API, coverage and final aggregation. [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49129931026) passed separately. Head `39d43ee4f` and merge commit `80fbb2b71` shared tree `a51783a25b8e6f2b8ee58d8aa5e8364c4850d098`.
+- **2026-12-13 — execution evidence** — Capture `4f9a1b90-5c71-4373-a8f7-20847f6e9144` checked downloaded XML and logs. All seven uniqueness cases ran exactly once per target, among 4,522 passing core tests per JVM and 33 each on Node, Chrome and iOS Arm64 simulator. Common metadata compilation and iOS device linking executed. Kover measured 467/467 handwritten common lines and 214/214 branches on JVM, including 73 lines and 40 branches in uniqueness and retry files. JS and iOS evidence covers execution only.
+- **2026-12-13 — complete** — The isolated code reviewer approved `f05ed452c..39d43ee4f` and the migration note after inspecting the corrections and target reports. Both findings are closed. The external Claude review via PAL timed out after 1,800 seconds without a result. Task 8 is next. Publication and release tags remain gated.
 
 ## Task 8: Integrate portable string and regex generation
 
