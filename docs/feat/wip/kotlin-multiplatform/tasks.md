@@ -12,7 +12,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–9, 25, 26 and 31 are complete. Task 10 is in progress. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–10, 25, 26 and 31 are complete. Task 11 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -397,7 +397,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 10: Port UUID, collections and text utilities
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -409,7 +409,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 10.1 Finish common UUID/collection sampling and shuffle components, specifying UUID version/format and ordering.
 - [x] 10.2 Replace JVM formatting and ambiguous owned text operations in Internet/helper paths while retaining explicit transliteration.
 - [x] 10.3 Audit money/formatting consumers for controlled randomness; keep JVM adapters calling the same common functions.
-- [ ] 10.4 Execute actual production utility tests on all targets for UUID/range/order/MAC/Unicode invariants and equal vectors.
+- [x] 10.4 Execute actual production utility tests on all targets for UUID/range/order/MAC/Unicode invariants and equal vectors.
 
 ### Execution context
 
@@ -421,6 +421,12 @@ The user requested leaving CI running, recording the state and committing this c
 - **2026-12-13 — verified locally** — Focused JVM tests, common metadata and formatting passed in `cb1bdd97-630d-480f-834f-f360ed4cbaaf`. Python 3.12 verifier controls and `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata :kotlin-faker:apiCheck :kotlin-faker:spotlessCheck` passed in `1fe9eb16-fb02-42eb-9be2-9d8b39ac8d7a`. Both JVMs passed 4,553 cases each. Node and headless Brave passed 57 each. All four reports include the eight new common cases. JVM Kover measured 793/793 common lines and 489/489 branches, including 130 lines and 58 branches in the new utilities.
 
 - **2026-12-13 — review corrections** — Full local `jvmTest test apiCheck spotlessCheck` and shared checks passed at `dbe769801` (`c0aae788-1895-409a-9116-7a2714cd4292`). The isolated reviewer identified the Angstrom sign in domain labels and the Kelvin sign in bot keys. A direct comparison against the original `Char.kt` blob `5676ff0b3` found exactly two domain differences per locale on JDK 11 and 21 for all 65,536 single UTF-16 units in English, Ukrainian and Russian (`efed3e13-736b-4988-90ff-2b55433dd1fd`). Preserve `Å` → `aa`, omit `ẞ` and accept `DuckDucKBot` as `duckduckbot`. The correction supersedes [the initial run](https://github.com/serpro69/kotlin-faker/actions/runs/49151227901).
+
+- **2026-12-13 — corrections verified** — At `ab502b288`, the same comparison against `62033679c` reported zero differences for all three locales on both JDKs. The common and public regressions, Python verifier, JVM coverage, JS checks, metadata, API and formatting passed (`305dc192-016a-4248-8bb4-722cee1496bd`). Repository-wide `jvmTest test apiCheck spotlessCheck` passed in `c3ba8cf2-c1d9-4467-9457-222454afd20f`.
+- **2026-12-13 — target execution** — [PR #290 run 49151744568](https://github.com/serpro69/kotlin-faker/actions/runs/49151744568) tested merge `c5047ec8b` with the same tree `fae33a06ef53508a271e7f8795e36c42a823b00c` as `ab502b288`. Downloaded XML and logs confirmed 4,555 successful core cases per JDK and 58 each on Node, Chrome and the iOS Arm64 simulator. All nine new cases ran exactly once on every runner. Common metadata compilation and iOS device linking ran (`e463b517-a299-4a5f-ba24-896b050b26cd`, `6bc13080-08a1-4758-bacd-6dc794636de9`). Kover measured 794/794 common lines and 489/489 branches on JVM, including 131 lines and 58 branches in the utility files (`6121e53f-b2d7-4277-9a22-173e1a56586e`). JS and iOS results establish execution only.
+
+- **2026-12-13 — hosted checks** — All 20 jobs in [run 49151744568](https://github.com/serpro69/kotlin-faker/actions/runs/49151744568) and [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49151744545) passed. Maven Central HTTP 429 interrupted the first Ubuntu and CodeQL builds during dependency resolution. Only those jobs and the dependent final result were rescheduled. No failed assertion was retried.
+- **2026-12-13 — complete** — The isolated code reviewer approved `62033679c..ab502b288` after reviewing both corrections and hosted evidence. No open findings or evidence requests remain. PAL was unavailable for external review. Task 11 is next. Publication and release tags remain gated.
 
 ## Task 11: Port birth dates and random timestamps
 
