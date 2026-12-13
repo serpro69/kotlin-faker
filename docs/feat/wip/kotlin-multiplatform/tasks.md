@@ -317,6 +317,9 @@ The user requested leaving CI running, recording the state and committing this c
 - **2026-12-13 — observed** — The first compile passed but changed the erased return type of `getUnique()`. Moving the type constraint to the protected factory preserved those getters (`2c8f3ed2-f83d-4ac8-b0b2-f2f14d276a70`). The core API dump records removal of the old delegate and changes to published internals. Recompile callers of inline exclusions. The configuration syntax is unchanged. Reading a bound property now initializes its provider.
 - **2026-12-13 — verification** — Focused JVM, domain and JS checks passed (`7bef08e7-add8-4814-bcde-ab34902e6fdb`). The first full check (`1be71a04-6ba0-4657-8cf8-5b0f4e854992`) reported three uncovered branches in disabled-provider exclusions. Added a shared case exercising every overload before enabling and checking the provider.
 
+- **2026-12-13 — verified locally** — Capture `310c03ee-a9bc-44d8-b5d8-0f2a42bf6138` passed the Python evidence control, `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` on the tree committed as `dd4a87e31`. Both JVM reports contain 4,522 passing core cases. Node and browser each passed 33 cases. All four reports contain the seven required uniqueness cases. Kover measured all 73 lines and 40 branches in the shared uniqueness and retry files with zero misses.
+- **2026-12-13 — review correction** — The isolated reviewer identified a P2 mismatch between the anonymous European Union airport subclass and typed `IataCode` exclusions. Capture `0e2d879b-dab7-4262-b736-0d61ed439139` reproduced the missing retry exception. Use the same provider type for both countries and preserve the missing EU small-airport error on ordinary and unique calls. The regression exercises per-country keys, provider exclusions and clearing.
+
 ## Task 8: Integrate portable string and regex generation
 
 - **Status:** pending
