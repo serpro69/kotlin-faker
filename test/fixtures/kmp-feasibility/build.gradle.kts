@@ -54,11 +54,13 @@ kotlin {
     sourceSets {
         commonMain {
             kotlin.srcDir(coreDirectory.resolve("src/commonMain/kotlin/io/github/serpro69/kfaker/dictionary/payload"))
+            kotlin.srcDir(coreDirectory.resolve("src/commonMain/kotlin/io/github/serpro69/kfaker/random"))
             kotlin.srcDir(files(layout.buildDirectory.dir("generated/payload/commonMain"))
                 .builtBy(tasks.named("generatePayload")))
             dependencies { implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0") }
         }
         commonTest {
+            kotlin.srcDir(coreDirectory.resolve("src/commonTest/kotlin/io/github/serpro69/kfaker/random"))
             kotlin.srcDir(files(layout.buildDirectory.dir("generated/payload/commonTest"))
                 .builtBy(tasks.named("generatePayload")))
             dependencies {
@@ -76,10 +78,10 @@ kotlin {
     }
 }
 
-// JVM measurement for the handwritten random mechanism only; production Kover belongs to Task 31.
+// Measure the promoted mechanism independently in the fixture as well as in production.
 jacoco { toolVersion = "0.8.16" }
 val randomClasses = fileTree(layout.buildDirectory.dir("classes/kotlin/jvm/main")) {
-    include("probe/random/**")
+    include("io/github/serpro69/kfaker/random/**")
 }
 val jvmExecutionData = layout.buildDirectory.file("jacoco/jvmTest.exec")
 val requireRandomCoverageData = tasks.register("requireRandomCoverageData") {
@@ -117,7 +119,7 @@ tasks.withType<JacocoReportBase>().matching { it.name.startsWith("randomCoverage
     dependsOn(requireRandomCoverageData)
     executionData(jvmExecutionData)
     classDirectories.setFrom(randomClasses)
-    sourceDirectories.setFrom(files("src/commonMain/kotlin"))
+    sourceDirectories.setFrom(files(coreDirectory.resolve("src/commonMain/kotlin")))
 }
 
 val regexClasses = fileTree(layout.buildDirectory.dir("classes/kotlin/jvm/main")) {

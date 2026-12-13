@@ -1,13 +1,10 @@
-package probe
+package io.github.serpro69.kfaker.random
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import probe.random.RandomSampling
-import probe.random.RandomWords
-import probe.random.SplitMix64
 
 class RandomSamplingTest {
     // Derived offline by random_reference.py using unbounded integers, not this Kotlin code.
@@ -28,6 +25,29 @@ class RandomSamplingTest {
         "711448405|-1005427240264861369|0|1378498397740463818|-1476468461|-5968338125684211929|-5|-642734457|true|3f561663|3fc17410ddb0fd14|30838a7b1f03bbaab3761e|0,1,6,4,5,2,3,7|2bf849ffb8cf19cd",
         "360331271|-3066016094752747373|6|2509658600465917930|-1802272760|-7729206875838002062|3|1290953518|true|3e1a0340|3fe9b71939b34c5b|ecad8950fd606e6a4777f7|6,2,4,0,5,7,1,3|5a2b349fbc1e0ffe",
     )
+
+    @Test
+    fun kotlinRandomBridgePreservesBitByteAndExclusiveBoundContracts() {
+        val words = ScriptedWords(listOf(0xabcdef0123456789uL, ULong.MAX_VALUE, 7uL, 9uL, 0x3412uL))
+        val random = RandomSampling(words)
+        val bytes = ByteArray(4)
+        assertFailsWith<IllegalArgumentException> { random.nextBits(-1) }
+        assertFailsWith<IllegalArgumentException> { random.nextBits(33) }
+        assertFailsWith<IllegalArgumentException> { random.nextInt(0, Int.MIN_VALUE) }
+        assertFailsWith<IllegalArgumentException> { random.nextLong(0, Long.MIN_VALUE) }
+        assertFailsWith<IllegalArgumentException> { random.nextBytes(bytes, -1, 2) }
+        assertFailsWith<IllegalArgumentException> { random.nextBytes(bytes, 2, 1) }
+        assertFailsWith<IllegalArgumentException> { random.nextBytes(bytes, 1, 5) }
+        assertEquals(0, random.nextBits(0))
+        assertEquals(0, words.consumed)
+        assertEquals(0xabc, random.nextBits(12))
+        assertEquals(-1, random.nextBits(32))
+        assertEquals(2, random.nextInt(-1, 3))
+        assertEquals(6L, random.nextLong(5L, 7L))
+        random.nextBytes(bytes, 1, 3)
+        assertContentEquals(byteArrayOf(0, 0x12, 0x34, 0), bytes)
+        assertEquals(5, words.consumed)
+    }
 
     @Test
     fun rawSeededWordsMatchIndependentReference() {

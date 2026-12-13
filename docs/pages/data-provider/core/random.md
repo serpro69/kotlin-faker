@@ -5,7 +5,13 @@ faker: core
 
 ## `Faker().random`
 
-Provides data-generator-like functionality for the functions of `RandomService`, which is a "wrapper" around `java.util.Random`.
+Use `faker.random` for successive draws from a Faker's stream. A single positive bound is
+exclusive. Ranges and two-argument intervals include both endpoints.
+
+**Next major release** — Earlier JVM versions excluded the upper endpoint of both
+`nextLong(min, max)` and `nextLong(longRange)`. Now `nextLong(7L..7L)` returns `7L` and
+`nextLong(6L, 8L)` can return `8L`. To retain an exclusive upper bound, pass
+`min until upperExclusive` with `min < upperExclusive`. Empty ranges fail before a draw.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -21,7 +27,7 @@ Provides data-generator-like functionality for the functions of `RandomService`,
 
     Faker().random.nextLong(bound = 42)
 
-    Faker().random.nextLong(longRange = 0..42)
+    Faker().random.nextLong(longRange = 0L..42L)
 
     Faker().random.nextLong(min = 0, max = 42)
 

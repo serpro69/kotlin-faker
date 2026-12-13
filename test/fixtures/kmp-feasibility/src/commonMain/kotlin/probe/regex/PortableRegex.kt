@@ -1,6 +1,6 @@
 package probe.regex
 
-import probe.random.RandomSampling
+import io.github.serpro69.kfaker.random.RandomSampling
 
 /** Generation only, with the grammar/limits specified in the Task 3 feasibility evidence. */
 internal class PortableRegex(private val random: RandomSampling) {

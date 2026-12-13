@@ -76,7 +76,7 @@ interface IRandom {
      * Returns a pseudorandom, uniformly distributed [Long] value between `0` (inclusive), and the
      * specified [bound] value (exclusive), drawn from this [random] number generator's sequence.
      *
-     * @throws IllegalArgumentException if `bound < 0`
+     * @throws IllegalArgumentException if `bound <= 0`
      */
     fun nextLong(bound: Long): Long
 

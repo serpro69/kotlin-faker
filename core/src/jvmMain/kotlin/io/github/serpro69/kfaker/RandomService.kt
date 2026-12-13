@@ -3,6 +3,11 @@ package io.github.serpro69.kfaker
 import com.ibm.icu.text.UnicodeSet
 import com.ibm.icu.util.LocaleData
 import com.ibm.icu.util.ULocale
+import io.github.serpro69.kfaker.random.shuffled
+import io.github.serpro69.kfaker.runtime.asciiString
+import io.github.serpro69.kfaker.runtime.choose
+import io.github.serpro69.kfaker.runtime.inclusive
+import io.github.serpro69.kfaker.runtime.nextLetter
 import java.time.Duration
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -19,46 +24,29 @@ import kotlin.random.Random
  * If two instances of this [RandomService] are created with the same seed, and the same sequence of
  * method calls is made for each, then they will generate and return identical sequences of values.
  *
- * Instances of [RandomService] are not cryptographically secure by default. Consider passing
- * [java.security.SecureRandom] to the constructor of this [RandomService] to get a
- * cryptographically secure pseudo-random generator.
+ * Seeded sequences are for sequential use within one library version. They are unsuitable
+ * for cryptographic use. Caller collections must have the same iteration order for replay.
  */
 class RandomService internal constructor(override val config: FakerConfig) : IRandom {
-    private val random = config.random
-    private val alphabeticLowerCharset = ('a'..'z')
-    private val alphabeticUpperCharset = ('A'..'Z')
+    internal val random = config.random
     private val numericCharset = ('0'..'9')
 
     override fun nextInt() = random.nextInt()
 
     override fun nextInt(bound: Int) = random.nextInt(bound)
 
-    override fun nextInt(intRange: IntRange): Int {
-        val lowerBound = requireNotNull(intRange.minOrNull())
-        val upperBound = requireNotNull(intRange.maxOrNull())
+    override fun nextInt(intRange: IntRange) = nextInt(intRange.first, intRange.last)
 
-        return nextInt(lowerBound, upperBound)
-    }
+    override fun nextInt(min: Int, max: Int) = random.inclusive(min, max)
 
-    override fun nextInt(min: Int, max: Int) = random.nextInt(max - min + 1) + min
+    override fun <T> randomValue(list: List<T>) = random.choose(list)
 
-    override fun <T> randomValue(list: List<T>) = list[nextInt(list.size)]
+    override fun <T> randomValue(array: Array<T>) = random.choose(array)
 
-    override fun <T> randomValue(array: Array<T>) = array[nextInt(array.size)]
+    override fun nextLetter(upper: Boolean) = random.nextLetter(upper)
 
-    override fun nextLetter(upper: Boolean): Char {
-        val source = if (upper) alphabeticUpperCharset else alphabeticLowerCharset
-        return source.random(config.random)
-    }
-
-    override fun randomString(length: Int, numericalChars: Boolean): String {
-        if (length < 1) return ""
-        val charset =
-            if (numericalChars) {
-                alphabeticLowerCharset + alphabeticUpperCharset + numericCharset
-            } else alphabeticLowerCharset + alphabeticUpperCharset
-        return (1..length).map { charset.random(this.random) }.joinToString("")
-    }
+    override fun randomString(length: Int, numericalChars: Boolean) =
+        random.asciiString(length, numericalChars)
 
     override fun nextBoolean() = random.nextBoolean()
 
@@ -66,14 +54,9 @@ class RandomService internal constructor(override val config: FakerConfig) : IRa
 
     override fun nextLong(bound: Long) = random.nextLong(bound)
 
-    override fun nextLong(longRange: LongRange): Long {
-        val lowerBound = requireNotNull(longRange.minOrNull())
-        val upperBound = requireNotNull(longRange.maxOrNull())
+    override fun nextLong(longRange: LongRange) = nextLong(longRange.first, longRange.last)
 
-        return nextLong(lowerBound, upperBound)
-    }
-
-    override fun nextLong(min: Long, max: Long) = random.nextLong(min, max)
+    override fun nextLong(min: Long, max: Long) = random.inclusive(min, max)
 
     override fun nextFloat() = random.nextFloat()
 
@@ -120,7 +103,7 @@ class RandomService internal constructor(override val config: FakerConfig) : IRa
             } else emptyList()
         val numChars = if (numericalChars) numericCharset else emptyList()
         val chars = (mainChars + auxChars + idxChars + punctChars + numChars)
-        return List(length) { chars.random(random) }.joinToString("")
+        return List(length) { randomValue(chars) }.joinToString("")
     }
 
     override fun randomString(
@@ -187,10 +170,7 @@ class RandomService internal constructor(override val config: FakerConfig) : IRa
 
     override fun <T> randomSublist(list: List<T>, size: Int, shuffled: Boolean): List<T> {
         val (from, to) = list.randomFromToIndices(size)
-        return list
-            .ifEmpty { emptyList() }
-            .let { if (shuffled) it.shuffled(random) else it }
-            .subList(from, to)
+        return (if (shuffled) random.shuffled(list) else list).subList(from, to)
     }
 
     override fun <T> randomSublist(list: List<T>, sizeRange: IntRange, shuffled: Boolean): List<T> {
@@ -199,10 +179,7 @@ class RandomService internal constructor(override val config: FakerConfig) : IRa
 
     override fun <T> randomSubset(set: Set<T>, size: Int, shuffled: Boolean): Set<T> {
         val (from, to) = set.randomFromToIndices(size)
-        return set.ifEmpty { emptyList() }
-            .let { if (shuffled) it.shuffled(random) else it }
-            .mapIndexedNotNull { i, v -> if (i in from until to) v else null }
-            .toSet()
+        return (if (shuffled) random.shuffled(set) else set.toList()).subList(from, to).toSet()
     }
 
     override fun <T> randomSubset(set: Set<T>, sizeRange: IntRange, shuffled: Boolean): Set<T> {
@@ -233,26 +210,19 @@ class RandomService internal constructor(override val config: FakerConfig) : IRa
     }
 
     override fun randomDate(min: Instant, max: Instant, zoneOffset: ZoneOffset): OffsetDateTime {
-        val randomSeconds = nextLong(min.epochSecond, max.epochSecond)
+        // Keep the existing exclusive timestamp ceiling independent of inclusive Faker ranges.
+        val randomSeconds = random.nextLong(min.epochSecond, max.epochSecond)
         val randomInstant = Instant.ofEpochSecond(randomSeconds)
 
         return OffsetDateTime.ofInstant(randomInstant, zoneOffset)
     }
 
     private fun <T> Collection<T>.randomFromToIndices(s: Int): Pair<Int, Int> {
-        val fromIndex =
-            if (s > 0) {
-                (0..size - s).random(random)
-            } else {
-                (indices).random(random)
-            }
-        val toIndex =
-            if (s > 0) {
-                fromIndex + s
-            } else {
-                (fromIndex..size).random(random)
-            }
-
-        return fromIndex to toIndex
+        if (s > 0) {
+            val start = nextInt(0, size - s)
+            return start to start + s
+        }
+        val start = nextInt(size)
+        return start to nextInt(start, size)
     }
 }

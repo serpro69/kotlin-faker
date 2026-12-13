@@ -33,8 +33,8 @@ class RandomProvider internal constructor(fakerService: FakerService) :
     override val localUniqueDataProvider = LocalUniqueDataProvider<RandomProvider>()
     override val unique: RandomProvider by
         UniqueProviderDelegate(localUniqueDataProvider, fakerService)
-    override val config: FakerConfig = fakerService.faker.config
     private val rs = fakerService.randomService
+    override val config: FakerConfig = rs.config
 
     /** Clears used unique values for the function [key] of this provider. */
     fun clear(key: Key) = localUniqueDataProvider.clear(key.name)

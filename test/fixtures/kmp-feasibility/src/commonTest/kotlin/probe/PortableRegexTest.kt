@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import probe.random.RandomSampling
-import probe.random.RandomWords
+import io.github.serpro69.kfaker.random.RandomSampling
+import io.github.serpro69.kfaker.random.RandomWords
 import probe.regex.PortableRegex
 import probe.regex.RegexGenerationException
 

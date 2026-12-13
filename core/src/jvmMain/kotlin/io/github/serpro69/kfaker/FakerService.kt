@@ -24,7 +24,7 @@ class FakerService internal constructor(
     internal constructor(faker: AbstractFaker, locale: Locale) :
         this(faker, locale.toLanguageTag(), PayloadStore())
 
-    internal val randomService = RandomService(faker.config)
+    internal val randomService = faker.ownerRandom
     private val resolver =
         DictionaryResolver(locale, RandomOperations { randomService.nextInt(it) }, store)
 
@@ -124,5 +124,5 @@ class FakerService internal constructor(
 
     /** Returns a random string generated from this [String] receiver pattern. */
     val String.regexify: () -> String
-        get() = { RgxGen.parse(this).generate(faker.config.random.asJavaRandom()) }
+        get() = { RgxGen.parse(this).generate(randomService.random.asJavaRandom()) }
 }

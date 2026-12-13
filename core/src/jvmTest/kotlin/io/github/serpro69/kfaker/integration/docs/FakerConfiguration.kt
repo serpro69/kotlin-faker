@@ -58,7 +58,6 @@ class FakerConfiguration :
                     val city1 = faker.address.city()
 
                     val otherConfig = fakerConfig {
-                        random = Random(123)
                         randomSeed = 42
                     }
                     val otherFaker = Faker(otherConfig)

@@ -1,9 +1,13 @@
 package io.github.serpro69.kfaker
 
 import io.kotest.assertions.assertSoftly
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.*
 import kotlin.random.Random
 
@@ -77,29 +81,91 @@ class FakerConfigTest : DescribeSpec() {
                 }
             }
 
-            context("random is seeded with the same value") {
-                val otherFakerConfig = fakerConfig { random = Random(42) }
-                val otherFaker = Faker(otherFakerConfig)
-
-                it("the output of repeated function calls should be the same") {
-                    val city2 = otherFaker.address.city()
-                    val name2 = otherFaker.name.name()
-
-                    assertSoftly {
-                        city2 shouldBe city1
-                        name2 shouldBe name1
-                    }
-                }
+            it("reusing the same configuration restarts the sequence for a new owner") {
+                val other = Faker(fakerConfig)
+                other.address.city() shouldBe city1
+                other.name.name() shouldBe name1
+                faker.random.nextLong() shouldBe other.random.nextLong()
             }
         }
 
-        it("random is should be ignored if set in same config as randomSeed") {
-            val fakerConfig = fakerConfig {
-                random = Random(1234567890)
-                randomSeed = 42
-            }
+        it("a scalar seed takes precedence without advancing the supplied source") {
+            val supplied = Random(123)
+            val config = FakerConfig.builder().withRandomSeed(0).withRandom(supplied).build()
+            val faker = Faker(config)
+            faker.random.nextInt() shouldBe -501176263
+            config.random.nextInt() shouldBe -501176263
+            faker.random.nextLong() shouldBe 7960286522194355700L
+            supplied.nextLong() shouldBe Random(123).nextLong()
+        }
 
-            fakerConfig.random.nextInt() shouldBe Random(42).nextInt()
+        it("interleaved owners advance a shared injected source in call order") {
+            val supplied = Random(42)
+            val expected = Random(42)
+            val config = fakerConfig { random = supplied }
+            val first = Faker(config)
+            val second = Faker(config)
+            first.random.nextInt(17) shouldBe expected.nextInt(17)
+            second.random.nextLong() shouldBe expected.nextLong()
+            first.random.nextDouble() shouldBe expected.nextDouble()
+            supplied.nextInt() shouldBe expected.nextInt()
+        }
+
+        it("uses inclusive intervals and exclusive bounds without drawing on invalid ranges") {
+            val random = Faker(fakerConfig { randomSeed = 0 }).random
+            shouldThrow<IllegalArgumentException> { random.nextInt(1..0) }
+            shouldThrow<IllegalArgumentException> { random.nextLong(1L..0L) }
+            shouldThrow<IllegalArgumentException> { random.nextLong(0) }
+            random.nextInt(Int.MIN_VALUE..Int.MAX_VALUE) shouldBe -81932881
+            random.nextLong(Long.MIN_VALUE, Long.MAX_VALUE) shouldBe -1263085514660420108L
+            random.nextLong(7L..7L) shouldBe 7L
+            random.nextLong(Long.MAX_VALUE, Long.MAX_VALUE) shouldBe Long.MAX_VALUE
+            val config = fakerConfig { randomSeed = 1 }
+            Faker(config).random.nextLong(6L..8L) shouldBe 8L
+            Faker(config).random.nextLong(6L, 8L) shouldBe 8L
+            val start = Instant.EPOCH
+            Faker(config).random.randomDate(start, start.plusSeconds(1), ZoneOffset.UTC)
+                .toInstant() shouldBe start
+        }
+
+        it("keeps provider construction, class copies and birth dates on one stream") {
+            val faker = Faker(fakerConfig { randomSeed = 0 })
+            faker.name
+            faker.address
+            faker.random.nextLong() shouldBe -2152535657050944081L
+            faker.randomClass.copy().randomClassInstance<Long>() shouldBe 7960286522194355700L
+            faker.randomClass.new().randomClassInstance<Long>() shouldBe 487617019471545679L
+            faker.person.birthDate(30, LocalDate.of(2025, 5, 1))
+            faker.random.nextLong() shouldBe 3207296026000306913L
+        }
+
+        it("uses the owner stream for shuffle, character and UUID bytes") {
+            val config = fakerConfig { randomSeed = 0 }
+            val random = Faker(config).random
+            val input = (0..5).toList()
+            val expected = listOf(2, 3, 1, 5, 4, 0)
+            random.randomSublist(input, 6, shuffled = true) shouldBe expected
+            random.nextChar().code shouldBe 0x9abe
+            random.nextUUID()
+            random.nextLong() shouldBe -884877559730491226L
+            val set = linkedSetOf(null, 1, 2, 3, 4, 5)
+            Faker(config).random.randomSubset(set, 6, shuffled = true).toList() shouldBe
+                listOf(2, 3, 1, 5, 4, null)
+        }
+
+        it("uses the same sampler through the public primitive facade") {
+            val random = Faker(fakerConfig { randomSeed = 0 }).random
+            random.nextInt() shouldBe -501176263
+            random.nextLong() shouldBe 7960286522194355700L
+            random.nextInt(10) shouldBe 9
+            random.nextLong(4611686018427387905L) shouldBe 4074553321498378729L
+            random.nextInt(Int.MIN_VALUE, Int.MAX_VALUE) shouldBe -777489253
+            random.nextLong(Long.MIN_VALUE..Long.MAX_VALUE) shouldBe -3185277435591613718L
+            random.nextInt(-17..19) shouldBe -5
+            random.nextLong(-4000000000L, 5000000000L) shouldBe -1981044378L
+            random.nextBoolean() shouldBe false
+            random.nextFloat().toBits() shouldBe 0x3f73b848
+            random.nextDouble().toBits() shouldBe 0x3fd95fbb374f2c4eL
         }
     }
 }
