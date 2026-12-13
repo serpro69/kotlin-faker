@@ -1,6 +1,6 @@
 # KMP feasibility evidence
 
-Execution evidence for completed Tasks 1–5, 25, 26 and 31. Work began on 2026-11-23 at
+Execution evidence for completed Tasks 1–6, 25, 26 and 31. Work began on 2026-11-23 at
 `9a3844298b58c45d60e01d39cc72694163fcbdd1`; each section records its own candidate
 and verification, with review coverage and limits recorded per task. The mechanism
 feasibility milestone and production target setup are complete. Corrected Task 26
@@ -471,12 +471,10 @@ PR gate as ready, regardless of whether a later random sample happens to pass.
 
 ## Task 25: controlled seeded operations
 
-This probe separates `SplitMix64` (raw 64-bit words) from `RandomSampling`
-(derived operations) under `test/fixtures/kmp-feasibility/src/commonMain/kotlin/probe/random/`.
-Both are internal, have no payload/provider dependency, and use no platform RNG
-or `kotlin.random.Random` algorithms. Production still uses its existing JVM
-implementation. The specification below is the candidate for promotion in Task 6,
-not a promise to preserve old JVM sequences or cross-release output.
+The original probe separated `SplitMix64` (raw 64-bit words) from `RandomSampling`
+(derived operations). [Task 6](#task-6--seeded-generation-in-production) moved both
+into core and retained a single implementation shared with the probe. These rules
+describe scalar seeds within a release. Earlier JVM sequences can change.
 
 ### Raw stream and seed mapping
 
@@ -528,10 +526,8 @@ mechanism uses SplitMix64, whose full-period stream reaches every word. The
 scripted source in tests is solely an independent consumption oracle.
 
 The explicit `*InRange` names make both endpoints inclusive in this probe.
-Task 6 must adapt legacy overloads deliberately: current `nextInt(min,max)` is
-inclusive and current `nextLong(min,max)` is exclusive at `max`. This task does
-not silently change those production APIs. Task 10 owns higher-level collection
-subsets/UUID formatting; Tasks 6/13 own Faker configuration and family ownership.
+Task 6 adopted that rule for the public Int and Long intervals. Task 10 owns
+higher-level collection semantics and UUID formatting.
 
 ### Independent vectors and semantic checks
 
@@ -1471,3 +1467,59 @@ report sets. Capture `fefa124b-3085-4599-a64e-4121d03e189c` inspected the
 local JAR. The required CI verifier checks each named resolver and contract
 case exactly once on each runner. The full host checks, API validation,
 documentation and CLI native-image checks also passed.
+
+## Task 6 — seeded generation in production
+
+The fixture and core compile the same [sampler](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/random/)
+and [reference tests](../../../../core/src/commonTest/kotlin/io/github/serpro69/kfaker/random/).
+The JVM facade now draws from the common sampler for a scalar seed. A single
+positive bound stays exclusive. Both endpoints of Int and Long intervals are
+inclusive, including the complete signed ranges. The previous JVM Long overloads
+excluded the maximum. The JVM timestamp bridge retains its exclusive ceiling
+pending Task 11.
+
+| Caller | With a scalar seed | With only an injected Random |
+| --- | --- | --- |
+| Two Fakers built from one config | Separate streams starting with identical bits, including across families | Both advance the supplied object |
+| Providers, including class-provider copies within one Faker | One advancing stream for the owner | The same supplied object |
+| Direct config reads and both standalone JVM class helpers | One lazy stream per config, independent of all seeded Fakers | The same supplied object |
+
+The scalar seed wins when both options are present. The [books test](../../../../faker/books/src/jvmTest/kotlin/io/github/serpro69/kfaker/books/SeededFamiliesTest.kt)
+checks the correlation directly through `Book.author` and `Name.name`. Replay
+assumes equivalent caller inputs and behavior, including collection iteration
+order. The sampler consumes a word for each scalar draw, including singleton
+ranges, plus any rejected words. The Kotlin bridge takes high bits for a
+positive bit count and returns zero without drawing for a zero-bit request.
+List and set selections draw the slice boundaries before any shuffle and
+preserve selected nulls. The next character uses the low 16 bits of the
+sampled Int. UUID generation draws 16 bytes and retains the JVM conversion
+until Task 10. The public builder and provider signatures remain unchanged.
+The JVM API dump records a nullable seed parameter on the synthetic config
+constructor.
+
+### Task 6 verification on 2026-12-13
+
+[PR #290 run 49112339194](https://github.com/serpro69/kotlin-faker/actions/runs/49112339194)
+tested `9310304ad9069c1a8b90f611c5e71148937de8ec`. GitHub's merge commit
+`86afee4b262deb26ca65b886b6c3d5990bcffa1a` and the feature head had the same
+tree, `89053571c57760d18f22e744bb5f8db722ae85df`.
+[CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49112339200)
+passed on that head. The first candidate's CodeQL build stopped during
+classpath resolution. The next two pushes superseded the earlier PR runs.
+
+| Check | Result |
+| --- | --- |
+| Shared tests | All 26 named cases ran exactly once per runner, including 12 sampler cases and three runtime cases. JVM 11 and 21 each ran 4,513 core cases in the coverage job. Node, Chrome and the Arm64 iOS simulator each ran 26. |
+| Apple | Production and standalone consumer logs show common metadata compilation, simulator test execution and device linking. There was no physical-device run. |
+| Fixture | 267 passing test executions across nine configurations. All 12 sampler cases ran on each. The independent consumer added 25 passing executions. |
+| Coverage | Kover measured 394/394 lines and 174/174 branches in handwritten common code on JVM. The control rejected the injected line and two branches. Removing the control restored full coverage. This measures neither platform-specific code nor JS or iOS coverage. |
+
+Capture `77f8e460-2dfa-4645-9629-be69be29575c` checked the downloaded
+coverage, JS, Apple, fixture and consumer XML. The dedicated JVM job stopped
+before running its control in attempt 1. Its build log records Maven Central
+HTTP 429 during Kotlin Gradle plugin resolution.
+Attempt 2 rescheduled [that job](https://github.com/serpro69/kotlin-faker/actions/runs/49112339194/job/151080723070)
+and its dependent final check. Both passed. Final XML and task-log inspection
+(`5a7eb321-5367-468b-8979-80ab49c4a6b7`) confirmed the 4,513 passing cases
+on each dedicated JVM runner and the expected injected test failures on all five
+runners. All 20 PR jobs passed on the tested tree.
