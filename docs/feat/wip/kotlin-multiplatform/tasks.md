@@ -291,6 +291,8 @@ The user requested leaving CI running, recording the state and committing this c
 
 - **2026-12-13 — CI follow-up** — [Windows run 49116707632](https://github.com/serpro69/kotlin-faker/actions/runs/49116707632/job/151089269827) passed the Node check, then the existing music integration heuristic rejected the literal title `Sweet Sweet` from `smashing_pumpkins.yml` line 330. Allow only that title for `smashingPumpkins.songs`. The deterministic regression also checks a different repeated title, a different method and another provider. Production generation and dictionary data are unchanged.
 
+- **2026-12-13 — CI follow-up** — Both local music suites passed 239 cases (`4fed545c-150c-49f1-ac61-129a7d55789b`). Windows passed on `09ddde929`. The [Ubuntu host](https://github.com/serpro69/kotlin-faker/actions/runs/49118297202/job/151094234128) hit the same two-second timeout on the dictionary projection test in headless Chrome. Apply the same ten-second per-test limit in the core Karma configuration. The separate JVM/web consumer job stopped during plugin resolution on Maven Central HTTP 429.
+
 ## Task 7: Port uniqueness with Kotlin Regex exclusions
 
 - **Status:** pending
