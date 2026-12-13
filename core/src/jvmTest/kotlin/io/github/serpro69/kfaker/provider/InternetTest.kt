@@ -58,5 +58,18 @@ class InternetTest :
                     }
                 }
             }
+
+            // https://github.com/serpro69/kotlin-faker/issues/285
+            context("Local unique provider for a provider with dependencies") {
+                it("should build the unique provider without throwing") {
+                    val email = internet.unique.email()
+                    email shouldMatch Regex(".+@.+")
+                }
+                it("should return a cached unique provider on repeated access") {
+                    val first = internet.unique
+                    val second = internet.unique
+                    (first === second) shouldBe true
+                }
+            }
         }
     })

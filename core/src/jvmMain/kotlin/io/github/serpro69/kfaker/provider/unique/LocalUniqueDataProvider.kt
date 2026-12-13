@@ -6,8 +6,10 @@ import io.github.serpro69.kfaker.provider.FakeDataProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty
+import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
+import kotlin.reflect.jvm.isAccessible
 import kotlin.reflect.jvm.javaField
 
 /**
@@ -71,7 +73,26 @@ class UniqueProviderDelegate<T : AbstractFakeDataProvider<*>>(
         } else {
             val cls = property.returnType.classifier as KClass<T>
             val prop = cls.memberProperties.first { it.name == "localUniqueDataProvider" }
-            val newRef = requireNotNull(cls.primaryConstructor?.call(fakerService))
+            val constructor = requireNotNull(cls.primaryConstructor) {
+                "No primary constructor found for ${cls.simpleName}"
+            }
+            // Resolve every primary-constructor argument so that providers depending on
+            // other providers (e.g. Internet(fakerService, Name)) or carrying extra state
+            // (e.g. IataCode(fakerService, country)) can be reconstructed. The FakerService
+            // is injected; any other argument is copied from the originating instance.
+            val args = constructor.parameters.map { param ->
+                if (param.type.classifier == FakerService::class) {
+                    fakerService
+                } else {
+                    val member = cls.memberProperties.firstOrNull { it.name == param.name }
+                        ?: throw NoSuchElementException(
+                            "Unable to resolve constructor argument '${param.name}' for ${cls.simpleName}"
+                        )
+                    member.isAccessible = true
+                    (member as KProperty1<T, *>).get(thisRef)
+                }
+            }
+            val newRef = requireNotNull(constructor.call(*args.toTypedArray()))
             prop.javaField?.let {
                 it.isAccessible = true
                 it.set(newRef, uniqueDataProvider)
