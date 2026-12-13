@@ -1,4 +1,4 @@
-package probe
+package io.github.serpro69.kfaker.regex
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -6,8 +6,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import io.github.serpro69.kfaker.random.RandomSampling
 import io.github.serpro69.kfaker.random.RandomWords
-import probe.regex.PortableRegex
-import probe.regex.RegexGenerationException
 
 class PortableRegexTest {
     @Test
@@ -75,18 +73,37 @@ class PortableRegexTest {
         assertEquals(5, words.consumed)
         assertEquals("abc", generator.generate("[a-cba]{3}"))
         assertEquals(8, words.consumed)
-        val endpoints = listOf(
-            "\\d" to (10 to "09"), "\\D" to (85 to " ~"),
-            "\\w" to (63 to "0_"), "\\W" to (32 to " ~"),
-            "\\s" to (6 to "\t "), "\\S" to (94 to "!~"),
+    }
+
+    @Test
+    fun everyShorthandIndexUsesTheDocumentedAlphabet() {
+        val printable = (' '..'~').joinToString("")
+        val word = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_"
+        val alphabets = listOf(
+            "\\d" to "0123456789",
+            "\\D" to printable.filterNot { it in '0'..'9' },
+            "\\w" to word,
+            "\\W" to printable.filterNot { it in word },
+            "\\s" to "\t\n\u000b\u000c\r ",
+            "\\S" to printable.drop(1),
         )
-        for ((pattern, expectation) in endpoints) {
-            val (size, expected) = expectation
-            val source = ScriptedWords(listOf(size.toULong(), (size - 1).toULong()))
-            val shorthand = PortableRegex(RandomSampling(source))
-            assertEquals(expected, shorthand.generate(pattern) + shorthand.generate(pattern), pattern)
-            assertEquals(2, source.consumed)
+        for ((pattern, alphabet) in alphabets) {
+            // A full width above zero skips the sampler's rejected prefix.
+            val source = ScriptedWords(alphabet.indices.map { (alphabet.length + it).toULong() })
+            val generator = PortableRegex(RandomSampling(source))
+            assertEquals(alphabet, generator.generate("$pattern{${alphabet.length}}"), pattern)
+            assertEquals(alphabet.length, source.consumed)
         }
+    }
+
+    @Test
+    fun regexOverloadRejectsOptionsBeforeDrawing() {
+        val generator = PortableRegex(RandomSampling(RandomWords { error("unexpected draw") }))
+        val failure = assertFailsWith<IllegalArgumentException> {
+            generator.generate(Regex("[ab]", RegexOption.IGNORE_CASE))
+        }
+        assertTrue(failure.message.orEmpty().contains("IGNORE_CASE"))
+        assertEquals("a.b", generator.generate(Regex("a\\.b")))
     }
 
     @Test

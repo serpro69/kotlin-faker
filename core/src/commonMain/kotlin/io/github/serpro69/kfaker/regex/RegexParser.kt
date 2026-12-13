@@ -1,4 +1,4 @@
-package probe.regex
+package io.github.serpro69.kfaker.regex
 
 internal sealed class RegexNode(val maxLength: Int, val position: Int) {
     class Text(val value: String, position: Int) : RegexNode(value.length, position)

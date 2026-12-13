@@ -5,7 +5,7 @@ import io.github.serpro69.kfaker.dictionary.payload.localeLayers
 import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
 import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 import io.github.serpro69.kfaker.random.RandomSampling
-import probe.regex.PortableRegex
+import io.github.serpro69.kfaker.regex.PortableRegex
 
 /** Local publication boundary only. Never promote this facade into production artifacts. */
 class MechanismProbe(seed: Long) {

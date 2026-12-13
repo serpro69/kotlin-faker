@@ -1,6 +1,5 @@
 package io.github.serpro69.kfaker
 
-import com.github.curiousoddman.rgxgen.RgxGen
 import io.github.serpro69.kfaker.dictionary.Category
 import io.github.serpro69.kfaker.dictionary.Dictionary
 import io.github.serpro69.kfaker.dictionary.DictionaryResolver
@@ -8,10 +7,12 @@ import io.github.serpro69.kfaker.dictionary.RawExpression
 import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.dictionary.lowercase
 import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
+import io.github.serpro69.kfaker.regex.PortableRegex
 import io.github.serpro69.kfaker.runtime.RandomOperations
+import io.github.serpro69.kfaker.runtime.letterify
+import io.github.serpro69.kfaker.runtime.numerify
 import java.util.EnumMap
 import java.util.Locale
-import kotlin.random.asJavaRandom
 
 /** JVM facade for embedded dictionary lookup, expression resolution and string generation. */
 class FakerService internal constructor(
@@ -25,6 +26,7 @@ class FakerService internal constructor(
         this(faker, locale.toLanguageTag(), PayloadStore())
 
     internal val randomService = faker.ownerRandom
+    internal val regexGenerator = PortableRegex(randomService.random)
     private val resolver =
         DictionaryResolver(locale, RandomOperations { randomService.nextInt(it) }, store)
 
@@ -93,9 +95,7 @@ class FakerService internal constructor(
      * and returns the modified [String].
      */
     val String.numerify: () -> String
-        get() = {
-            map { if (it == '#') randomService.nextInt(10).toString() else "$it" }.joinToString("")
-        }
+        get() = { randomService.random.numerify(this) }
 
     /**
      * Replaces every `?` char for this [String] receiver with a random letter from the English
@@ -105,16 +105,7 @@ class FakerService internal constructor(
      */
     @Suppress("KDocUnresolvedReference")
     val String.letterify: (upper: Boolean?) -> String
-        get() = { upper ->
-            map {
-                    if (it == '?') {
-                        randomService
-                            .nextLetter(upper = upper ?: randomService.nextBoolean())
-                            .toString()
-                    } else "$it"
-                }
-                .joinToString("")
-        }
+        get() = { upper -> randomService.random.letterify(this, upper) }
 
     /**
      * Replaces every `?` char for this [String] receiver with a random upper-case letter from the
@@ -122,7 +113,7 @@ class FakerService internal constructor(
      */
     fun String.letterify() = letterify(true)
 
-    /** Returns a random string generated from this [String] receiver pattern. */
+    /** Generates from the portable grammar documented by [io.github.serpro69.kfaker.provider.misc.StringProvider.regexify]. */
     val String.regexify: () -> String
-        get() = { RgxGen.parse(this).generate(randomService.random.asJavaRandom()) }
+        get() = { regexGenerator.generate(this) }
 }

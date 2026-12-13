@@ -44,6 +44,8 @@ jobs:
             case "$file" in
               core/src/jvmMain/resources/locales/*|core/gradle/payload.gradle.kts|\
               core/src/commonMain/kotlin/io/github/serpro69/kfaker/dictionary/payload/*|\
+              core/src/commonMain/kotlin/io/github/serpro69/kfaker/regex/*|\
+              core/src/commonTest/kotlin/io/github/serpro69/kfaker/regex/*|\
               test/fixtures/kmp-feasibility/*|.github/workflows/kmp-feasibility.yml)
                 echo "run_fidelity=true" >> $GITHUB_OUTPUT ;;
             esac
