@@ -86,8 +86,15 @@ Previously the JVM truncated bounds and excluded the upper second. Now a single
 eligible second consumes a draw, and an interval with no eligible second throws
 `IllegalArgumentException` before drawing. Clear history for all three methods
 with `RandomProvider.Key.RANDOM_DATE`. Earlier `randomDate` shared the subset history.
+Move timestamp exclusions registered with `excludeFromFunction<RandomProvider>`
+from `"RANDOM_SUBSET"` to `"RANDOM_DATE"`. Leave actual subset exclusions in place.
+Global exclusions still match the ISO offset text, such as `2024-03-01T01:30+02:00`.
+If applying an offset exceeds the range of Kotlin's `Instant`, the text keeps
+the UTC instant followed by the original offset in brackets.
 
 Recompile JVM callers. Convert Java inputs using `kotlin.time.toKotlinInstant` and
 `kotlinx.datetime.toKotlinUtcOffset`. Import `io.github.serpro69.kfaker.toJavaOffsetDateTime`
 and call `timestamp.toJavaOffsetDateTime()` for the previous Java result type.
+Keep the `FakerTimestamp` if the local year at that offset falls outside −999999999
+through 999999999. Java conversion throws `java.time.DateTimeException` in that case.
 See [Java interop](../../../wiki/java-interop.md#timestamps) for Java calls.

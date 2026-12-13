@@ -13,6 +13,8 @@ import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.beInstanceOf
+import java.time.DateTimeException
+import java.time.OffsetDateTime
 import java.util.*
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
@@ -347,6 +349,20 @@ internal class RandomServiceTest :
 
                 it("return value should be within specified range") {
                     values.all { it.instant in min..max && it.offset == zoneOffset } shouldBe true
+                    values.forEach { it.toString() shouldBe it.toJavaOffsetDateTime().toString() }
+                }
+
+                it("reports JVM conversion overflow without narrowing the shared interval") {
+                    val earliest = Instant.fromEpochSeconds(Long.MIN_VALUE)
+                    val extreme = randomService.randomDate(earliest, earliest)
+                    extreme.instant shouldBe earliest
+                    shouldThrow<DateTimeException> { extreme.toJavaOffsetDateTime() }
+
+                    val end = Instant.parse("+999999999-12-31T23:59:59Z")
+                    randomService.randomDate(end, end).toJavaOffsetDateTime() shouldBe
+                        OffsetDateTime.parse("+999999999-12-31T23:59:59Z")
+                    val east = randomService.randomDate(end, end, UtcOffset(hours = 1))
+                    shouldThrow<DateTimeException> { east.toJavaOffsetDateTime() }
                 }
             }
         }

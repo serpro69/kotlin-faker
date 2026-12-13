@@ -62,7 +62,8 @@ The next major release uses `kotlin.time.Instant` and `kotlinx.datetime.UtcOffse
 Java callers pass every argument, including the reference instant for
 `randomPastDate(min, at)` and `randomFutureDate(max, at)`. Pass `null` as the future
 maximum for the default horizon. Convert the result to `java.time.OffsetDateTime`
-with the JVM helper.
+with the JVM helper. If applying the offset exceeds Java's local date range,
+conversion throws `java.time.DateTimeException`. The original `FakerTimestamp` remains valid.
 
 ```java
 import io.github.serpro69.kfaker.*;

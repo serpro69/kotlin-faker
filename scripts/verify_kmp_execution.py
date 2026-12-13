@@ -24,6 +24,7 @@ REQUIRED_CORE_CASES = {
         "closedBoundsAndDefaultFutureHorizonIncludeTheLastSecond",
         "emptyTimestampIntervalsNeverAdvanceTheStream",
         "extremeReferencesCannotWrapOrSaturateIntoTheExcludedEndpoint",
+        "timestampTextKeepsIsoExclusionKeysAndDistinctExtremes",
     ),
     "io.github.serpro69.kfaker.runtime.RandomUtilitiesTest": (
         "uuidUsesSixteenBytesInOrderWithOnlyVersionAndVariantReplaced",
