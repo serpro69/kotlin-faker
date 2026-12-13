@@ -12,7 +12,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–5, 25, 26 and 31 are complete. Task 6 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–6, 25, 26 and 31 are complete. Task 7 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -261,7 +261,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 6: Integrate controlled seeded primitive operations
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Tasks 5, 25
 - **Size:** M
 - **Can run in parallel with:** —
@@ -273,7 +273,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 6.1 Promote the approved seeded stream/sampling and refactor runtime/configuration ownership so scalar seeds create independent same-start streams per Faker.
 - [x] 6.2 Route primitive operations and owned collection selection through common components used by the JVM adapters; common code cannot depend on legacy JVM interfaces.
 - [x] 6.3 Test/document same-seed cross-family correlation, intentionally shared injected Random state, interleaving, seed precedence and caller-input conditions; do not add per-family seed mixing.
-- [ ] 6.4 Execute actual production common boundary/mixed-operation/cache-independence vectors on every Task 26 target and retain JVM facade checks.
+- [x] 6.4 Execute actual production common boundary/mixed-operation/cache-independence vectors on every Task 26 target and retain JVM facade checks.
 
 ### Execution context
 
@@ -283,6 +283,9 @@ The user requested leaving CI running, recording the state and committing this c
 - **2026-12-13 — local verification** — Fixture JVM and Node plus both JaCoCo gates passed in `413748d8-028f-4b6f-bcd0-67ec57c0c529`. Focused JVM tests passed in `cde07037-210c-4b8a-9581-948ff9800eda`, but the API check exposed the common configuration in a synthetic constructor. The revised signature adds only a nullable Long to the synthetic constructor. Updated the active JVM baseline. Production coverage, JS, common metadata, API, formatting and books passed in `735130c5-317e-4e3c-9130-fccbf2266d6e` before the last JVM shuffle test. XML inspection `f85760a1-2119-4894-aef1-f556e4d93972` confirmed 15 new cases per runner, 4,508 cases on each JVM, 26 each on Node and Brave, and 229 in books. Kover measured 390 shared lines and 168 branches with no misses. Python 3.12 verifier controls passed in `ad8ae8bf-7033-4909-9379-c82238720706`.
 
 - **2026-12-13 — review and user decision** — Local full JVM, API, formatting and KMP checks passed on `c5f76a3e4` (`a25ba7c9-fabf-41b2-801a-a9a0865b6019`). The isolated reviewer identified two compatibility gaps. Tracing `FakerExt.kt` confirmed that reconstructing the provider on each call replayed the first value (P1). The user explicitly chose an advancing stream for direct config reads and standalone JVM helpers. Each seeded Faker still starts independently. Tracing the Int overloads confirmed that a custom `nextInt(until)` override could be bypassed (P2). Preserve bounded dispatch where the width fits, and range dispatch for letter, date and collection selections. See [seeded randomness](design.md#seeded-randomness). The corrected candidate supersedes [the first CI run](https://github.com/serpro69/kotlin-faker/actions/runs/49111326074).
+
+- **2026-12-13 — corrections verified** — Full local `jvmTest test apiCheck spotlessCheck kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata` passed at `8bb76adb4` (`c76aaa09-47e8-494f-93f6-daba6e70d5c4`). The reviewer found one remaining P3 dispatch difference for a virtual list of size `Int.MAX_VALUE`. Kotlin 2.3.21 bytecode confirmed the shifted two-argument call. The final correction also rejects unavailable collection and locale choices before a custom draw. All 13 focused configuration tests passed (`d0fd8ad9-5e37-4bcb-89a4-313bdb3eb763`). Both JVMs, coverage, books, core API and formatting checks passed at `9310304ad` (`be4a9f65-aff5-4653-b8a3-11be5e47b920`).
+- **2026-12-13 — complete** — [PR run 49112339194](https://github.com/serpro69/kotlin-faker/actions/runs/49112339194) passed all 20 jobs after a targeted retry of the JVM job interrupted by Maven Central HTTP 429. [Verification evidence](feasibility.md#task-6-verification-on-2026-12-13) records CodeQL, target execution, device linking and coverage. The isolated reviewer approved `173e224b2..9310304ad` after inspecting the corrections, source, XML and logs. All three findings are closed. PAL was unavailable, so no external corroboration is claimed. Task 7 is next. Remote publication and tagging remain disabled.
 
 ## Task 7: Port uniqueness with Kotlin Regex exclusions
 

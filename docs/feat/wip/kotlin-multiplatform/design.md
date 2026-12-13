@@ -1,6 +1,6 @@
 # Kotlin Multiplatform support
 
-Tasks 1–5, 25, 26 and 31 are complete. The JVM facade now uses embedded dictionaries and the common resolver. Task 6 is next. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
+Tasks 1–6, 25, 26 and 31 are complete. The JVM facade uses embedded dictionaries, the common resolver and the common seeded sampler. Task 7 is next. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
 
 Issue: [#226](https://github.com/serpro69/kotlin-faker/issues/226). Target: the next major release; no numeric release version is assumed. Companion documents: [implementation](implementation.md), [tasks](tasks.md), [isolated fact-check](verification.md).
 
@@ -46,7 +46,7 @@ Inspected baseline: `b5e87c4caeba4ef3813e24b1a03ec669a8eaf3e7`, on 2026-11-23. T
 
 All dictionary files, including data used by domain modules, currently live in core. Keep that ownership for this migration. The pictures module uses bundled JPEGs, classloader access and AWT/ImageIO; it has no ordinary dictionary-backed provider to port independently.
 
-Currently `AbstractFaker.fakerService` creates a fresh service on each getter access: providers generally own separate service/dictionary instances but draw from the same configuration's random object. The single-runtime ownership below is a proposed change, not a description of current caching. Some resolver KDoc still describes reflective method dispatch; update it with the migration.
+At the design baseline, `AbstractFaker.fakerService` created a fresh service on each getter access. Task 6 gives each Faker one JVM service and its own seeded stream. Task 30 still owns promotion of the service and runtime declarations to common code.
 
 ## Architecture
 
@@ -99,7 +99,7 @@ Partial locales remain supported by fallback. An unknown locale or missing requi
 
 Faker owns the seeded algorithm and the algorithms that turn random bits into bounded numbers, characters, UUID strings, subsets and shuffles. Calling `kotlin.random.Random(seed)` alone does not meet the agreed library-version contract: Kotlin documents that the sequence may change with its runtime version.
 
-The first candidate is a common implementation of the small reference SplitMix64 generator, with explicit unsigned wraparound, seed initialization and golden vectors. Finalize its sampling rules in the feasibility slice: unbiased bounded integer sampling, fixed floating-point bit conversion, byte ordering and shuffle order. No host numeric formatting or platform RNG is used in seeded generation. Preserve attribution for any reused implementation. This is not a claim that Kotlin's existing seeded factory uses different platform RNGs: inspected Kotlin source uses common XorWow code; the stronger concern is independence from runtime upgrades and derived algorithms.
+Task 6 adopted the common SplitMix64 generator and [Task 25 sampling rules](feasibility.md#task-25-controlled-seeded-operations). They specify unsigned wraparound, seed initialization, unbiased bounded sampling, floating-point bit conversion, byte ordering and shuffle order. The production sampler and fixture share the implementation and golden vectors.
 
 Configuration stores a seed rather than an already-advanced seeded generator. Every Faker created from the same seeded configuration starts independently at the **same raw random sequence**, including different families such as `Faker` and `BooksFaker`. This can correlate their selections; it does not promise equal final provider values or statistically independent streams. Do not mix seeds with a Faker identifier: callers who need separate streams supply distinct seeds. Document this major-release change from today's shared configuration-owned stream.
 
