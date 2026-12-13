@@ -28,6 +28,7 @@ import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.string.shouldNotContain
 import java.util.Locale
 import java.util.Random
+import java.util.regex.Pattern
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 
@@ -828,6 +829,8 @@ internal class FakerServiceTest :
                 shouldThrow<IllegalArgumentException> {
                     owner.string.unique.regexify(Regex("[ab]", RegexOption.LITERAL))
                 }
+                val javaRegex = Pattern.compile(".", Pattern.UNICODE_CHARACTER_CLASS).toRegex()
+                shouldThrow<IllegalArgumentException> { owner.string.regexify(javaRegex) }
                 owner.string.regexify(Regex("[ab]{8}")) shouldBe replay.string.regexify("[ab]{8}")
                 owner.random.nextLong() shouldBe replay.random.nextLong()
             }

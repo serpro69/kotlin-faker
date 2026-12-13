@@ -29,6 +29,7 @@ REQUIRED_CORE_CASES = {
     ),
     "io.github.serpro69.kfaker.regex.RegexCorpusTest": (
         "everyBundledRegexPatternIsClassifiedAndGeneratesMatchingValues",
+        "placeholdersCannotChangeTheGrammarAfterSampling",
         "cryptographyLengthsAndPreprocessingLiteralsArePreserved",
     ),
     "io.github.serpro69.kfaker.runtime.StringTemplatesTest": (
