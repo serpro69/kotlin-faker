@@ -240,6 +240,20 @@ class FakerConfigTest : DescribeSpec() {
             faker.random.nextLong() shouldBe 701532786141963250L
         }
 
+        it("matches global timestamp exclusions against the former JVM offset text") {
+            val faker = Faker(fakerConfig { uniqueGeneratorRetryLimit = 0 })
+            val offset = java.time.ZoneOffset.ofHours(2).toKotlinUtcOffset()
+            val leap = Instant.parse("2024-02-29T23:30:00Z")
+            faker.unique.configuration {
+                enable(faker::random)
+                excludeFromProvider<RandomProvider>("2024-03-01T01:30+02:00")
+                excludeFromProvider<RandomProvider> { listOf(Regex("^1970-")) }
+            }
+            shouldThrow<RetryLimitException> { faker.random.randomDate(leap, leap, offset) }
+            shouldThrow<RetryLimitException> { faker.random.randomPastDate(at = Instant.fromEpochSeconds(1)) }
+            faker.random.randomDate(leap, leap).instant shouldBe leap
+        }
+
         it("keeps date uniqueness separate from subsets across all timestamp calls") {
             val random = Faker(fakerConfig { uniqueGeneratorRetryLimit = 0 }).random.unique
             val epoch = Instant.fromEpochSeconds(0)

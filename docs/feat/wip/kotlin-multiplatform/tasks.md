@@ -453,6 +453,9 @@ The user requested leaving CI running, recording the state and committing this c
 
 - **2026-12-13 — local checks** — Core metadata, JS, database compilation and the active `kotlin-faker.api` dump passed in `1c8e371a-8563-4e7c-9f89-a42378056c7f`. Focused JVM, Node and browser tests passed in `ee30ea41-5146-43f4-a316-9e2c101b9bfc`. The broader build in `247108e1-557e-4cd7-98b5-bed1cbafccfd` exposed a Java example using a Kotlin-only parsing shortcut. The [Java example](../../../wiki/java-interop.md#timestamps) now uses `ConvertersKt.toKotlinUtcOffset`. Added explicit minimum and maximum instant tests as a seventh required common case.
 
+- **2026-12-13 — coverage** — The first full run after the Java correction (`824bfb80-c594-4562-afa1-a192d1b80a51`) missed one branch for a reference beyond year 999999. A Java caller now tests that JVM-only input and the next seeded word. The corrected run (`c45f2efb-60da-4c37-8a9c-646c442c05d1`) passed both JVMs, JS, common metadata, repository tests, API, formatting, CLI and verifier checks at `996953867`. The [first PR run](https://github.com/serpro69/kotlin-faker/actions/runs/49157377107) stopped in both JS and JVM controls when Maven Central returned HTTP 429 for the build plugins.
+- **2026-12-13 — review corrections** — The isolated reviewer identified two compatibility issues. Java conversion can exceed the local date range. Both JDKs reproduced the documented `DateTimeException` for the earliest instant and for an eastward offset at the last UTC second of year 999999999 (`4ad86256-0ff6-40c7-93e3-e9933f7fb85d`). Global exclusions match `candidate.toString()`. The user explicitly chose the prior ISO offset representation for generated timestamps. The common formatter retains zero-second omission and distinguishes values beyond the range of a shifted instant.
+
 ## Task 12: Port locale-aware random strings
 
 - **Status:** pending

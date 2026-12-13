@@ -127,5 +127,17 @@ class DateGenerationTest {
         assertEquals(487617019471545679L, random.nextLong())
     }
 
+    @Test
+    fun timestampTextKeepsIsoExclusionKeysAndDistinctExtremes() {
+        assertEquals("1970-01-01T00:00Z", FakerTimestamp(epoch, UtcOffset.ZERO).toString())
+        assertEquals("1970-01-01T05:45:09+05:45", FakerTimestamp(second(9), east).toString())
+        val west = UtcOffset(hours = -2)
+        assertEquals("1969-12-31T22:00-02:00", FakerTimestamp(epoch, west).toString())
+        val leap = Instant.parse("2024-02-29T23:30:00Z")
+        assertEquals("2024-03-01T05:15+05:45", FakerTimestamp(leap, east).toString())
+        val first = second(Long.MIN_VALUE)
+        assertEquals("$first[-02:00]", FakerTimestamp(first, west).toString())
+    }
+
     private fun second(value: Long) = Instant.fromEpochSeconds(value)
 }
