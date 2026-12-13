@@ -16,6 +16,25 @@ TARGETS = {
 
 # A partial XML report must not pass just because an unrelated common case ran.
 REQUIRED_CORE_CASES = {
+    "io.github.serpro69.kfaker.regex.PortableRegexTest": (
+        "seededRegexResultsMatchIndependentReference",
+        "supportedGrammarProducesIndependentRegexMatches",
+        "parsingAndLiteralNodesDoNotConsumeRandomness",
+        "choicesRepetitionAndClassOrderHaveSpecifiedConsumption",
+        "everyShorthandIndexUsesTheDocumentedAlphabet",
+        "regexOverloadRejectsOptionsBeforeDrawing",
+        "repetitionAndAlphabetBoundsAreInclusive",
+        "unsupportedOrMalformedPatternsFailBeforeAnyDraw",
+        "parserAndOutputLimitsFailBeforeAnyDraw",
+    ),
+    "io.github.serpro69.kfaker.regex.RegexCorpusTest": (
+        "everyBundledRegexPatternIsClassifiedAndGeneratesMatchingValues",
+        "cryptographyLengthsAndPreprocessingLiteralsArePreserved",
+    ),
+    "io.github.serpro69.kfaker.runtime.StringTemplatesTest": (
+        "templatesAndRegexAdvanceOneSeededStream",
+        "templatePreprocessingUsesOnlyRequestedDraws",
+    ),
     "io.github.serpro69.kfaker.provider.unique.UniquenessTest": (
         "localViewSharesClearsButLeavesOrdinaryCallsAlone",
         "globalHistoryIsPartitionedByOwnerProviderAndKey",

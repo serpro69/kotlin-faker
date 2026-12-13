@@ -12,12 +12,7 @@ tasks.withType<KotlinJsTest>().configureEach {
 
 kotlin {
     sourceSets {
-        jvmMain {
-            dependencies {
-                implementation(libs.icu4j)
-                implementation(libs.rgxgen)
-            }
-        }
+        jvmMain { dependencies { implementation(libs.icu4j) } }
         jvmTest { dependencies { implementation(libs.guava) } }
     }
 }

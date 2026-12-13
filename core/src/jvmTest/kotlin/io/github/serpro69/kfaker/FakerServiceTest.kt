@@ -810,12 +810,31 @@ internal class FakerServiceTest :
 
         describe("regexify a string") {
             val s = FakerService(Faker())
+            it("shares the seeded stream across the provider, service and primitive draws") {
+                val owner = Faker(fakerConfig { randomSeed = 0L })
+                owner.string.bothify("?#東京?#") shouldBe "m5東京q0"
+                with(FakerService(owner)) { """\d{3}""".regexify() shouldBe "309" }
+                owner.random.nextLong() shouldBe -884877559730491226L
+            }
+
+            it("rejects unsupported patterns and options without advancing the owner") {
+                val config = fakerConfig { randomSeed = 0L }
+                val owner = Faker(config)
+                val replay = Faker(config)
+                val error = shouldThrow<IllegalArgumentException> {
+                    owner.string.regexify("""\d|(?=a)a""")
+                }
+                error.message shouldContain "Regex position 3: unsupported group construct"
+                shouldThrow<IllegalArgumentException> {
+                    owner.string.unique.regexify(Regex("[ab]", RegexOption.LITERAL))
+                }
+                owner.string.regexify(Regex("[ab]{8}")) shouldBe replay.string.regexify("[ab]{8}")
+                owner.random.nextLong() shouldBe replay.random.nextLong()
+            }
+
             it("should match the provided pattern - gh #207") {
                 val rr =
                     listOf(
-                        // NB! lookahead and lookbehind has limited support in RgxGen
-                        // (https://github.com/curious-odd-man/RgxGen/issues/63)
-                        // """^[a-zA-Z\d](?:[a-zA-Z\d]|-(?!-)){0,38}${'$'}""",
                         """^AKIA\S{16}${'$'}""",
                         """^\S{40}${'$'}""",
                         """^i-0[\da-f]{16}${'$'}""",

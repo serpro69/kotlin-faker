@@ -7,7 +7,6 @@ jackson = "2.21.1"
 kotlin = "2.3.21"
 serialization = "1.11.0"
 kotlinpoet = "2.2.0"
-rgxgen = "2.0"
 # buildsrc and plugins
 snakeyaml = "2.2"
 plugin-bcv = "0.17.0"
@@ -47,7 +46,6 @@ kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", versi
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinpoet" }
 kotlinpoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version.ref = "kotlinpoet" }
-rgxgen = { module = "com.github.curious-odd-man:rgxgen", version.ref = "rgxgen" }
 
 # Plugins and dependencies for use in buildSrc/build.gradle.kts
 # Plugins are the *Maven coodinates* of Gradle plugins.

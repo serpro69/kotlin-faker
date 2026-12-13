@@ -55,12 +55,14 @@ kotlin {
         commonMain {
             kotlin.srcDir(coreDirectory.resolve("src/commonMain/kotlin/io/github/serpro69/kfaker/dictionary/payload"))
             kotlin.srcDir(coreDirectory.resolve("src/commonMain/kotlin/io/github/serpro69/kfaker/random"))
+            kotlin.srcDir(coreDirectory.resolve("src/commonMain/kotlin/io/github/serpro69/kfaker/regex"))
             kotlin.srcDir(files(layout.buildDirectory.dir("generated/payload/commonMain"))
                 .builtBy(tasks.named("generatePayload")))
             dependencies { implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0") }
         }
         commonTest {
             kotlin.srcDir(coreDirectory.resolve("src/commonTest/kotlin/io/github/serpro69/kfaker/random"))
+            kotlin.srcDir(coreDirectory.resolve("src/commonTest/kotlin/io/github/serpro69/kfaker/regex"))
             kotlin.srcDir(files(layout.buildDirectory.dir("generated/payload/commonTest"))
                 .builtBy(tasks.named("generatePayload")))
             dependencies {
@@ -123,7 +125,7 @@ tasks.withType<JacocoReportBase>().matching { it.name.startsWith("randomCoverage
 }
 
 val regexClasses = fileTree(layout.buildDirectory.dir("classes/kotlin/jvm/main")) {
-    include("probe/regex/**")
+    include("io/github/serpro69/kfaker/regex/**")
 }
 val requireRegexCoverageData = tasks.register("requireRegexCoverageData") {
     dependsOn(tasks.named("jvmTest"))
@@ -160,7 +162,7 @@ tasks.withType<JacocoReportBase>().matching { it.name.startsWith("regexCoverage"
     dependsOn(requireRegexCoverageData)
     executionData(jvmExecutionData)
     classDirectories.setFrom(regexClasses)
-    sourceDirectories.setFrom(files("src/commonMain/kotlin"))
+    sourceDirectories.setFrom(files(coreDirectory.resolve("src/commonMain/kotlin")))
 }
 
 // This fixture probes mechanisms only. No Faker code is copied here.

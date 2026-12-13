@@ -76,7 +76,7 @@ handwritten random code. Find XML/HTML reports in `build/reports/jacoco/`.
 See [Task 25's specification](../../../../docs/feat/wip/kotlin-multiplatform/feasibility.md#task-25-controlled-seeded-operations)
 for bounds, seed mapping, word consumption and promotion limits.
 
-`probe.regex` parses and validates the entire pattern before using that sampler.
+The fixture compiles [core’s regex generator](../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/regex/) and its [common tests](../../../core/src/commonTest/kotlin/io/github/serpro69/kfaker/regex/). The generator parses and validates the entire pattern before using that sampler.
 Its grammar includes literal/Unicode text, classes, groups, alternatives, root
 anchors and bounded repetition, with a fixed cap for `*` and `+`. Unsupported
 syntax fails with a position/reason before consuming randomness. Output, pattern,
@@ -174,8 +174,8 @@ Long `-1956407806741107680`. Regex choices come from `regex_reference.py` and
 ### Updating the reviewed dictionary baseline
 
 During the migration, dictionary changes select the required fidelity workflow.
-The fixture deliberately retains its reviewed baseline until Task 8 promotes the
-production corpus guard. A changed expected value needs maintainer review of the
+The production corpus test reads the current generated dictionary projections.
+The JVM fixture checks every location and retains the reviewed counts. A changed expected value needs maintainer review of the
 dictionary diff and fidelity/semantic evidence; do not update expectations merely
 to make a failed build green.
 
@@ -183,7 +183,7 @@ to make a failed build green.
 | --- | --- | --- |
 | 326 source files, 59 locales | `PayloadTest`, `PublishedProbeTest` and core `DictionaryResolverTest` | Run `inventoryInputs generatePayload`; compare `build/inventory/summary.txt` and `build/generated/payload/manifest.json`. Update after the JVM source-reconstruction test proves all original documents survive. |
 | 666 projections and payload fingerprint `14376e443dcf410f` | `PublishedProbeTest` and core `DictionaryResolverTest` (count) | Use the independent Python command above after generation and source reconstruction. The fingerprint must come from pre-compilation expectations, never the published artifact. |
-| 122923 occurrences, 122872 distinct patterns, 312 syntax patterns, 122560 literals | `RegexCorpusTest` | Recompute from `build/inventory/regex-inputs.tsv` with the command below; the JVM inventory comparison must still cover every source/key occurrence. |
+| 122923 occurrences, 122872 distinct patterns, 312 syntax patterns, 122560 literals | `RegexCorpusSourceTest` | Recompute from `build/inventory/regex-inputs.tsv` with the command below; the JVM inventory comparison must still cover every source/key occurrence. |
 | Corpus fingerprint `61af7582c14d505d` | `RegexCorpusTest` | After reviewing count changes, run the corpus test on JVM, Node, browser and iOS. All per-pattern independent matcher checks must reach the final fingerprint assertion and report the same new actual value. Review that change before updating the expected hex value and rerunning successfully. This fingerprint is a cross-target consistency baseline recorded from generator output, not an independent algorithm oracle; the fixed `PortableRegexTest` vectors remain unchanged for dictionary-only edits. |
 
 From the repository root, after `./gradlew -p test/fixtures/kmp-feasibility inventoryInputs generatePayload`:
@@ -201,7 +201,7 @@ print('occurrences, distinct, syntax, literals:', len(patterns), len(distinct), 
 PY
 ```
 
-The corpus test class is `probe.RegexCorpusTest`; the JVM inventory comparison is
+The corpus test class is `io.github.serpro69.kfaker.regex.RegexCorpusTest`; the JVM inventory comparison is
 `commonCorpusMatchesEveryTaskOneInventoryOccurrence`. The full target commands
 earlier in this README run these checks. Keep the failing comparison reports with
 the reviewed baseline update. A new unsupported pattern must be fixed or given

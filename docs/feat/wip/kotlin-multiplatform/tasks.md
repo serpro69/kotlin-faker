@@ -328,7 +328,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 8: Integrate portable string and regex generation
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Tasks 5, 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -337,10 +337,20 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 8.1 Promote the Task 3 parser/generator into common production code and route JVM StringProvider/FakerService adapters through that exact implementation.
-- [ ] 8.2 Preserve address/bank/finance/vehicle/cryptography preprocessing and specify any retained Regex-overload options.
-- [ ] 8.3 Update grammar KDoc and remove runtime RgxGen after its final caller migrates.
+- [x] 8.1 Promote the Task 3 parser/generator into common production code and route JVM StringProvider/FakerService adapters through that exact implementation.
+- [x] 8.2 Preserve address/bank/finance/vehicle/cryptography preprocessing and specify any retained Regex-overload options.
+- [x] 8.3 Update grammar KDoc and remove runtime RgxGen after its final caller migrates.
 - [ ] 8.4 Run actual common corpus/semantic/seeded/fail-loud tests on all targets; current uniqueness wrappers may remain until Task 7.
+
+### Execution context
+
+- **2026-12-13 — observed** — Started from clean `651883b17`. Tasks 5–7 are complete. Only `FakerService` calls RgxGen, using the owner's random source. `StringProvider` currently discards options. Address skips regex generation for digit templates and strips slashes after regex generation. Bank reads the named BBAN field. Finance and Vehicle substitute placeholders first. Cryptography constructs fixed-length lowercase hexadecimal patterns.
+- **2026-12-13 — explicitly accepted** — The user chose to retain the `Regex` overload and reject nonempty options before drawing randomness. The user authorized committing and pushing Task 8 to `feat/kmp_support` for PR #290 CI.
+- **2026-12-13 — approach** — Promote the Task 3 mechanism and share its sources with the fixture. Then route template and regex calls through the same per-owner stream, preserve uniqueness keys, and remove RgxGen. Verify the common corpus against current projections and the independent JVM YAML inventory, pin the target evidence, and exercise unsupported dictionary input in isolation. The public provider facade stays in JVM sources for now.
+
+- **2026-12-13 — verified locally** — The standalone fixture passed JVM, Node, browser and both JaCoCo gates (`de4523c2-20ea-4b01-a54a-054753c53137`). It matched 122,923 occurrences to the YAML inventory, including duplicate patterns. The shared tests check every shorthand index and the existing output fingerprint. The fixture imports the promoted sources and tests directly.
+- **2026-12-13 — verified locally** — Focused JVM and JS tests, metadata and API passed (`50551887-b03c-459e-97bd-b14accb50ea1`). Capture `d46d8fdb-2cdb-4bc6-9681-1b192ba4a5eb` passed the Python evidence control, `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` and core runtime dependency reporting. Core ran 4,537 cases on each JVM and 46 each in Node and browser. The regex and template files had 173/173 lines and 217/217 branches covered on JVM.
+- **2026-12-13 — negative control** — In a disposable checkout, adding only `(?=bad)bad` to the English postcode list selected both tests and fidelity in the PR selector. The production JVM `RegexCorpusTest` failed on the unsupported group at position zero (`474d76a9-33fc-4c0b-9e6a-7b22eeb30f61`). The real dictionaries are unchanged.
 
 ## Task 9: Isolate JVM class-generation APIs
 

@@ -1,9 +1,14 @@
-package probe.regex
+package io.github.serpro69.kfaker.regex
 
-import io.github.serpro69.kfaker.random.RandomSampling
+import kotlin.random.Random
 
-/** Generation only, with the grammar/limits specified in the Task 3 feasibility evidence. */
-internal class PortableRegex(private val random: RandomSampling) {
+/** Validates the complete input before making any choices on the owner’s stream. */
+internal class PortableRegex(private val random: Random) {
+    fun generate(regex: Regex): String {
+        require(regex.options.isEmpty()) { "Unsupported regex options: ${regex.options}" }
+        return generate(regex.pattern)
+    }
+
     fun generate(pattern: String): String {
         val root = RegexParser(pattern).parse()
         return buildString { appendNode(root) }
@@ -16,7 +21,7 @@ internal class PortableRegex(private val random: RandomSampling) {
             is RegexNode.Sequence -> node.children.forEach { appendNode(it) }
             is RegexNode.Alternative -> appendNode(node.branches[random.nextInt(node.branches.size)])
             is RegexNode.Repetition -> {
-                val count = if (node.first == node.last) node.first else random.intInRange(node.first, node.last)
+                val count = if (node.first == node.last) node.first else random.nextInt(node.first, node.last + 1)
                 repeat(count) { appendNode(node.body) }
             }
         }
