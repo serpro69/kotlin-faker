@@ -12,7 +12,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–7, 25, 26 and 31 are complete. Task 8 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–8, 25, 26 and 31 are complete. Task 9 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -328,7 +328,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 8: Integrate portable string and regex generation
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Tasks 5, 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -340,7 +340,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 8.1 Promote the Task 3 parser/generator into common production code and route JVM StringProvider/FakerService adapters through that exact implementation.
 - [x] 8.2 Preserve address/bank/finance/vehicle/cryptography preprocessing and specify any retained Regex-overload options.
 - [x] 8.3 Update grammar KDoc and remove runtime RgxGen after its final caller migrates.
-- [ ] 8.4 Run actual common corpus/semantic/seeded/fail-loud tests on all targets; current uniqueness wrappers may remain until Task 7.
+- [x] 8.4 Run actual common corpus/semantic/seeded/fail-loud tests on all targets; current uniqueness wrappers may remain until Task 7.
 
 ### Execution context
 
@@ -357,6 +357,10 @@ The user requested leaving CI running, recording the state and committing this c
 
 - **2026-12-13 — corrections verified** — Focused production and fixture JVM and JS suites passed with fixture coverage (`3d30828b-9904-4b2f-a0d7-0263c3d67ca9`). Capture `700ae9c0-2388-4915-8c47-bfbc26516ca1` passed the full local checks on the source committed as `762b8ff47`. The isolated Finance control (`65f8fe98-1958-420b-876c-9a09c880b11c`) rejected the nonliteral placeholder at offset 4 of `diners_club[0]`. The reviewer closed all three original findings.
 - **2026-12-13 — review follow-up** — The reviewer identified a P3 bypass for future postcode references. The resolver expands dictionary references before the provider checks for digit placeholders. Reject unclassified references such as `#{city_prefix}(?=bad)bad` before the inventory skips digit templates. Keep `#####` and `#{4}?` valid. No dictionary edits are required.
+
+- **2026-12-13 — verified on GitHub** — Local production and fixture checks passed after the postcode regression (`c291b043-fb87-46c1-ad0b-84cb734e4a78`). The two review corrections superseded the initial PR runs. [Run 49135681279](https://github.com/serpro69/kotlin-faker/actions/runs/49135681279) passed all 20 jobs, including the three hosts, fixture and consumer matrix, native image and final aggregation. [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49135681245) passed separately. Head `05a1d51b3` and merge commit `17ee64642` shared tree `54a8c76b6c4d155285779a392cdc53406aa8a64d`.
+- **2026-12-13 — execution evidence** — Downloaded reports and logs (`74cbea51-ac01-4e08-a9e0-fe237c0c2014`) show 4,538 passing core cases on each JVM and 47 each in Node, Chrome and the iOS Arm64 simulator. All 14 Task 8 cases ran exactly once on each runner. Common metadata compilation and iOS device linking executed. JVM Kover reported 640/640 common lines and 431/431 branches, including 173 lines and 217 branches in the regex and template files. JS and iOS results establish execution only.
+- **2026-12-13 — complete** — The isolated code reviewer approved `651883b17..05a1d51b3` after checking all four fixes and the hosted reports. No findings or evidence requests remain. External review was unavailable because PAL model discovery timed out after 1,800 seconds. Task 9 is next. Publication and release tags remain gated.
 
 ## Task 9: Isolate JVM class-generation APIs
 
