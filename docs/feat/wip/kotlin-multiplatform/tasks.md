@@ -12,7 +12,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–8, 25, 26 and 31 are complete. Task 9 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–9, 25, 26 and 31 are complete. Task 10 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -364,7 +364,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 9: Isolate JVM class-generation APIs
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -375,7 +375,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 9.1 Remove reflection-only configuration, define the JVM factory and move clean FakerConfig/builder declarations to common sources.
 - [x] 9.2 Keep `RandomClassProvider`, `ParameterInfo`, class-generation helpers and Java `FunctionalUtil` in JVM sources.
 - [x] 9.3 Adapt JVM callers to existing common primitives; retain Java date/locale bridges until Tasks 11/12 supply replacements, avoiding a dependency on future date APIs.
-- [ ] 9.4 Verify class-construction/Java tests and absence of JVM-only types or throwing target stubs in the common contract.
+- [x] 9.4 Verify class-construction/Java tests and absence of JVM-only types or throwing target stubs in the common contract.
 
 ### Execution context
 
@@ -389,6 +389,11 @@ The user requested leaving CI running, recording the state and committing this c
 
 - **2026-12-13 — local verification** — Common metadata, the JVM API dump and both JS runtimes passed in `904d4d2b-1b5a-468d-98ee-f8aca5428eec`. Inspection of the compiled common package metadata showed the builder, configuration, type alias and DSL marker without class construction or JVM reflection types. No target stubs were added. The JVM configuration test, Java callers, Kotest extension and executable examples passed in `eb600d6c-e634-4f2c-8292-cf19afcf9b92`. The existing reset implementation omitted collection element and map generators. Reset now clears them too, with a regression for restoring the original factory snapshot.
 - **2026-12-13 — coverage control** — Local `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata apiCheck spotlessCheck jvmTest test` and the Python verifier unit test passed (`b84777a2-ccde-42f8-9755-a8d46db9b4c8`). A separate run restricted to common tests (`db9b3e1a-dd76-4362-bf98-9be64bd6e144`) missed one line attributed to the static Java bridge for `FakerConfig.builder()`. Kotlin calls the companion directly. Include `FakerConfigTestJava` in the disposable coverage control without excluding code from measurement.
+
+- **2026-12-13 — controls verified** — The revised disposable build caught only the injected line and two branches, then recovered to 663 lines and 431 branches with zero misses (`f1a696a3-199b-445a-9c00-88d5549c7653`). Core coverage, formatting and API verification passed in `ecccfcb7-4f7d-4220-9039-112a595d5e49`.
+- **2026-12-13 — verified on GitHub** — Head `166d3b97a` and PR merge commit `58f98bb4d` shared tree `a7b8f45d1dd3d6bc71c68c9897deb74ac1a42349`. All 20 jobs passed in [PR #290 run 49140021981](https://github.com/serpro69/kotlin-faker/actions/runs/49140021981). [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/49140022002) passed separately. Attempt 2 rescheduled the JS and Ubuntu checks interrupted by Maven Central HTTP 429, the iOS compiler-floor probe cancelled without a runner or steps, and the dependent final job. No failed assertion was retried.
+- **2026-12-13 — execution evidence** — Downloaded XML and logs (`87c75c51-c114-450c-affd-38f8c5038faf`) confirm 4,544 successful core cases per JDK, including 69 class-provider tests and six Java tests. Node, Chrome and iOS Arm64 simulator each passed 49 shared cases. Both configuration cases ran once on each runner. Common metadata compilation, simulator execution and device linking ran. Hosted JVM coverage measured 663/663 lines and 431/431 branches in common code, including all 23 measured lines of `FakerConfig.kt`. JS and iOS results establish execution only.
+- **2026-12-13 — complete** — The isolated code reviewer approved `dc4d2bfaf..166d3b97a` and the migration notes after inspecting the target reports. No findings or evidence requests remain. PAL discovery was stopped after over 20 minutes without a response, so no external review is claimed. Task 10 is next. Release and publication remain gated.
 
 ## Task 10: Port UUID, collections and text utilities
 
