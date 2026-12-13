@@ -4,15 +4,13 @@ import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.dictionary.Category
 import io.github.serpro69.kfaker.provider.AbstractFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** Provides functions for generating random hash sum strings. */
 class CryptographyProvider internal constructor(fakerService: FakerService) :
     AbstractFakeDataProvider<CryptographyProvider>(fakerService) {
     override val category: Category = Category.ofName("CRYPTOGRAPHY")
     override val localUniqueDataProvider = LocalUniqueDataProvider<CryptographyProvider>()
-    override val unique: CryptographyProvider by
-        UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique: CryptographyProvider by uniqueView { CryptographyProvider(fakerService) }
 
     /** Generates and returns a pseudo-randomly generated md5 hash value, 32 digits long. */
     fun md5(): String = sha(32)

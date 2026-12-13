@@ -141,7 +141,7 @@ The class needs to implement `YamlFakeDataProvider`, and override a few properti
 class Name internal constructor(fakerService: FakerService) : YamlFakeDataProvider<Name>(fakerService) {
     override val yamlCategory = YamlCategory.NAME
     override val localUniqueDataProvider = LocalUniqueDataProvider<Name>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Name(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

@@ -44,7 +44,7 @@ Then, we need to implement the `YamlFakeDataProvider` class:
         override val yamlCategory: YamlCategory = YamlCategory.CUSTOM // ❶
         override val secondaryCategory: Category = Category.ofName("FOOBAR") // ❷
         override val localUniqueDataProvider = LocalUniqueDataProvider<FooBar>()
-        override val unique: FooBar by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+        override val unique: FooBar by uniqueView { FooBar(fakerService) }
 
         init {
             fakerService.load(yamlCategory, secondaryCategory) // ❸

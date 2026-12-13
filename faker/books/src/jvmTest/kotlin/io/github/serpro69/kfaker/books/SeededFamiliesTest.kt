@@ -8,6 +8,14 @@ import kotlin.random.Random
 
 class SeededFamiliesTest :
     DescribeSpec({
+        it("uses the same random service for unique Dune defaults and subsequent calls") {
+            val config = fakerConfig { randomSeed = 42 }
+            val books = BooksFaker(config)
+            val replay = BooksFaker(config)
+            books.dune.unique.quotes() shouldBe replay.dune.quotes()
+            books.dune.sayings() shouldBe replay.dune.sayings()
+        }
+
         // Book.author expands exactly the Name.name expression in the core dictionary.
         it("starts both families at the same seed and advances them independently") {
             val config = fakerConfig { randomSeed = -1 }

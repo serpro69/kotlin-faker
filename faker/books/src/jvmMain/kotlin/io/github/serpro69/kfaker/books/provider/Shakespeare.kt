@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.SHAKESPEARE] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Shakespeare internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Shakespeare>(fakerService) {
     override val yamlCategory = YamlCategory.SHAKESPEARE
     override val localUniqueDataProvider = LocalUniqueDataProvider<Shakespeare>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Shakespeare(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

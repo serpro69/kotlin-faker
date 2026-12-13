@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.COSMERE] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Cosmere internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Cosmere>(fakerService) {
     override val yamlCategory = YamlCategory.COSMERE
     override val localUniqueDataProvider = LocalUniqueDataProvider<Cosmere>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Cosmere(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

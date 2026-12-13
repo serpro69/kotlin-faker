@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /**
  * [FakeDataProvider] implementation for [YamlCategory.HITCHHIKERS_GUIDE_TO_THE_GALAXY] category.
@@ -15,7 +14,7 @@ class HitchhikersGuideToTheGalaxy internal constructor(fakerService: FakerServic
     YamlFakeDataProvider<HitchhikersGuideToTheGalaxy>(fakerService) {
     override val yamlCategory = YamlCategory.HITCHHIKERS_GUIDE_TO_THE_GALAXY
     override val localUniqueDataProvider = LocalUniqueDataProvider<HitchhikersGuideToTheGalaxy>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { HitchhikersGuideToTheGalaxy(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

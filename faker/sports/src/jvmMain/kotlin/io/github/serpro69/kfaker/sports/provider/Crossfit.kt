@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.CROSSFIT] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Crossfit internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Crossfit>(fakerService) {
     override val yamlCategory = YamlCategory.CROSSFIT
     override val localUniqueDataProvider = LocalUniqueDataProvider<Crossfit>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Crossfit(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

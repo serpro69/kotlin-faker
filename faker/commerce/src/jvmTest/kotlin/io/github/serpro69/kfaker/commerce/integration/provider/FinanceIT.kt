@@ -3,11 +3,19 @@ package io.github.serpro69.kfaker.commerce.integration.provider
 import io.github.serpro69.kfaker.commerce.faker
 import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 
 class FinanceIT :
     DescribeSpec({
         describe("Finance Provider") {
+            it("uses the same random service for unique ticker defaults and subsequent calls") {
+                val owner = faker { fakerConfig { randomSeed = 42 } }
+                val replay = faker { fakerConfig { randomSeed = 42 } }
+                owner.finance.unique.ticker() shouldBe replay.finance.ticker()
+                owner.finance.stockMarket() shouldBe replay.finance.stockMarket()
+            }
+
             val finance = faker {}.finance
 
             context("regexifying strings") {

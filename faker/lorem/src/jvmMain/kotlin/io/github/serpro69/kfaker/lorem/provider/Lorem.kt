@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.LOREM] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Lorem internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Lorem>(fakerService) {
     override val yamlCategory = YamlCategory.LOREM
     override val localUniqueDataProvider = LocalUniqueDataProvider<Lorem>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Lorem(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

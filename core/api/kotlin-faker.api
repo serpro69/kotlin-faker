@@ -446,6 +446,7 @@ public abstract class io/github/serpro69/kfaker/provider/AbstractFakeDataProvide
 	protected final fun resolveUniqueValue (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/String;
 	protected final fun resolveUniqueValue (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 	protected final fun resolveUniqueValue (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/String;
+	protected final fun uniqueView (Lio/github/serpro69/kfaker/provider/AbstractFakeDataProvider;Lkotlin/jvm/functions/Function0;)Lkotlin/Lazy;
 }
 
 public final class io/github/serpro69/kfaker/provider/Address : io/github/serpro69/kfaker/provider/YamlFakeDataProvider {
@@ -809,7 +810,6 @@ public final class io/github/serpro69/kfaker/provider/unique/GlobalUniqueDataPro
 	public fun clearAll ()V
 	public final fun configuration (Lkotlin/jvm/functions/Function1;)V
 	public fun disableAll ()V
-	public final fun getConfig ()Lio/github/serpro69/kfaker/provider/unique/UniqueProviderConfiguration;
 }
 
 public final class io/github/serpro69/kfaker/provider/unique/LocalUniqueDataProvider : io/github/serpro69/kfaker/provider/unique/UniqueDataProvider {
@@ -826,33 +826,13 @@ public abstract class io/github/serpro69/kfaker/provider/unique/UniqueDataProvid
 }
 
 public final class io/github/serpro69/kfaker/provider/unique/UniqueProviderConfiguration {
-	public fun <init> ()V
-	public final synthetic fun clear (Lkotlin/reflect/KClass;)V
-	public final synthetic fun disable (Lkotlin/reflect/KClass;)V
 	public final fun disable (Lkotlin/reflect/KProperty0;)V
 	public final fun disableAll ()V
-	public final synthetic fun enable (Lkotlin/reflect/KClass;)V
 	public final fun enable (Lkotlin/reflect/KProperty0;)V
 	public final fun enable (Lkotlin/reflect/KProperty0;Lkotlin/jvm/functions/Function1;)V
 	public final fun exclude (Ljava/util/List;)V
 	public final fun exclude (Lkotlin/jvm/functions/Function0;)V
-	public final fun getExcludedPatterns ()Ljava/util/List;
-	public final fun getExcludedValues ()Ljava/util/List;
-	public final fun getMarkedUnique ()Ljava/util/Set;
-	public final fun getProviderExclusionPatterns ()Ljava/util/HashMap;
-	public final fun getProviderFunctionExclusionPatterns ()Ljava/util/HashMap;
-	public final fun getUsedProviderFunctionValues ()Ljava/util/HashMap;
-	public final fun getUsedProviderValues ()Ljava/util/HashMap;
-}
-
-public final class io/github/serpro69/kfaker/provider/unique/UniqueProviderConfiguration$sam$i$java_util_function_BiFunction$0 : java/util/function/BiFunction {
-	public fun <init> (Lkotlin/jvm/functions/Function2;)V
-	public final synthetic fun apply (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-}
-
-public final class io/github/serpro69/kfaker/provider/unique/UniqueProviderDelegate : kotlin/properties/ReadOnlyProperty {
-	public fun <init> (Lio/github/serpro69/kfaker/provider/unique/LocalUniqueDataProvider;Lio/github/serpro69/kfaker/FakerService;)V
-	public fun getValue (Lio/github/serpro69/kfaker/provider/AbstractFakeDataProvider;Lkotlin/reflect/KProperty;)Lio/github/serpro69/kfaker/provider/AbstractFakeDataProvider;
-	public synthetic fun getValue (Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;
+	public final fun exclusionPatterns (Lkotlin/reflect/KClass;Ljava/lang/String;)Ljava/util/List;
+	public final fun exclusionValues (Lkotlin/reflect/KClass;Ljava/lang/String;)Ljava/util/Set;
 }
 

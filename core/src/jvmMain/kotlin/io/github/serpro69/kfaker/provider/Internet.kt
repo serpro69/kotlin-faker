@@ -6,7 +6,6 @@ import io.github.serpro69.kfaker.faker
 import io.github.serpro69.kfaker.helper.isReservedNet
 import io.github.serpro69.kfaker.helper.prepare
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 import java.lang.String.format
 
 /** [FakeDataProvider] implementation for [YamlCategory.INTERNET] category. */
@@ -15,7 +14,7 @@ class Internet internal constructor(fakerService: FakerService, private val name
     YamlFakeDataProvider<Internet>(fakerService) {
     override val yamlCategory = YamlCategory.INTERNET
     override val localUniqueDataProvider = LocalUniqueDataProvider<Internet>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Internet(fakerService, nameProvider) }
 
     init {
         fakerService.load(yamlCategory)

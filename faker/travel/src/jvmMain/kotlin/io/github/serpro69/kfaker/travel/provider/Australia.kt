@@ -8,7 +8,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.LOCATIONS] category. */
 class Australia internal constructor(fakerService: FakerService) :
@@ -16,7 +15,7 @@ class Australia internal constructor(fakerService: FakerService) :
     override val yamlCategory = YamlCategory.LOCATIONS
     override val secondaryCategory: Category = Category.ofName("AUSTRALIA")
     override val localUniqueDataProvider = LocalUniqueDataProvider<Australia>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Australia(fakerService) }
 
     init {
         fakerService.load(yamlCategory, secondaryCategory)

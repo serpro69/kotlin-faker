@@ -8,7 +8,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.GAMES] category. */
 class Touhou internal constructor(fakerService: FakerService) :
@@ -16,7 +15,7 @@ class Touhou internal constructor(fakerService: FakerService) :
     override val yamlCategory = YamlCategory.GAMES
     override val secondaryCategory: Category = Category.ofName("TOUHOU")
     override val localUniqueDataProvider = LocalUniqueDataProvider<Touhou>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Touhou(fakerService) }
 
     init {
         fakerService.load(yamlCategory, secondaryCategory)
