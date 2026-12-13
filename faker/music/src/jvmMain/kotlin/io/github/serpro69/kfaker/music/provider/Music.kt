@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.MUSIC] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Music internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Music>(fakerService) {
     override val yamlCategory = YamlCategory.MUSIC
     override val localUniqueDataProvider = LocalUniqueDataProvider<Music>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Music(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -35,7 +34,7 @@ class HipHop internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<HipHop>(fakerService) {
     override val yamlCategory = YamlCategory.MUSIC
     override val localUniqueDataProvider = LocalUniqueDataProvider<HipHop>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { HipHop(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

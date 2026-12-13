@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.STAR_TREK] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class StarTrek internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<StarTrek>(fakerService) {
     override val yamlCategory = YamlCategory.STAR_TREK
     override val localUniqueDataProvider = LocalUniqueDataProvider<StarTrek>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { StarTrek(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

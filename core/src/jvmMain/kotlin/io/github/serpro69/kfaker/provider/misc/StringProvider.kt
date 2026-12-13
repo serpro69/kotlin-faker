@@ -4,15 +4,13 @@ import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.dictionary.Category
 import io.github.serpro69.kfaker.provider.AbstractFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** Provides functions for generating values from string expressions. */
 class StringProvider internal constructor(fakerService: FakerService) :
     AbstractFakeDataProvider<StringProvider>(fakerService) {
     override val category: Category = Category.ofName("STRING")
     override val localUniqueDataProvider = LocalUniqueDataProvider<StringProvider>()
-    override val unique: StringProvider by
-        UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique: StringProvider by uniqueView { StringProvider(fakerService) }
 
     /**
      * Replaces every `#` char for this [template] string with a random int from 0 to 9 inclusive,

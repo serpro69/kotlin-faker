@@ -295,7 +295,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 7: Port uniqueness with Kotlin Regex exclusions
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -303,10 +303,19 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 7.1 Replace reflective clone/return-type inspection with common state, identities and typed factories, including additional Internet/Dune/Finance dependencies.
-- [ ] 7.2 Preserve provider/function global scopes, local precedence and characterized reset/wrapped-call behavior.
-- [ ] 7.3 Keep Regex.containsMatchIn exclusions; document cross-target equivalent matching as a caller-input condition and bound every rejection path, including all-values-excluded cases.
+- [x] 7.1 Replace reflective clone/return-type inspection with common state, identities and typed factories, including additional Internet/Dune/Finance dependencies.
+- [x] 7.2 Preserve provider/function global scopes, local precedence and characterized reset/wrapped-call behavior.
+- [x] 7.3 Keep Regex.containsMatchIn exclusions; document cross-target equivalent matching as a caller-input condition and bound every rejection path, including all-values-excluded cases.
 - [ ] 7.4 Run actual common interleaving/reset/exclusion/exhaustion tests on all targets plus JVM adapter checks; no exclusion DSL or separate engine gate is introduced.
+
+### Execution context
+
+- **2026-12-13 — observed** — Started from clean `f05ed452c`. The JVM delegate already reflects over extra constructor arguments. Replace those lookups with typed factories, preserving the same services, provider references and nested keys. Keep the bound provider references in configuration, using the instance for class identity. Global `clearAll()` drops function records and function exclusions but retains provider and global exclusions. Clearing one provider also drops its provider exclusions. Local records are separate.
+- **2026-12-13 — explicitly accepted** — The user chose an initial draw plus the configured retries. With a limit of one, a fresh second candidate succeeds. The previous duplicate path discarded it. Apply the same budget to exclusions. The user authorized committing and pushing Task 7 to `feat/kmp_support` for CI on PR #290.
+- **2026-12-13 — approach** — Separate common state and configuration, typed factory registrations and adapter integration, then target tests and verification. Custom providers will use `override val unique by uniqueView { MyProvider(fakerService) }` in place of the reflective delegate. Keep the concrete JVM facade until the planned runtime and provider migrations.
+
+- **2026-12-13 — observed** — The first compile passed but changed the erased return type of `getUnique()`. Moving the type constraint to the protected factory preserved those getters (`2c8f3ed2-f83d-4ac8-b0b2-f2f14d276a70`). The core API dump records removal of the old delegate and changes to published internals. Recompile callers of inline exclusions. The configuration syntax is unchanged. Reading a bound property now initializes its provider.
+- **2026-12-13 — verification** — Focused JVM, domain and JS checks passed (`7bef08e7-add8-4814-bcde-ab34902e6fdb`). The first full check (`1be71a04-6ba0-4657-8cf8-5b0f4e854992`) reported three uncovered branches in disabled-provider exclusions. Added a shared case exercising every overload before enabling and checking the provider.
 
 ## Task 8: Integrate portable string and regex generation
 

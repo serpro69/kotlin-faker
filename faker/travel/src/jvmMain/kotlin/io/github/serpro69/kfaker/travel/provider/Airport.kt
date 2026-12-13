@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.AIRPORT] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Airport internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Airport>(fakerService) {
     override val yamlCategory = YamlCategory.AIRPORT
     override val localUniqueDataProvider = LocalUniqueDataProvider<Airport>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Airport(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -28,7 +27,7 @@ class UnitedStates internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<UnitedStates>(fakerService) {
     override val yamlCategory = YamlCategory.AIRPORT
     override val localUniqueDataProvider = LocalUniqueDataProvider<UnitedStates>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { UnitedStates(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -48,7 +47,7 @@ class EuropeanUnion internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<EuropeanUnion>(fakerService) {
     override val yamlCategory = YamlCategory.AIRPORT
     override val localUniqueDataProvider = LocalUniqueDataProvider<EuropeanUnion>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { EuropeanUnion(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -74,7 +73,7 @@ open class IataCode internal constructor(fakerService: FakerService, private val
     YamlFakeDataProvider<IataCode>(fakerService) {
     final override val yamlCategory = YamlCategory.AIRPORT
     final override val localUniqueDataProvider = LocalUniqueDataProvider<IataCode>()
-    final override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    final override val unique by uniqueView { IataCode(fakerService, country) }
 
     init {
         fakerService.load(yamlCategory)

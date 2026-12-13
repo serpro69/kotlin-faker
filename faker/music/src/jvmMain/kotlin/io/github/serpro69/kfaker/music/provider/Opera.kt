@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.OPERA] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Opera internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Opera>(fakerService) {
     override val yamlCategory = YamlCategory.OPERA
     override val localUniqueDataProvider = LocalUniqueDataProvider<Opera>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Opera(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -34,7 +33,7 @@ class ItalianOpera internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<ItalianOpera>(fakerService) {
     override val yamlCategory = YamlCategory.OPERA
     override val localUniqueDataProvider = LocalUniqueDataProvider<ItalianOpera>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { ItalianOpera(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -57,7 +56,7 @@ class GermanOpera internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<GermanOpera>(fakerService) {
     override val yamlCategory = YamlCategory.OPERA
     override val localUniqueDataProvider = LocalUniqueDataProvider<GermanOpera>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { GermanOpera(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -84,7 +83,7 @@ class FrenchOpera internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<FrenchOpera>(fakerService) {
     override val yamlCategory = YamlCategory.OPERA
     override val localUniqueDataProvider = LocalUniqueDataProvider<FrenchOpera>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { FrenchOpera(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

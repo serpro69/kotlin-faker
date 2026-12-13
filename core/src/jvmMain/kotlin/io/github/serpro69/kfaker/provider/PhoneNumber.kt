@@ -5,14 +5,13 @@ package io.github.serpro69.kfaker.provider
 import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.PHONE_NUMBER] category. */
 class PhoneNumber internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<PhoneNumber>(fakerService) {
     override val yamlCategory = YamlCategory.PHONE_NUMBER
     override val localUniqueDataProvider = LocalUniqueDataProvider<PhoneNumber>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { PhoneNumber(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -38,7 +37,7 @@ class CellPhone internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<CellPhone>(fakerService) {
     override val yamlCategory = YamlCategory.CELL_PHONE
     override val localUniqueDataProvider = LocalUniqueDataProvider<CellPhone>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { CellPhone(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

@@ -20,7 +20,6 @@ import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_SUBLIST
 import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_SUBSET
 import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_VALUE
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -31,8 +30,7 @@ class RandomProvider internal constructor(fakerService: FakerService) :
     IRandom, AbstractFakeDataProvider<RandomProvider>(fakerService) {
     override val category: Category = Category.ofName("RANDOM")
     override val localUniqueDataProvider = LocalUniqueDataProvider<RandomProvider>()
-    override val unique: RandomProvider by
-        UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique: RandomProvider by uniqueView { RandomProvider(fakerService) }
     private val rs = fakerService.randomService
     override val config: FakerConfig = rs.config
 

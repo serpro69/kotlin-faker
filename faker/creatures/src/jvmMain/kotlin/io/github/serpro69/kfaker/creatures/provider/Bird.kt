@@ -8,7 +8,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.CREATURE] category. */
 class Bird internal constructor(fakerService: FakerService) :
@@ -16,7 +15,7 @@ class Bird internal constructor(fakerService: FakerService) :
     override val yamlCategory = YamlCategory.CREATURE
     override val secondaryCategory: Category = Category.ofName("BIRD")
     override val localUniqueDataProvider = LocalUniqueDataProvider<Bird>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Bird(fakerService) }
 
     init {
         fakerService.load(yamlCategory, secondaryCategory)
@@ -50,7 +49,7 @@ internal constructor(fakerService: FakerService, override val secondaryCategory:
     YamlFakeDataProvider<BirdOrderCommonMap>(fakerService) {
     override val yamlCategory = YamlCategory.CREATURE
     override val localUniqueDataProvider = LocalUniqueDataProvider<BirdOrderCommonMap>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { BirdOrderCommonMap(fakerService, secondaryCategory) }
 
     fun accipitriformes(): String =
         resolve(secondaryCategory, "order_common_map", "Accipitriformes")

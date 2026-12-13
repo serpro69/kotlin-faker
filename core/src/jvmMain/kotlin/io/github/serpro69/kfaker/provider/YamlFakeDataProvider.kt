@@ -120,7 +120,7 @@ abstract class YamlFakeDataProvider<T : FakeDataProvider>(fakerService: FakerSer
      *   override val yamlCategory = YamlCategory.GAMES
      *   override val secondaryCategory: Category = Category.ofName("MINECRAFT")
      *   override val localUniqueDataProvider = LocalUniqueDataProvider<Minecraft>()
-     *   override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+     *   override val unique by uniqueView { Minecraft(fakerService) }
      *
      *   fun achievement() = resolve("minecraft", "achievement")
      *   fun biome() = resolve(secondaryCategory, "biome")

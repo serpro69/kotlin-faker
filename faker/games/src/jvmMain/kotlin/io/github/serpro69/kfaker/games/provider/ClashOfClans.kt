@@ -8,7 +8,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.GAMES] category. */
 class ClashOfClans internal constructor(fakerService: FakerService) :
@@ -17,7 +16,7 @@ class ClashOfClans internal constructor(fakerService: FakerService) :
     override val secondaryCategory: Category =
         Category.ofName("CLASH_OF_CLAN") // name due to yaml filename typo
     override val localUniqueDataProvider = LocalUniqueDataProvider<ClashOfClans>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { ClashOfClans(fakerService) }
 
     init {
         fakerService.load(yamlCategory, secondaryCategory)
