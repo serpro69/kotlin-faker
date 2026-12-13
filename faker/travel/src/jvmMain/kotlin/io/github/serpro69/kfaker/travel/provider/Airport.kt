@@ -53,15 +53,7 @@ class EuropeanUnion internal constructor(fakerService: FakerService) :
         fakerService.load(yamlCategory)
     }
 
-    val iataCode by lazy {
-        object : IataCode(fakerService, "european_union") {
-            override fun small(): String {
-                throw NoSuchElementException(
-                    "airport.european_union.iata_code does not contain values for 'small' key"
-                )
-            }
-        }
-    }
+    val iataCode by lazy { IataCode(fakerService, "european_union") }
 
     fun large() = resolve("european_union", "large")
 
@@ -83,5 +75,12 @@ open class IataCode internal constructor(fakerService: FakerService, private val
 
     fun medium() = resolve(country, "iata_code", "medium")
 
-    open fun small() = resolve(country, "iata_code", "small")
+    open fun small(): String {
+        if (country == "european_union") {
+            throw NoSuchElementException(
+                "airport.european_union.iata_code does not contain values for 'small' key"
+            )
+        }
+        return resolve(country, "iata_code", "small")
+    }
 }
