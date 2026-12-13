@@ -30,6 +30,9 @@ uses the production SnakeYAML/ICU versions, expands YAML aliases and records
 non-string scalars/keys rather than normalizing them away. Regex rows use `0` and
 `A` for randomized placeholders; they describe syntax after preprocessing.
 
+The fixture applies [core's generator](../../../core/gradle/payload.gradle.kts)
+and compiles the [production payload accessor](../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/dictionary/payload/PayloadStore.kt).
+It has no dependency on the production resolver or providers.
 `generatePayload` runs automatically before common-source compilation. It writes
 category projections and a source/locale/overlay manifest to generated Kotlin
 under `build/generated/payload/commonMain/`. Never edit or commit those outputs.
@@ -49,8 +52,8 @@ UTF-16 fingerprint implementation, including surrogate pairs and escaped text.
 The `no` root and Spanish `NO` scalar remain `false`, exactly as in the current
 production conversion; the manifest keeps logical filename locale separately.
 Source-kind ranks classify locale-wide, primary and secondary files. Selection
-and merging belong to Task 5: in particular, default English selects a secondary
-resource instead of overlaying it on a primary resource.
+and merging belong to the production resolver. Default English selects the
+secondary resource when one is specified.
 
 After compiling targets, run `measurePayloadArtifacts` to produce
 `build/payload-artifacts.tsv`. Generation sizes and a reproducible source hash

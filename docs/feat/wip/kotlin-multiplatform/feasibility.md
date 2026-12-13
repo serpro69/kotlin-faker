@@ -1386,3 +1386,54 @@ PAL omitted the raw read trace, so external file coverage is self-reported.
 The [task record](tasks.md#verification-resumed-on-2026-12-13) assigns follow-ups
 for future shared test discovery and files missing from coverage reports.
 Remote publication and release tagging remain disabled.
+
+## Task 5 — embedded production dictionaries
+
+### Resolution decisions on 2026-12-13
+
+The generator in `core/gradle/payload.gradle.kts` and the common payload store
+are now the single implementation compiled by both core and the standalone
+fixture. Both generated the same 666 projections from 326 documents and 59
+logical locales. The shared test and publication harness stays outside core.
+
+Each resolver fixes one normalized locale and its ordered layers for its
+lifetime. Cache entries within that resolver distinguish category and secondary
+file. The decoder caches by physical source path and category. English selects
+the requested secondary file directly. Base and exact locales then contribute
+their locale-wide, primary and secondary files in that order. The generator
+indexes real top-level keys, including `clash_of_clans` in `clash_of_clan.yml`.
+Phone and cell phone share a source, with separate projections. Landline fields
+inherit missing defaults. A localized cell phone object replaces the whole
+previous object. Currency symbol and separator come from locale-wide sources.
+
+The old merge dropped missing third-level keys when a localized object
+replaced a default nested map. The input audit found no current example of
+this partial third-level override. A controlled `educator.tertiary.degree`
+overlay now verifies that a localized `type` replaces the list while
+`course_number` survives and localized additions remain available. The
+resolver merges objects recursively and still accepts one to three key
+components. Each substitution resolves in its own category, including nested
+references to other dictionaries.
+
+The YAML conversion still retains the Boolean-derived `false` root in
+`no.yml`. Lookup uses the filename locale `no`, so the invoice override works.
+The Boolean at `es-AR.address.country_by_name.noruega` remains a Boolean in
+storage. Requesting it as a generated string raises an unsupported-type error,
+as before. No authoring values were changed.
+
+Map sampling and rendering sort keys by Kotlin string order. Arrays retain
+source order. The JVM `load` result is a compatibility snapshot, separate from
+the cached views. The commerce IBAN generator was the order-sensitive caller
+found in the audit. It reads `bban_pattern` by name and chooses from sorted
+country keys when called with an empty code. Task 15 still owns the portable
+provider and exhaustive banking checks.
+
+### JVM packaging break
+
+The next major release removes `locales/**` from the core JVM runtime JAR.
+Direct classloader reads and classpath dictionary overrides no longer work.
+The YAML sources remain in `core/src/jvmMain/resources/locales`. `FakerIT`
+enumerates the generated manifest and actually reads an address for each locale.
+The German food fixture is supplied explicitly by the test. The separate BLNS
+JSON and pictures JPEG loaders are unchanged. Task 20 still owns narrowing the
+CLI native-image resource rule.

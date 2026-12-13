@@ -11,10 +11,11 @@ buildscript {
 }
 
 tasks.register("generatePayload") {
-    val sourceDirectory = file("../../../core/src/jvmMain/resources/locales")
+    val coreDirectory: File by project.extra
+    val sourceDirectory = coreDirectory.resolve("src/jvmMain/resources/locales")
     val outputDirectory = layout.buildDirectory.dir("generated/payload")
     inputs.dir(sourceDirectory).withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.file(file("payload.gradle.kts"))
+    inputs.file(coreDirectory.resolve("gradle/payload.gradle.kts")).withPathSensitivity(PathSensitivity.NONE)
     outputs.dir(outputDirectory)
 
     doLast {
@@ -71,6 +72,7 @@ tasks.register("generatePayload") {
 
         val sourceEntries = mutableListOf<String>()
         val projectionEntries = mutableListOf<String>()
+        val secondarySources = mutableListOf<String>()
         val expectationEntries = mutableListOf<String>()
         val locales = sortedSetOf<String>()
         var jsonBytes = 0L
@@ -89,7 +91,7 @@ tasks.register("generatePayload") {
             // Each projection has its own class/file and bounded literal-returning methods.
             // append calls prevent constant folding into one oversized JVM string constant.
             val code = buildString {
-                appendLine("package probe.payload")
+                appendLine("package io.github.serpro69.kfaker.dictionary.payload")
                 appendLine("internal fun payload$id(): String = buildString(${json.length}) {")
                 parts.indices.forEach { appendLine("    append(part${id}_$it())") }
                 appendLine("}")
@@ -108,7 +110,7 @@ tasks.register("generatePayload") {
                 (hash xor char.code.toULong()) * 0x100000001b3uL
             }
             val sourcePath = files[sourceId].relativeTo(sourceDirectory).invariantSeparatorsPath
-            expectationEntries += "probe.PayloadExpectation(${literal(sourcePath)}, $categoryLiteral, ${json.length}, 0x${checksum.toString(16)}uL)"
+            expectationEntries += "PayloadExpectation(${literal(sourcePath)}, $categoryLiteral, ${json.length}, 0x${checksum.toString(16)}uL)"
         }
 
         files.forEachIndexed { id, file ->
@@ -128,6 +130,12 @@ tasks.register("generatePayload") {
             faker.entries.sortedBy { it.key as String }.forEach { (key, value) ->
                 val category = key as String
                 val kindRank = when (resource) { null -> 0; category -> 1; else -> 2 }
+                // File names and lookup keys can differ (clash_of_clan / clash_of_clans).
+                if (locale == "en" && kindRank == 2 && category != "cell_phone") {
+                    for (keyName in (value as Map<*, *>).keys.map { it as String }.sorted()) {
+                        secondarySources += "(${literal(category)} to ${literal(keyName)}) to ${literal(requireNotNull(resource))}"
+                    }
+                }
                 emitProjection(id, category, kindRank, value)
             }
         }
@@ -135,14 +143,14 @@ tasks.register("generatePayload") {
         fun emitIndex(name: String, type: String, entries: List<String>, destination: File = sourcesOutput) {
             val groups = entries.chunked(32)
             destination.resolve("$name.kt").writeText(buildString {
-                appendLine("package probe.payload")
+                appendLine("package io.github.serpro69.kfaker.dictionary.payload")
                 appendLine("internal fun $name(): List<$type> = buildList {")
                 groups.indices.forEach { appendLine("    addAll(${name}Part$it())") }
                 appendLine("}")
             })
             groups.forEachIndexed { i, group ->
                 destination.resolve("${name}Part$i.kt").writeText(buildString {
-                    appendLine("package probe.payload")
+                    appendLine("package io.github.serpro69.kfaker.dictionary.payload")
                     appendLine("internal fun ${name}Part$i(): List<$type> = listOf(")
                     group.forEach { appendLine("    $it,") }
                     appendLine(")")
@@ -151,14 +159,21 @@ tasks.register("generatePayload") {
         }
         emitIndex("generatedSources", "PayloadSource", sourceEntries)
         emitIndex("generatedProjections", "PayloadProjection", projectionEntries)
-        emitIndex("generatedExpectations", "probe.PayloadExpectation", expectationEntries, testSourcesOutput)
+        testSourcesOutput.resolve("PayloadExpectation.kt").writeText("""
+            package io.github.serpro69.kfaker.dictionary.payload
+            internal data class PayloadExpectation(val sourcePath: String, val category: String?, val utf16Length: Int, val checksum: ULong)
+        """.trimIndent())
+        emitIndex("generatedExpectations", "PayloadExpectation", expectationEntries, testSourcesOutput)
         sourcesOutput.resolve("LocaleLayers.kt").writeText(buildString {
-            appendLine("package probe.payload")
+            appendLine("package io.github.serpro69.kfaker.dictionary.payload")
             appendLine("internal val localeLayers: Map<String, List<String>> = mapOf(")
             locales.forEach { locale ->
                 val layers = listOf("en", locale.substringBefore('-'), locale).distinct()
                 appendLine("    ${literal(locale)} to listOf(${layers.joinToString(", ", transform = ::literal)}),")
             }
+            appendLine(")")
+            appendLine("internal val secondaryResources: Map<Pair<String, String>, String> = mapOf(")
+            secondarySources.forEach { appendLine("    $it,") }
             appendLine(")")
         })
 
@@ -184,33 +199,5 @@ tasks.register("generatePayload") {
         output.resolve("manifest.json").writeText(mapper.writeValueAsString(report) + "\n")
         println("Payload generation: ${mapper.writeValueAsString(report)}")
         println("Payload generation elapsedMs=${(System.nanoTime() - started) / 1_000_000}")
-    }
-}
-
-tasks.register("measurePayloadArtifacts") {
-    doLast {
-        val directory = layout.buildDirectory.get().asFile
-        val sizes = sortedMapOf<String, Long>()
-        // Measure actual outputs, excluding incremental compiler caches and stale cache versions.
-        listOf("libs", "bin", "compileSync/js/test/testDevelopmentExecutable/kotlin").forEach { path ->
-            directory.resolve(path).walkTopDown()
-                .filter { it.isFile && it.extension in setOf("jar", "klib", "kexe", "js", "mjs") }
-                .forEach { sizes[it.relativeTo(directory).invariantSeparatorsPath] = it.length() }
-        }
-        // KGP emits unpacked klibs for main compilations; these are directories, not .klib files.
-        directory.resolve("classes/kotlin").listFiles()?.filter { it.isDirectory && it.name != "jvm" }
-            ?.forEach { target ->
-                val main = target.resolve("main")
-                if (main.isDirectory) {
-                    sizes[main.relativeTo(directory).invariantSeparatorsPath + "/"] =
-                        main.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-                }
-            }
-        check(sizes.isNotEmpty()) { "Build target artifacts before measuring them" }
-        val report = directory.resolve("payload-artifacts.tsv")
-        report.writeText("path\tbytes\n" + sizes.entries.joinToString("\n", postfix = "\n") {
-            "${it.key}\t${it.value}"
-        })
-        println(report.readText())
     }
 }

@@ -12,18 +12,11 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import probe.payload.PayloadStore
-import probe.payload.generatedExpectations
-import probe.payload.localeLayers
-import probe.payload.payloadProjections
-import probe.payload.payloadSources
-
-internal data class PayloadExpectation(
-    val sourcePath: String,
-    val category: String?,
-    val utf16Length: Int,
-    val checksum: ULong,
-)
+import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
+import io.github.serpro69.kfaker.dictionary.payload.generatedExpectations
+import io.github.serpro69.kfaker.dictionary.payload.localeLayers
+import io.github.serpro69.kfaker.dictionary.payload.payloadProjections
+import io.github.serpro69.kfaker.dictionary.payload.payloadSources
 
 class PayloadTest {
     @Test

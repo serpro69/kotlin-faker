@@ -18,7 +18,6 @@ kotlin {
 
     sourceSets {
         jvmMain {
-            resources.srcDir("build/generated/src/jvmMain/resources")
             dependencies {
                 implementation(project.dependencies.platform(libs.kotlin.bom.get()))
                 implementation(libs.bundles.kotlin)
@@ -26,8 +25,6 @@ kotlin {
         }
 
         jvmTest {
-            // Preserve the legacy test resource overlay until Task 5 replaces locale discovery.
-            resources.srcDir("build/generated/src/jvmMain/resources")
             dependencies {
                 implementation(libs.bundles.test.kotest)
             }
