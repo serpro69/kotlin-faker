@@ -420,6 +420,8 @@ The user requested leaving CI running, recording the state and committing this c
 - **2026-12-13 — audit** — `Money.amount` already uses the owner's inclusive Int range for the amount and optional hundredths, then resolves its lazy currency symbol. IPv4 and IPv6 call the same service. MAC uses one bounded draw per missing byte. The JVM regression interleaves ordinary and unique UUIDs, a prefixed MAC, a supplied domain, a money amount and two raw words. No new random source or JVM API signature is needed.
 - **2026-12-13 — verified locally** — Focused JVM tests, common metadata and formatting passed in `cb1bdd97-630d-480f-834f-f360ed4cbaaf`. Python 3.12 verifier controls and `kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata :kotlin-faker:apiCheck :kotlin-faker:spotlessCheck` passed in `1fe9eb16-fb02-42eb-9be2-9d8b39ac8d7a`. Both JVMs passed 4,553 cases each. Node and headless Brave passed 57 each. All four reports include the eight new common cases. JVM Kover measured 793/793 common lines and 489/489 branches, including 130 lines and 58 branches in the new utilities.
 
+- **2026-12-13 — review corrections** — Full local `jvmTest test apiCheck spotlessCheck` and shared checks passed at `dbe769801` (`c0aae788-1895-409a-9116-7a2714cd4292`). The isolated reviewer identified the Angstrom sign in domain labels and the Kelvin sign in bot keys. A direct comparison against the original `Char.kt` blob `5676ff0b3` found exactly two domain differences per locale on JDK 11 and 21 for all 65,536 single UTF-16 units in English, Ukrainian and Russian (`efed3e13-736b-4988-90ff-2b55433dd1fd`). Preserve `Å` → `aa`, omit `ẞ` and accept `DuckDucKBot` as `duckduckbot`. The correction supersedes [the initial run](https://github.com/serpro69/kotlin-faker/actions/runs/49151227901).
+
 ## Task 11: Port birth dates and random timestamps
 
 - **Status:** pending
@@ -604,6 +606,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 - [ ] 18.1 Move `faker/movies`, `faker/music` and `faker/tvshows` to common sources/dependencies, retaining current package names.
 - [ ] 18.2 Adapt factories and nested providers and preserve dedicated behavior tests such as Star Wars cases.
+  - **2026-12-13 — inherited test issue, Task 18 implementer** — [Ubuntu before Task 10](https://github.com/serpro69/kotlin-faker/actions/runs/49142580074/job/151171421186) rejected the literal episode title `#HappyHolograms`. The unrelated TV provider stays outside the utility port. Test both that title and `#REHASH` from `south_park.yml` as literals for `southPark.episodes`, and verify that an actual unresolved placeholder still fails.
 - [ ] 18.3 Cover every shared function with typed common invocations and seeded cases.
 - [ ] 18.4 Verify all three published modules execute on every advertised target.
 

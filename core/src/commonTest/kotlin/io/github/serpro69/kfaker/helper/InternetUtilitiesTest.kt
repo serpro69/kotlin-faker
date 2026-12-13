@@ -31,7 +31,8 @@ class InternetUtilitiesTest {
     fun domainLabelsUseExplicitMappingsAndAsciiWordCharacters() {
         assertEquals("az09_-", prepare("AZ09_- .éİK١東京🙂", "en"))
         assertEquals("aeoeuessaeoeaa", prepare("ÄÖÜßÆØÅ", "de"))
-        assertEquals("aeoeuessaeoeaa", prepare("äöüẞæøå", "no"))
+        assertEquals("aeoeueaeoeaa", prepare("äöüẞæøå", "no"))
+        assertEquals("aa", prepare("\u212B", "en"))
         assertEquals("kyyiv-shchuka", prepare("Київ-Щука", "uk"))
         assertEquals("ggyyiiyiyiyeye", prepare("ҐґИиІіЇїЄє", "uk"))
         assertEquals("yeyeiieeshch", prepare("ЁёИиЭэЩыЫьЪ", "ru"))
@@ -45,6 +46,11 @@ class InternetUtilitiesTest {
         assertEquals("Éva.МИР.İz", emailLocalPart(" \t\u3000") { "ÉVA. МИР İZ" })
         assertEquals("a.b", emailLocalPart("") { "A B" })
         assertEquals("Foo.BÄR", emailLocalPart("Foo. BÄR") { error("unexpected name draw") })
-        assertEquals("chrome", "CHROME".lowercaseAscii())
+    }
+
+    @Test
+    fun userAgentKeysPreserveExistingCaseAliases() {
+        assertEquals("chrome", "CHROME".userAgentKey())
+        assertEquals("duckduckbot", "DuckDuc\u212ABot".userAgentKey())
     }
 }

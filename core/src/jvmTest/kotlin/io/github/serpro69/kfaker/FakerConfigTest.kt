@@ -213,6 +213,13 @@ class FakerConfigTest : DescribeSpec() {
             faker.random.nextLong() shouldBe 3207296026000306913L
         }
 
+        it("retains the JVM domain and user agent aliases") {
+            val config = fakerConfig { randomSeed = 0 }
+            val internet = Faker(config).internet
+            internet.domain(domain = "Åẞ.example") shouldBe "aa.example"
+            internet.botUserAgent("DuckDucKBot") shouldBe Faker(config).internet.botUserAgent("duckduckbot")
+        }
+
         it("shares one stream across UUID, MAC, money and ordinary draws") {
             val owner = Faker(fakerConfig { randomSeed = 0 })
             owner.random.nextUUID() shouldBe "afcd1d7b-39a8-40e2-b465-b9a16a9e786e"

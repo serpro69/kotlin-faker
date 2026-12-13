@@ -27,6 +27,7 @@ REQUIRED_CORE_CASES = {
         "invalidMacPrefixesFailBeforeAnyDraw",
         "domainLabelsUseExplicitMappingsAndAsciiWordCharacters",
         "generatedEmailNamesFoldOnlyAsciiAndSuppliedNamesSkipGeneration",
+        "userAgentKeysPreserveExistingCaseAliases",
     ),
     "io.github.serpro69.kfaker.CommonFakerConfigTest": (
         "builderDefaultsAndChangesAreSnapshottedAtBuildTime",
