@@ -14,6 +14,14 @@ TARGETS = {
     "coverage": ("jvmTest", "jvmMaxJdkTest"),
 }
 
+# These shared contracts were required before the workflow began discovering other suites.
+CORE_CONTRACT_CLASS = "io.github.serpro69.kfaker.runtime.GenerationContractsTest"
+CORE_CONTRACT_CASES = {
+    "configurationRetainsExplicitLocaleAndSeed",
+    "resourceContractPreservesSourceAndCategoryIdentity",
+    "randomContractAcceptsAnIndependentCommonImplementation",
+}
+
 
 def common_test_classes(directory: Path) -> set[str]:
     """Find the ordinary kotlin.test classes used by the repository's common suites."""
@@ -36,7 +44,6 @@ def verify(root: Path, target: str) -> None:
     executed = set((evidence / "tasks.log").read_text().splitlines())
     for module in modules:
         directory = root / module["directory"]
-        # Common tests use ordinary kotlin.test classes; inspect declarations, not a fixed smoke list.
         classes = common_test_classes(directory)
         if not classes:
             raise ValueError(f"{module['path']}: no common test classes")
@@ -59,6 +66,14 @@ def verify(root: Path, target: str) -> None:
                    if any(case.find(status) is not None for status in ("skipped", "failure", "error"))]
             if bad:
                 raise ValueError(f"{module['path']}:{task}: unsuccessful common tests: {bad}")
+            if module["path"] == ":kotlin-faker":
+                # JVM adds () and each runner appends its own [target] suffix.
+                names = [case.attrib["name"].split("[", 1)[0].removesuffix("()")
+                         for case in cases if case.attrib["classname"] == CORE_CONTRACT_CLASS]
+                for name in sorted(CORE_CONTRACT_CASES):
+                    count = names.count(name)
+                    if count != 1:
+                        raise ValueError(f"{module['path']}:{task}: expected {name} once, found {count}")
             print(f"{module['path']}:{task}: {len(cases)} executed common cases")
 
 

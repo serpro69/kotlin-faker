@@ -9,15 +9,10 @@ import io.github.serpro69.kfaker.randomClassInstance
 import io.kotest.assertions.throwables.shouldNotThrow
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.containOnly
-import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.collections.shouldContainAnyOf
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.maps.shouldHaveSize
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNot
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldHaveLength
 import io.kotest.matchers.types.instanceOf
@@ -614,47 +609,31 @@ class RandomClassProviderTest :
                 testClass.enumMap shouldBe mapOf(TestEnum.JAVA to TestEnum.KOTLIN)
             }
 
-            it("should generate null elements in collections") {
+            it("should generate fallback values when collection generators return null") {
                 data class Nullable(
                     val ints: List<Int?>,
                     val longs: Set<Long?>,
                     val map: Map<Char?, String?>,
                 )
 
+                val provider = RandomClassProvider(fakerConfig { randomSeed = 42 })
+                val ints = listOf(null, 42).iterator()
+                val longs = listOf(null, 0L).iterator()
+                val keys = listOf('a', 'b').iterator()
+                val values = listOf(null, "foo").iterator()
                 val nullable =
-                    randomProvider.randomClassInstance<Nullable> {
-                        collectionsSize = 25
-                        collectionElementTypeGenerator<Int?> {
-                            if (random.nextBoolean()) null else 42
-                        }
-                        collectionElementTypeGenerator<Long?> {
-                            if (!random.nextBoolean()) 0L else null
-                        }
-                        mapEntryKeyTypeGenerator<Char> {
-                            listOf('a', 'b', 'c', 'd', 'e', 'f').random()
-                        }
-                        mapEntryValueTypeGenerator<String?> {
-                            if (random.nextBoolean()) null else "foo"
-                        }
+                    provider.randomClassInstance<Nullable> {
+                        collectionsSize = 2
+                        collectionElementTypeGenerator<Int?> { ints.next() }
+                        collectionElementTypeGenerator<Long?> { longs.next() }
+                        mapEntryKeyTypeGenerator<Char> { keys.next() }
+                        mapEntryValueTypeGenerator<String?> { values.next() }
                     }
-                nullable.ints shouldContain 42
-                // we allow nullable values, but `null` as a value will never be returned
-                nullable.ints shouldNotContain null
-                // with above config, if nextBoolean returns false, we say "return null",
-                // but since nulls are never returned as value, all nulls will be returned as random
-                // instance,
-                // hence we won't have all 42's
-                nullable.ints shouldNot containOnly(42)
 
-                nullable.longs shouldContain 0L
-                nullable.longs shouldNotContain null
-                nullable.longs shouldNot containOnly(0L)
-
-                nullable.map.keys shouldNotContain null
-                nullable.map.keys shouldContainAnyOf listOf('a', 'b', 'c', 'd', 'e', 'f')
-                nullable.map.values shouldNotContain null
-                nullable.map.values shouldContain "foo"
-                nullable.map.values shouldNot containOnly("foo")
+                val fallback = RandomClassProvider(fakerConfig { randomSeed = 42 })
+                nullable.ints shouldBe listOf(fallback.randomClassInstance<Int>(), 42)
+                nullable.longs shouldBe setOf(fallback.randomClassInstance<Long>(), 0L)
+                nullable.map shouldBe mapOf('a' to fallback.randomClassInstance<String>(), 'b' to "foo")
             }
         }
 

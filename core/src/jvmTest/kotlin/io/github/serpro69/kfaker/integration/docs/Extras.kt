@@ -8,12 +8,7 @@ import io.github.serpro69.kfaker.provider.misc.DefaultValuesStrategy.USE_DEFAULT
 import io.github.serpro69.kfaker.provider.misc.FallbackStrategy
 import io.github.serpro69.kfaker.provider.misc.RandomProvider
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.containOnly
-import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.collections.shouldContainAnyOf
-import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNot
 import java.util.*
 import kotlin.random.Random
 import kotlin.reflect.KClass
@@ -124,40 +119,25 @@ class Extras :
                             val map: Map<Char?, String?>,
                         )
 
+                        val faker = Faker(fakerConfig { randomSeed = 42 })
+                        val ints = listOf(42, null).iterator()
+                        val longs = listOf(0L, null).iterator()
+                        val keys = listOf('a', 'b').iterator()
+                        val values = listOf("foo", null).iterator()
                         val nullable =
                             faker.randomClass.randomClassInstance<Nullable> {
-                                collectionsSize = 25
-                                collectionElementTypeGenerator<Int?> {
-                                    if (faker.random.nextBoolean()) null else 42
-                                }
-                                collectionElementTypeGenerator<Long?> {
-                                    if (!faker.random.nextBoolean()) 0L else null
-                                }
-                                mapEntryKeyTypeGenerator<Char> {
-                                    faker.random.randomValue(listOf('a', 'b', 'c', 'd', 'e', 'f'))
-                                }
-                                mapEntryValueTypeGenerator<String?> {
-                                    if (faker.random.nextBoolean()) null else "foo"
-                                }
+                                collectionsSize = 2
+                                collectionElementTypeGenerator<Int?> { ints.next() }
+                                collectionElementTypeGenerator<Long?> { longs.next() }
+                                mapEntryKeyTypeGenerator<Char> { keys.next() }
+                                mapEntryValueTypeGenerator<String?> { values.next() }
                             }
-                        nullable.ints shouldContain 42
-                        // we allow nullable values, but `null` as a value will never be returned
-                        nullable.ints shouldNotContain null
-                        // with above config, if nextBoolean returns false, we say "return null",
-                        // but since nulls are never returned as value, all nulls will be returned
-                        // as random instance,
-                        // hence we won't have all 42's
-                        nullable.ints shouldNot containOnly(42)
 
-                        nullable.longs shouldContain 0L
-                        nullable.longs shouldNotContain null
-                        nullable.longs shouldNot containOnly(0L)
-
-                        nullable.map.keys shouldNotContain null
-                        nullable.map.keys shouldContainAnyOf listOf('a', 'b', 'c', 'd', 'e', 'f')
-                        nullable.map.values shouldNotContain null
-                        nullable.map.values shouldContain "foo"
-                        nullable.map.values shouldNot containOnly("foo")
+                        // Returning null requests a generated value. Replay those draws with the same seed.
+                        val fallback = Faker(fakerConfig { randomSeed = 42 }).random
+                        nullable.ints shouldBe listOf(42, fallback.nextInt())
+                        nullable.longs shouldBe setOf(0L, fallback.nextLong())
+                        nullable.map shouldBe mapOf('a' to "foo", 'b' to fallback.randomString())
                         // --8<-- [end:extras_random_instance_eighteen]
                     }
                 }
