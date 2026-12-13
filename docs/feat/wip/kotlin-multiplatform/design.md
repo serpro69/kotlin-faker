@@ -1,6 +1,6 @@
 # Kotlin Multiplatform support
 
-Tasks 1–7, 25, 26 and 31 are complete. The JVM facade uses embedded dictionaries, the common resolver, the common seeded sampler and shared uniqueness rules. Task 8 is next. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
+Tasks 1–8, 25, 26 and 31 are complete. The JVM facade uses embedded dictionaries, the common resolver, the common seeded sampler, shared uniqueness rules and portable string generation. Task 9 is next. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
 
 Issue: [#226](https://github.com/serpro69/kotlin-faker/issues/226). Target: the next major release; no numeric release version is assumed. Companion documents: [implementation](implementation.md), [tasks](tasks.md), [isolated fact-check](verification.md).
 
@@ -127,11 +127,11 @@ Keep user-supplied exclusions as Kotlin `Regex` values and retain `containsMatch
 
 ### Portable regex generation
 
-Inventory patterns reaching `regexify`, including after provider preprocessing. Real callers include `Address.postcode`, `Bank.ibanDetails`, `Finance.creditCard`, `Vehicle.licencePlateByState`, cryptography strings and public `StringProvider.regexify`.
+Task 8 promoted the [Task 3 grammar and draw order](feasibility.md#grammar-and-random-consumption) into core. The fixture compiles the same sources. `FakerService` and both `StringProvider.regexify` overloads use the owner's random stream. This replaces RgxGen. Generated values can change across releases.
 
-Start from literals, escaping, character sets/ranges, concatenation, grouping, alternatives and bounded repetition. This is a candidate grammar, not an assertion that it covers the entire corpus. The inventory determines additional required constructs. If unbounded repetition is required, define one documented generation bound and reject malformed or unsupported syntax before consuming random state.
+On 2026-12-13 the user chose to keep the `Regex` overload and reject nonempty options before any draw. The JVM adapter also rejects Java-only flags. The generator validates the entire pattern, including unselected alternatives, and caps `*` and `+` at 16 repetitions. See the [String provider guide](../../../pages/data-provider/core/string_provider.md#generating-from-a-pattern) for the syntax and limits.
 
-Use the same parser and generation semantics on every target, and validate generated examples with independent matching checks where possible. Do not use a JVM generator and an unrelated JS generator behind `expect/actual`; their random consumption would undermine reproducibility. Do not confuse Kotlin's regex matching facility with a string generator.
+The common corpus test reads production projections for Address, Bank, Finance and Vehicle. It checks literal positions before using representative digit and letter substitutions and rejects new dictionary references until their expansions are inventoried. The JVM fixture independently compares every occurrence with YAML. Shared tests verify literal identity, independent regex matches, seeded vectors, cryptography lengths and the [reviewed corpus baseline](../../../../test/fixtures/kmp-feasibility/README.md#updating-the-reviewed-dictionary-baseline).
 
 Unsupported constructs fail with the pattern position and reason. Full Java/RgxGen regex parity, a general-purpose matching engine and permissive approximation of unsupported assertions are excluded. If the bundled corpus cannot be supported within that boundary, stop and revise the design rather than dropping patterns.
 
