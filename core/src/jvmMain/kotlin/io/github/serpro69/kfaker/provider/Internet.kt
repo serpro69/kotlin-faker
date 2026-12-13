@@ -4,9 +4,9 @@ import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.helper.emailLocalPart
 import io.github.serpro69.kfaker.helper.isReservedNet
-import io.github.serpro69.kfaker.helper.lowercaseAscii
 import io.github.serpro69.kfaker.helper.macAddress
 import io.github.serpro69.kfaker.helper.prepare
+import io.github.serpro69.kfaker.helper.userAgentKey
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
 
 /** [FakeDataProvider] implementation for [YamlCategory.INTERNET] category. */
@@ -97,9 +97,9 @@ class Internet internal constructor(fakerService: FakerService, private val name
 
     fun safeDomainSuffix(): String = resolve("safe_domain_suffix")
 
-    fun userAgent(browserType: String): String = resolve("user_agent", browserType.lowercaseAscii())
+    fun userAgent(browserType: String): String = resolve("user_agent", browserType.userAgentKey())
 
-    fun botUserAgent(type: String): String = resolve("bot_user_agent", type.lowercaseAscii())
+    fun botUserAgent(type: String): String = resolve("bot_user_agent", type.userAgentKey())
 }
 
 // Private, Host, and Link-Local network address blocks as defined in

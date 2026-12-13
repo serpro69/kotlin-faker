@@ -7,9 +7,12 @@ private const val WHITESPACE =
 
 internal fun String.isBlankField(): Boolean = all { it in WHITESPACE }
 
-internal fun String.lowercaseAscii(): String = buildString(length) {
+private fun String.lowercaseAscii(): String = buildString(length) {
     for (c in this@lowercaseAscii) append(if (c in 'A'..'Z') c.lowercaseChar() else c)
 }
+
+// Kelvin sign is the non-ASCII capital that previously lowercased to an ASCII key character.
+internal fun String.userAgentKey(): String = replace('\u212A', 'k').lowercaseAscii()
 
 internal fun emailLocalPart(name: String, generateName: () -> String): String =
     if (name.isBlankField()) generateName().replace(".", "").replace(" ", ".").lowercaseAscii()
@@ -46,7 +49,7 @@ private val latin =
         'Ä' to "ae",
         'Ö' to "oe",
         'Ü' to "ue",
-        'ẞ' to "ss",
+        '\u212B' to "aa", // Angstrom sign matched å in the JVM regex. Capital ẞ did not match ß.
     )
 
 // Shared entries from the BGN/PCGN-based tables. Unlisted characters are omitted.
