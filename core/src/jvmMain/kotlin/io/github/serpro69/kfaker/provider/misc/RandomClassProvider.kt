@@ -35,7 +35,8 @@ class RandomClassProvider private constructor(
 
     /** Creates an instance of this [RandomClassProvider] with the given [fakerConfig]. */
     @PublishedApi
-    internal constructor(fakerConfig: FakerConfig) : this(RandomService(fakerConfig))
+    internal constructor(fakerConfig: FakerConfig) :
+        this(RandomService(fakerConfig, fakerConfig.random))
 
     internal constructor(randomService: RandomService) :
         this(randomService, randomService.config.randomProviderConfig?.copy() ?: RandomProviderConfig())

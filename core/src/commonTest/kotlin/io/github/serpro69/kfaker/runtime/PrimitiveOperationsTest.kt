@@ -31,6 +31,14 @@ class PrimitiveOperationsTest {
         assertEquals(Long.MAX_VALUE, left.inclusive(Long.MAX_VALUE, Long.MAX_VALUE))
         assertFailsWith<IllegalArgumentException> { right.inclusive(2, 1) }
         assertFailsWith<IllegalArgumentException> { left.inclusive(2L, 1L) }
+
+        val custom = object : Random() {
+            override fun nextBits(bitCount: Int) = 0
+            override fun nextInt(until: Int) = until - 1
+        }
+        assertEquals(9, custom.inclusive(-2, 9))
+        assertEquals(Int.MAX_VALUE - 1, custom.inclusive(0, Int.MAX_VALUE - 1))
+        assertEquals(0, custom.inclusive(Int.MIN_VALUE, Int.MAX_VALUE))
     }
 
     @Test

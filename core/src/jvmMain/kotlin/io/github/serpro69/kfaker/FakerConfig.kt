@@ -17,12 +17,11 @@ private constructor(
 ) {
     private val generation = GenerationConfiguration(locale, randomSeed, random)
 
-    /**
-     * Each read starts a fresh stream when a seed was configured. Otherwise returns the original
-     * caller-supplied source or [Random.Default]. Use [Faker.random] for consecutive draws.
-     */
-    val random: Random
-        get() = generation.newRandom()
+    /** Direct reads and standalone [randomClassInstance] calls share this advancing stream. */
+    val random: Random by lazy { generation.newRandom() }
+
+    /** Each seeded Faker owns its stream independently of standalone calls. */
+    internal fun newRandom(): Random = generation.newRandom()
 
     companion object {
         @JvmStatic fun builder() = Builder()
