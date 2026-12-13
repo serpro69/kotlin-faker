@@ -1296,7 +1296,9 @@ For fresh execution evidence, run the appropriate root task with
 `build/kmp-evidence/tasks.log`, then run
 `python3 scripts/verify_kmp_execution.py jvm` (or `js`, `ios`, `coverage`).
 Both portable-target settings must remain enabled. The verifier rejects absent,
-skipped, cached and empty common-test results for any selected module. Its test
+skipped, cached and empty common-test results for any selected module. It also
+requires each of the three original `GenerationContractsTest` cases exactly
+once on each core runner, allowing additional shared cases. Its test
 class discovery expects the repository's ordinary `kotlin.test.Test` class
 declarations under `src/commonTest/kotlin`; new test styles require corresponding
 discovery support. The Apple runner remains Arm64 `macos-latest` with

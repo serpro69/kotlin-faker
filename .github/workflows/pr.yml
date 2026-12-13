@@ -36,14 +36,11 @@ jobs:
           echo "run_tests=false" >> $GITHUB_OUTPUT
           echo "run_fidelity=false" >> $GITHUB_OUTPUT
 
-          echo "=============== list modified files ==============="
-          git diff --name-only HEAD^ HEAD
-
-          echo "========== check paths of modified files =========="
-          git diff --name-only HEAD^ HEAD > files.txt
-          while IFS= read -r file
+          # A move out of the dictionary tree must still trigger fidelity checks.
+          git diff --no-renames --name-only -z HEAD^ HEAD > files.txt
+          while IFS= read -r -d '' file
           do
-            echo $file
+            printf '%q\n' "$file"
             if [[ $file = core/src/jvmMain/resources/locales/* ]] || [[ $file = test/fixtures/kmp-feasibility/* ]] || [[ $file = .github/workflows/kmp-feasibility.yml ]]; then
               echo "run_fidelity=true" >> $GITHUB_OUTPUT
             fi
