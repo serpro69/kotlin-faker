@@ -35,6 +35,16 @@ private fun RegexInput.checkSubstitutions() {
     check(changed.isEmpty()) { "Nonliteral placeholders at $source:$key offsets $changed in $input" }
 }
 
+// DictionaryResolver expands these before provider preprocessing. In particular, an address
+// reference contains '#' but may expand to a regex rather than a digit template.
+private val reference = Regex("""#\{[a-zA-Z_][a-zA-Z_0-9.]*\}""")
+
+private fun checkStaticInput(input: String, source: String, key: String) {
+    check(!reference.containsMatchIn(input)) {
+        "Inventory expanded dictionary references before using $source:$key as a pattern: $input"
+    }
+}
+
 // Walk the production projections on every target. The fixture also compares each tuple
 // against an independent source inventory, including duplicate patterns.
 internal val regexCorpus: List<RegexInput> by lazy {
@@ -47,6 +57,7 @@ internal val regexCorpus: List<RegexInput> by lazy {
                 is JsonArray -> value.forEachIndexed { index, child -> visit(child, source, "$key[$index]", transform) }
                 is JsonPrimitive -> {
                     check(value.isString) { "Non-string pattern at $source:$key" }
+                    checkStaticInput(value.content, source, key)
                     transform(value.content)?.let { add(RegexInput(source, key, value.content, it)) }
                 }
             }
@@ -105,6 +116,11 @@ class RegexCorpusTest {
 
     @Test
     fun placeholdersCannotChangeTheGrammarAfterSampling() {
+        checkStaticInput("#####", "test.yml", "postcode")
+        checkStaticInput("#{4}?", "test.yml", "plate")
+        assertFailsWith<IllegalStateException> {
+            checkStaticInput("#{city_prefix}(?=bad)bad", "test.yml", "postcode")
+        }
         for (input in listOf("[#-5]", "a{#}", "[?-F]")) {
             val pattern = input.replace('#', '0').replace('?', 'A')
             val failure = assertFailsWith<IllegalStateException> {
