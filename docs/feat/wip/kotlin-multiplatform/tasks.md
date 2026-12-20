@@ -7,6 +7,7 @@
 > Issue: [#226](https://github.com/serpro69/kotlin-faker/issues/226)
 > Status: in-progress
 > Created: 2026-11-23
+> Feature base: 9a3844298b58c45d60e01d39cc72694163fcbdd1
 > Release: next major
 > Not Doing: desktop Native/Wasm, portable class construction/images, locale splitting, remote dictionaries, full regex parity, npm/Swift SDKs, new concurrency/crypto guarantees, cross-release seeded stability
 
@@ -708,21 +709,27 @@ The user requested leaving CI running, recording the state and committing this c
 - [ ] 23.3 Document same-seed cross-family correlation versus shared injected Random behavior; update CONTRIBUTING for kotlin.test common cases, retained JVM specs, factories and dictionaries.
 - [ ] 23.4 Verify examples through consumer tests and run the repository's MkDocs check.
 
-## Task 24: Complete verification and conformance review
+## Task 24: Final verification
 
+- **Kind:** final-verification
 - **Status:** pending
-- **Depends on:** Task 23
+- **Depends on:** Tasks 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31
 - **Size:** S
 - **Can run in parallel with:** —
 - **Docs:** [implementation.md#task-24](implementation.md#task-24)
 
+Review all KMP changes since the feature base recorded at the start of Task 1, including pending edits. After documentation updates, run the four reviews separately in order on the same revision and pending changes. Record each result, its evidence and any limits in the execution context.
+
 ### Subtasks
 
-- [ ] 24.1 Run `$kk:test` for the agreed behaviors, coverage evidence and required repository/release checks; broaden only for named unresolved risks.
-- [ ] 24.2 Run `$kk:document` for public/contributor documentation and `$kk:review-code Kotlin` for implementation review.
-- [ ] 24.3 Run `$kk:review-spec kotlin-multiplatform` against design, implementation and tasks, resolving material deviations.
-- [ ] 24.4 Record any remaining finding with scope, reason and concrete next action; material acceptance failures block completion.
-- [ ] 24.5 Link implementation evidence and move completed docs to done only when complete; keep upload/tag gates closed and record the authorized-release/remote-consumer-check handoff before issue closure.
+- [ ] 24.1 Run `$kk:test` against the production [target matrix](design.md#build-publication-and-supported-environments) and required repository and release suites. Link passing target reports, device link results, full dictionary and pattern checks, equal seeded vectors with independent semantic assertions, staged artifact and BOM consumer results, and coverage reports with instrumentation limits. Broaden checks for shared runtime regressions, unsupported real inputs, target discrepancies, publication mismatches or toolchain changes.
+- [ ] 24.2 Run `$kk:document` to reconcile the migration guide, tested consumer examples and contributor instructions with the final APIs, supported targets, compiler floors and resource changes.
+- [ ] 24.3 Run `$kk:review-code` with Kotlin guidance across common code, platform adapters, generated dictionaries, build conventions and tests. Inspect API changes and packaged artifacts.
+- [ ] 24.4 Run `$kk:review-behavior` for cross-target determinism, locale fallback, regex rejection and uniqueness exhaustion. Check documented breaking changes and compatibility for KMP, JVM Kotlin/Java, Maven/BOM and JVM-only integrations.
+- [ ] 24.5 Run `$kk:review-security` for security and privacy risks in caller-supplied patterns, dictionary generation and release workflows. Check how CI protects signing credentials and sensitive log data. Confirm that Task 31's inert tests still cover direct Maven uploads, NMCP uploads and tagging.
+- [ ] 24.6 Run `$kk:review-spec` against the design, implementation plan and Tasks 1–23 and 25–31, including shared contracts between the runtime, providers, published variants and consumers. Keep Task 24 in progress during this review.
+- [ ] 24.7 Resolve material acceptance gaps and complete outstanding checks before closure. Agree on follow-up for nonblocking findings with the user and record each finding's scope, reason for deferral and next action.
+- [ ] 24.8 Link the final evidence, move completed docs to `docs/feat/done/kotlin-multiplatform/` and update references. Keep upload and tag guards closed. Document the handoff to the release owner, who must obtain separate release authorization, publish and verify remote coordinates with external consumers before closing #226.
 
 ## Dependency Graph
 
