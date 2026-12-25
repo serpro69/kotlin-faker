@@ -59,11 +59,10 @@ class StringProvider internal constructor(fakerService: FakerService) :
      *   Java-only pattern flags or unsupported syntax.
      */
     fun regexify(regex: Regex): String {
-        // Java Pattern can carry flags (e.g. UNICODE_CHARACTER_CLASS) absent from RegexOption.
-        if (regex.options.isEmpty()) {
-            val flags = regex.toPattern().flags()
-            require(flags == 0) { "Unsupported Java regex flags: $flags" }
-        }
+        regex.checkPlatformFlags()
         return resolveUniqueValue("regexify") { fakerService.regexGenerator.generate(regex) }
     }
 }
+
+/** Check flags outside [Regex.options]. The portable generator rejects Kotlin options. */
+internal expect fun Regex.checkPlatformFlags()
