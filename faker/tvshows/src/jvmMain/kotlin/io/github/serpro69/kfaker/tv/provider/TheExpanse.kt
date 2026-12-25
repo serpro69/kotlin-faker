@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.THE_EXPANSE] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class TheExpanse internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<TheExpanse>(fakerService) {
     override val yamlCategory = YamlCategory.THE_EXPANSE
     override val localUniqueDataProvider = LocalUniqueDataProvider<TheExpanse>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { TheExpanse(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

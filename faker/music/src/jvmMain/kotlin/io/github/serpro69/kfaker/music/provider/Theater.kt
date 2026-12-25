@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.SHOW] category. */
 @Suppress("unused")
@@ -13,7 +12,7 @@ class Theater internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Theater>(fakerService) {
     override val yamlCategory = YamlCategory.THEATER
     override val localUniqueDataProvider = LocalUniqueDataProvider<Theater>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Theater(fakerService) }
 
     init {
         fakerService.load(yamlCategory)

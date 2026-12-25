@@ -8,18 +8,18 @@ import io.kotest.matchers.collections.shouldBeSortedWith
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.collections.shouldNotBeSortedWith
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.beInstanceOf
-import java.time.Duration
-import java.time.Instant
+import java.time.DateTimeException
 import java.time.OffsetDateTime
-import java.time.ZoneOffset
 import java.util.*
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlinx.datetime.UtcOffset
 
 internal class RandomServiceTest :
     DescribeSpec({
@@ -280,12 +280,15 @@ internal class RandomServiceTest :
                 }
 
                 it("should return a random shuffled sublist") {
-                    val sublist = randomService.randomSublist(list, size = 10, shuffled = true)
-                    assertSoftly {
-                        list shouldContainAll sublist
-                        if (sublist.size > 1)
-                            sublist shouldNotBeSortedWith Comparator { o1, o2 -> o1.compareTo(o2) }
+                    // A shuffle can remain sorted; fixed draws make the flag's effect testable.
+                    val zeroBits = object : Random() {
+                        override fun nextBits(bitCount: Int) = 0
                     }
+                    val controlled = RandomService(fakerConfig { random = zeroBits })
+                    val values = listOf(1, 2)
+                    controlled.randomSublist(values, size = 2, shuffled = false) shouldBe listOf(1, 2)
+                    controlled.randomSublist(values, size = 2, shuffled = true) shouldBe listOf(2, 1)
+                    values.toList() shouldBe listOf(1, 2)
                 }
             }
 
@@ -323,13 +326,15 @@ internal class RandomServiceTest :
                 }
 
                 it("should return a random shuffled subset") {
-                    val subset =
-                        randomService.randomSubset(set, sizeRange = 10..20, shuffled = true)
-                    assertSoftly {
-                        set shouldContainAll subset
-                        if (subset.size > 1)
-                            subset shouldNotBeSortedWith Comparator { o1, o2 -> o1.compareTo(o2) }
+                    // A shuffle can remain sorted; fixed draws make the flag's effect testable.
+                    val zeroBits = object : Random() {
+                        override fun nextBits(bitCount: Int) = 0
                     }
+                    val controlled = RandomService(fakerConfig { random = zeroBits })
+                    val values = linkedSetOf(1, 2)
+                    controlled.randomSubset(values, size = 2, shuffled = false).toList() shouldBe listOf(1, 2)
+                    controlled.randomSubset(values, size = 2, shuffled = true).toList() shouldBe listOf(2, 1)
+                    values.toList() shouldBe listOf(1, 2)
                 }
             }
 
@@ -338,18 +343,26 @@ internal class RandomServiceTest :
                     Instant.parse(
                         "2019-02-15T12:59:00Z"
                     ) // Date of the first commit of kotlin-faker
-                val min = max.minus(Duration.ofDays(31))
-                val zoneOffset = ZoneOffset.UTC
+                val min = max - 31.days
+                val zoneOffset = UtcOffset(hours = 5, minutes = 45)
                 val values = List(100) { randomService.randomDate(min, max, zoneOffset) }
 
                 it("return value should be within specified range") {
-                    val minOffsetDateTime = OffsetDateTime.ofInstant(min, zoneOffset)
-                    val maxOffsetDateTime = OffsetDateTime.ofInstant(max, zoneOffset)
-                    values.all {
-                        it.isEqual(minOffsetDateTime) ||
-                            it.isEqual(maxOffsetDateTime) ||
-                            (it.isAfter(minOffsetDateTime) && it.isBefore(maxOffsetDateTime))
-                    } shouldBe true
+                    values.all { it.instant in min..max && it.offset == zoneOffset } shouldBe true
+                    values.forEach { it.toString() shouldBe it.toJavaOffsetDateTime().toString() }
+                }
+
+                it("reports JVM conversion overflow without narrowing the shared interval") {
+                    val earliest = Instant.fromEpochSeconds(Long.MIN_VALUE)
+                    val extreme = randomService.randomDate(earliest, earliest)
+                    extreme.instant shouldBe earliest
+                    shouldThrow<DateTimeException> { extreme.toJavaOffsetDateTime() }
+
+                    val end = Instant.parse("+999999999-12-31T23:59:59Z")
+                    randomService.randomDate(end, end).toJavaOffsetDateTime() shouldBe
+                        OffsetDateTime.parse("+999999999-12-31T23:59:59Z")
+                    val east = randomService.randomDate(end, end, UtcOffset(hours = 1))
+                    shouldThrow<DateTimeException> { east.toJavaOffsetDateTime() }
                 }
             }
         }

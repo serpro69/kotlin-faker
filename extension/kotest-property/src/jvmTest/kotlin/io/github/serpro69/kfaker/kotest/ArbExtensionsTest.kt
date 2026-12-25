@@ -1,6 +1,7 @@
 package io.github.serpro69.kfaker.kotest
 
 import io.github.serpro69.kfaker.Faker
+import io.github.serpro69.kfaker.randomClassProvider
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.property.Arb
 import io.kotest.property.forAll
@@ -16,15 +17,15 @@ class ArbExtensionsTest :
             }
             context("RandomClassProvider generator") {
                 it("should generate random class instance") {
-                    val f = Faker()
-                    forAll(Arb.of(f.randomClass::randomClassInstance)) { foo: Foo ->
+                    val classes = Faker().randomClassProvider()
+                    forAll(Arb.of(classes::randomClassInstance)) { foo: Foo ->
                         foo.bar.s.isNotBlank()
                     }
                 }
 
                 it("should generate person with address") {
                     val f = Faker()
-                    f.randomClass.configure {
+                    val classes = f.randomClassProvider {
                         namedParameterGenerator("name") { f.name.name() }
                         namedParameterGenerator("age") { f.random.nextInt(20, 30) }
                         namedParameterGenerator("city") { f.address.city() }
@@ -32,8 +33,8 @@ class ArbExtensionsTest :
                         namedParameterGenerator("streetAddress") { f.address.streetAddress() }
                     }
                     forAll(
-                        Arb.of(f.randomClass::randomClassInstance),
-                        Arb.of(f.randomClass::randomClassInstance),
+                        Arb.of(classes::randomClassInstance),
+                        Arb.of(classes::randomClassInstance),
                     ) { p: Person, a: Address ->
                         p.name.isNotBlank()
                         p.age in 20..30

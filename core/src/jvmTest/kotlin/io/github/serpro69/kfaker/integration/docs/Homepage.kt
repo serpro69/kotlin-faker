@@ -4,6 +4,7 @@ package io.github.serpro69.kfaker.integration.docs
 
 import io.github.serpro69.kfaker.Faker
 import io.github.serpro69.kfaker.fakerConfig
+import io.github.serpro69.kfaker.randomClassProvider
 import io.kotest.core.spec.DisplayName
 import io.kotest.core.spec.style.DescribeSpec
 import java.util.*
@@ -89,14 +90,18 @@ class Homepage :
                     assertEquals(countries.distinct().size, 100)
                     // --8<-- [end:unique_data_one]
                 }
-                it("should generate unique countries, but not unique cities") {
-                    val faker = Faker()
+                it("should allow repeated cities after generating unique countries") {
                     // --8<-- [start:unique_data_two]
+                    // Spanish cities come from a fixed list with fewer than 1,000 entries.
+                    val faker = Faker(fakerConfig {
+                        locale = "es"
+                        randomSeed = 0L
+                    })
                     val countries = List(100) { faker.address.unique.country() }
                     val cities = List(1000) { faker.address.city() }
 
-                    assertEquals(countries.distinct().size, 100)
-                    assertTrue(cities.distinct().size < 1000)
+                    assertEquals(100, countries.distinct().size)
+                    assertTrue(cities.distinct().size < cities.size)
                     // --8<-- [end:unique_data_two]
                 }
             }
@@ -111,8 +116,9 @@ class Homepage :
                     class Foo(val a: String)
                     class Bar(val foo: Foo)
 
-                    val foo: Foo = faker.randomClass.randomClassInstance()
-                    val bar: Bar = faker.randomClass.randomClassInstance()
+                    val classes = faker.randomClassProvider()
+                    val foo: Foo = classes.randomClassInstance()
+                    val bar: Bar = classes.randomClassInstance()
                     // --8<-- [end:random_class_instance_one]
                 }
                 it("should generate types by configuration") {
@@ -122,7 +128,7 @@ class Homepage :
                     class Baz(val id: Int, val uuid: UUID, val username: String)
 
                     val baz: Baz =
-                        faker.randomClass.randomClassInstance {
+                        faker.randomClassProvider().randomClassInstance {
                             // ヽ(^o^)丿 ᕕ(ᐛ)ᕗ Prepend string type parameter
                             // values with parameter name!
                             typeGenerator<String> { parameterInfo ->
@@ -147,7 +153,7 @@ class Homepage :
                     faker.random.nextLong(bound = 999L)
                     faker.random.randomString(length = 99)
                     faker.random.nextEnum<TestEnum>()
-                    faker.random.nextEnum(TestEnum::class.java) {
+                    faker.random.nextEnum(TestEnum.values()) {
                         it != TestEnum.SOME // Exclude 'SOME' enum
                     }
                     faker.random.nextUUID()

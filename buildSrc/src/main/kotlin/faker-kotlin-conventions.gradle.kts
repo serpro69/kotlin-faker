@@ -14,13 +14,12 @@ plugins {
 }
 
 kotlin {
-    sourceSets {
-        configureEach {
-            withSourcesJar()
+    withSourcesJar()
 
-            resources.srcDir("build/generated/src/jvmMain/resources")
+    sourceSets {
+        jvmMain {
             dependencies {
-                implementation(platform(libs.kotlin.bom.get()))
+                implementation(project.dependencies.platform(libs.kotlin.bom.get()))
                 implementation(libs.bundles.kotlin)
             }
         }

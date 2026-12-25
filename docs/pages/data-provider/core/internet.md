@@ -5,6 +5,12 @@ faker: core
 
 ## `Faker().internet`
 
+`publicIPv4Address()` skips private and reserved addresses, including those starting with `0.`.
+Each rejected address consumes four octet draws, so later seeded results can change.
+If a custom random source produces 100,000 rejected addresses in one call, the method throws
+`RetryLimitException` and leaves the next candidate for the next call.
+Changing `uniqueGeneratorRetryLimit` does not affect this limit.
+
 ??? example "dictionary file"
     === "yaml :simple-yaml:"
         ```yaml

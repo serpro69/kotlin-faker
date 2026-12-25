@@ -8,7 +8,6 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.TRON] category. */
 class Tron
@@ -16,7 +15,7 @@ internal constructor(fakerService: FakerService, private val randomService: Rand
     YamlFakeDataProvider<Tron>(fakerService) {
     override val yamlCategory = YamlCategory.TRON
     override val localUniqueDataProvider = LocalUniqueDataProvider<Tron>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Tron(fakerService, randomService) }
 
     init {
         fakerService.load(yamlCategory)

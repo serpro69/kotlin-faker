@@ -14,8 +14,8 @@ import io.kotest.property.arbitrary.arbitrary
  *
  * Example using random class instances:
  * ```
- * val f = Faker()
- * forAll(Arb.of(f.randomClass::randomClassInstance)) { foo: Foo -> foo.bar.s.isNotBlank() }
+ * val classes = Faker().randomClassProvider()
+ * forAll(Arb.of(classes::randomClassInstance)) { foo: Foo -> foo.bar.s.isNotBlank() }
  * ```
  */
 fun <T> Arb.Companion.of(block: () -> T) = arbitrary { block() }

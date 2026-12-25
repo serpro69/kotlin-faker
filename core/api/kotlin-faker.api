@@ -32,7 +32,6 @@ public final class io/github/serpro69/kfaker/Faker : io/github/serpro69/kfaker/A
 	public final fun getPerson ()Lio/github/serpro69/kfaker/provider/Person;
 	public final fun getPhoneNumber ()Lio/github/serpro69/kfaker/provider/PhoneNumber;
 	public final fun getRandom ()Lio/github/serpro69/kfaker/provider/misc/RandomProvider;
-	public final fun getRandomClass ()Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
 	public final fun getSeparator ()Lio/github/serpro69/kfaker/provider/Separator;
 	public final fun getString ()Lio/github/serpro69/kfaker/provider/misc/StringProvider;
 }
@@ -44,7 +43,7 @@ public final class io/github/serpro69/kfaker/Faker$Builder : io/github/serpro69/
 
 public final class io/github/serpro69/kfaker/FakerConfig {
 	public static final field Companion Lio/github/serpro69/kfaker/FakerConfig$Companion;
-	public synthetic fun <init> (Ljava/lang/String;Lkotlin/random/Random;ILio/github/serpro69/kfaker/provider/misc/RandomProviderConfig;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/random/Random;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public static final fun builder ()Lio/github/serpro69/kfaker/FakerConfig$Builder;
 	public final fun getLocale ()Ljava/lang/String;
 	public final fun getRandom ()Lkotlin/random/Random;
@@ -57,7 +56,6 @@ public final class io/github/serpro69/kfaker/FakerConfig$Builder {
 	public final fun getRandom ()Lkotlin/random/Random;
 	public final fun getRandomSeed ()Ljava/lang/Long;
 	public final fun getUniqueGeneratorRetryLimit ()I
-	public final fun randomClassInstance (Lkotlin/jvm/functions/Function1;)V
 	public final fun setLocale (Ljava/lang/String;)V
 	public final fun setRandom (Lkotlin/random/Random;)V
 	public final fun setRandomSeed (Ljava/lang/Long;)V
@@ -84,6 +82,12 @@ public final class io/github/serpro69/kfaker/FakerExtKt {
 	public static final fun randomClassInstance (Lkotlin/reflect/KClass;Lio/github/serpro69/kfaker/FakerConfig;)Ljava/lang/Object;
 	public static final fun randomClassInstance (Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public static synthetic fun randomClassInstance$default (Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun randomClassProvider (Lio/github/serpro69/kfaker/Faker;)Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
+	public static final fun randomClassProvider (Lio/github/serpro69/kfaker/Faker;Lkotlin/jvm/functions/Function1;)Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
+	public static final fun randomClassProvider (Lio/github/serpro69/kfaker/FakerConfig;)Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
+	public static final fun randomClassProvider (Lio/github/serpro69/kfaker/FakerConfig;Lkotlin/jvm/functions/Function1;)Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
+	public static synthetic fun randomClassProvider$default (Lio/github/serpro69/kfaker/Faker;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
+	public static synthetic fun randomClassProvider$default (Lio/github/serpro69/kfaker/FakerConfig;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
 }
 
 public final class io/github/serpro69/kfaker/FakerKt {
@@ -99,11 +103,28 @@ public final class io/github/serpro69/kfaker/FakerService {
 	public final fun getRawValue-f6CUTBQ (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun getRegexify (Ljava/lang/String;)Lkotlin/jvm/functions/Function0;
 	public final fun letterify (Ljava/lang/String;)Ljava/lang/String;
-	public final fun load (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Lio/github/serpro69/kfaker/dictionary/Category;)Ljava/util/EnumMap;
-	public static synthetic fun load$default (Lio/github/serpro69/kfaker/FakerService;Lio/github/serpro69/kfaker/dictionary/YamlCategory;Lio/github/serpro69/kfaker/dictionary/Category;ILjava/lang/Object;)Ljava/util/EnumMap;
+	public final fun load (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Lio/github/serpro69/kfaker/dictionary/Category;)Ljava/util/Map;
+	public static synthetic fun load$default (Lio/github/serpro69/kfaker/FakerService;Lio/github/serpro69/kfaker/dictionary/YamlCategory;Lio/github/serpro69/kfaker/dictionary/Category;ILjava/lang/Object;)Ljava/util/Map;
 	public final fun resolve (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Ljava/lang/String;)Ljava/lang/String;
 	public final fun resolve (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun resolve (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class io/github/serpro69/kfaker/FakerTimestamp {
+	public fun <init> (Lkotlin/time/Instant;Lkotlinx/datetime/UtcOffset;)V
+	public final fun component1 ()Lkotlin/time/Instant;
+	public final fun component2 ()Lkotlinx/datetime/UtcOffset;
+	public final fun copy (Lkotlin/time/Instant;Lkotlinx/datetime/UtcOffset;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public static synthetic fun copy$default (Lio/github/serpro69/kfaker/FakerTimestamp;Lkotlin/time/Instant;Lkotlinx/datetime/UtcOffset;ILjava/lang/Object;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstant ()Lkotlin/time/Instant;
+	public final fun getOffset ()Lkotlinx/datetime/UtcOffset;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/serpro69/kfaker/FakerTimestampJvmKt {
+	public static final fun toJavaOffsetDateTime (Lio/github/serpro69/kfaker/FakerTimestamp;)Ljava/time/OffsetDateTime;
 }
 
 public class io/github/serpro69/kfaker/FunctionalUtil {
@@ -116,9 +137,8 @@ public abstract interface class io/github/serpro69/kfaker/IRandom {
 	public abstract fun nextBoolean ()Z
 	public abstract fun nextChar ()C
 	public abstract fun nextDouble ()D
-	public abstract fun nextEnum (Ljava/lang/Class;)Ljava/lang/Enum;
-	public abstract fun nextEnum (Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public abstract fun nextEnum ([Ljava/lang/Enum;)Ljava/lang/Enum;
+	public abstract fun nextEnum ([Ljava/lang/Enum;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public abstract fun nextFloat ()F
 	public abstract fun nextInt ()I
 	public abstract fun nextInt (I)I
@@ -130,25 +150,36 @@ public abstract interface class io/github/serpro69/kfaker/IRandom {
 	public abstract fun nextLong (JJ)J
 	public abstract fun nextLong (Lkotlin/ranges/LongRange;)J
 	public abstract fun nextUUID ()Ljava/lang/String;
-	public abstract fun randomDate (Ljava/time/Instant;Ljava/time/Instant;Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;
-	public abstract fun randomFutureDate ()Ljava/time/OffsetDateTime;
-	public abstract fun randomFutureDate (Ljava/time/Instant;)Ljava/time/OffsetDateTime;
-	public abstract fun randomPastDate ()Ljava/time/OffsetDateTime;
-	public abstract fun randomPastDate (Ljava/time/Instant;)Ljava/time/OffsetDateTime;
-	public abstract fun randomString (IILjava/util/Locale;ZZZZ)Ljava/lang/String;
-	public abstract fun randomString (ILjava/util/Locale;ZZZZ)Ljava/lang/String;
+	public abstract fun randomDate (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/UtcOffset;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public static synthetic fun randomDate$default (Lio/github/serpro69/kfaker/IRandom;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/UtcOffset;ILjava/lang/Object;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public abstract fun randomFutureDate (Lkotlin/time/Instant;Lkotlin/time/Instant;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public static synthetic fun randomFutureDate$default (Lio/github/serpro69/kfaker/IRandom;Lkotlin/time/Instant;Lkotlin/time/Instant;ILjava/lang/Object;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public abstract fun randomPastDate (Lkotlin/time/Instant;Lkotlin/time/Instant;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public static synthetic fun randomPastDate$default (Lio/github/serpro69/kfaker/IRandom;Lkotlin/time/Instant;Lkotlin/time/Instant;ILjava/lang/Object;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public abstract fun randomString (IILjava/lang/String;ZZZZ)Ljava/lang/String;
+	public abstract fun randomString (ILjava/lang/String;ZZZZ)Ljava/lang/String;
 	public abstract fun randomString (IZ)Ljava/lang/String;
+	public static synthetic fun randomString$default (Lio/github/serpro69/kfaker/IRandom;IILjava/lang/String;ZZZZILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun randomString$default (Lio/github/serpro69/kfaker/IRandom;ILjava/lang/String;ZZZZILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun randomString$default (Lio/github/serpro69/kfaker/IRandom;IZILjava/lang/Object;)Ljava/lang/String;
 	public abstract fun randomSublist (Ljava/util/List;IZ)Ljava/util/List;
 	public abstract fun randomSublist (Ljava/util/List;Lkotlin/ranges/IntRange;Z)Ljava/util/List;
+	public static synthetic fun randomSublist$default (Lio/github/serpro69/kfaker/IRandom;Ljava/util/List;IZILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun randomSublist$default (Lio/github/serpro69/kfaker/IRandom;Ljava/util/List;Lkotlin/ranges/IntRange;ZILjava/lang/Object;)Ljava/util/List;
 	public abstract fun randomSubset (Ljava/util/Set;IZ)Ljava/util/Set;
 	public abstract fun randomSubset (Ljava/util/Set;Lkotlin/ranges/IntRange;Z)Ljava/util/Set;
+	public static synthetic fun randomSubset$default (Lio/github/serpro69/kfaker/IRandom;Ljava/util/Set;IZILjava/lang/Object;)Ljava/util/Set;
+	public static synthetic fun randomSubset$default (Lio/github/serpro69/kfaker/IRandom;Ljava/util/Set;Lkotlin/ranges/IntRange;ZILjava/lang/Object;)Ljava/util/Set;
 	public abstract fun randomValue (Ljava/util/List;)Ljava/lang/Object;
 	public abstract fun randomValue ([Ljava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class io/github/serpro69/kfaker/IRandom$DefaultImpls {
-	public static synthetic fun randomString$default (Lio/github/serpro69/kfaker/IRandom;IILjava/util/Locale;ZZZZILjava/lang/Object;)Ljava/lang/String;
-	public static synthetic fun randomString$default (Lio/github/serpro69/kfaker/IRandom;ILjava/util/Locale;ZZZZILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun randomDate$default (Lio/github/serpro69/kfaker/IRandom;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/UtcOffset;ILjava/lang/Object;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public static synthetic fun randomFutureDate$default (Lio/github/serpro69/kfaker/IRandom;Lkotlin/time/Instant;Lkotlin/time/Instant;ILjava/lang/Object;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public static synthetic fun randomPastDate$default (Lio/github/serpro69/kfaker/IRandom;Lkotlin/time/Instant;Lkotlin/time/Instant;ILjava/lang/Object;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public static synthetic fun randomString$default (Lio/github/serpro69/kfaker/IRandom;IILjava/lang/String;ZZZZILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun randomString$default (Lio/github/serpro69/kfaker/IRandom;ILjava/lang/String;ZZZZILjava/lang/Object;)Ljava/lang/String;
 	public static synthetic fun randomString$default (Lio/github/serpro69/kfaker/IRandom;IZILjava/lang/Object;)Ljava/lang/String;
 	public static synthetic fun randomSublist$default (Lio/github/serpro69/kfaker/IRandom;Ljava/util/List;IZILjava/lang/Object;)Ljava/util/List;
 	public static synthetic fun randomSublist$default (Lio/github/serpro69/kfaker/IRandom;Ljava/util/List;Lkotlin/ranges/IntRange;ZILjava/lang/Object;)Ljava/util/List;
@@ -156,14 +187,18 @@ public final class io/github/serpro69/kfaker/IRandom$DefaultImpls {
 	public static synthetic fun randomSubset$default (Lio/github/serpro69/kfaker/IRandom;Ljava/util/Set;Lkotlin/ranges/IntRange;ZILjava/lang/Object;)Ljava/util/Set;
 }
 
+public final class io/github/serpro69/kfaker/RandomJvmKt {
+	public static final fun nextEnum (Lio/github/serpro69/kfaker/IRandom;Ljava/lang/Class;)Ljava/lang/Enum;
+	public static final fun nextEnum (Lio/github/serpro69/kfaker/IRandom;Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
+}
+
 public final class io/github/serpro69/kfaker/RandomService : io/github/serpro69/kfaker/IRandom {
 	public fun getConfig ()Lio/github/serpro69/kfaker/FakerConfig;
 	public fun nextBoolean ()Z
 	public fun nextChar ()C
 	public fun nextDouble ()D
-	public fun nextEnum (Ljava/lang/Class;)Ljava/lang/Enum;
-	public fun nextEnum (Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public fun nextEnum ([Ljava/lang/Enum;)Ljava/lang/Enum;
+	public fun nextEnum ([Ljava/lang/Enum;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public fun nextFloat ()F
 	public fun nextInt ()I
 	public fun nextInt (I)I
@@ -175,13 +210,11 @@ public final class io/github/serpro69/kfaker/RandomService : io/github/serpro69/
 	public fun nextLong (JJ)J
 	public fun nextLong (Lkotlin/ranges/LongRange;)J
 	public fun nextUUID ()Ljava/lang/String;
-	public fun randomDate (Ljava/time/Instant;Ljava/time/Instant;Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;
-	public fun randomFutureDate ()Ljava/time/OffsetDateTime;
-	public fun randomFutureDate (Ljava/time/Instant;)Ljava/time/OffsetDateTime;
-	public fun randomPastDate ()Ljava/time/OffsetDateTime;
-	public fun randomPastDate (Ljava/time/Instant;)Ljava/time/OffsetDateTime;
-	public fun randomString (IILjava/util/Locale;ZZZZ)Ljava/lang/String;
-	public fun randomString (ILjava/util/Locale;ZZZZ)Ljava/lang/String;
+	public fun randomDate (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/UtcOffset;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public fun randomFutureDate (Lkotlin/time/Instant;Lkotlin/time/Instant;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public fun randomPastDate (Lkotlin/time/Instant;Lkotlin/time/Instant;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public fun randomString (IILjava/lang/String;ZZZZ)Ljava/lang/String;
+	public fun randomString (ILjava/lang/String;ZZZZ)Ljava/lang/String;
 	public fun randomString (IZ)Ljava/lang/String;
 	public fun randomSublist (Ljava/util/List;IZ)Ljava/util/List;
 	public fun randomSublist (Ljava/util/List;Lkotlin/ranges/IntRange;Z)Ljava/util/List;
@@ -439,6 +472,7 @@ public abstract class io/github/serpro69/kfaker/provider/AbstractFakeDataProvide
 	protected final fun resolveUniqueValue (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/String;
 	protected final fun resolveUniqueValue (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
 	protected final fun resolveUniqueValue (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/String;
+	protected final fun uniqueView (Lio/github/serpro69/kfaker/provider/AbstractFakeDataProvider;Lkotlin/jvm/functions/Function0;)Lkotlin/Lazy;
 }
 
 public final class io/github/serpro69/kfaker/provider/Address : io/github/serpro69/kfaker/provider/YamlFakeDataProvider {
@@ -595,9 +629,9 @@ public final class io/github/serpro69/kfaker/provider/Name : io/github/serpro69/
 }
 
 public final class io/github/serpro69/kfaker/provider/Person {
-	public final fun birthDate (J)Ljava/time/LocalDate;
-	public final fun birthDate (JLjava/time/LocalDate;)Ljava/time/LocalDate;
-	public static synthetic fun birthDate$default (Lio/github/serpro69/kfaker/provider/Person;JLjava/time/LocalDate;ILjava/lang/Object;)Ljava/time/LocalDate;
+	public final fun birthDate (J)Lkotlinx/datetime/LocalDate;
+	public final fun birthDate (JLkotlinx/datetime/LocalDate;)Lkotlinx/datetime/LocalDate;
+	public static synthetic fun birthDate$default (Lio/github/serpro69/kfaker/provider/Person;JLkotlinx/datetime/LocalDate;ILjava/lang/Object;)Lkotlinx/datetime/LocalDate;
 }
 
 public final class io/github/serpro69/kfaker/provider/PhoneNumber : io/github/serpro69/kfaker/provider/YamlFakeDataProvider {
@@ -702,6 +736,7 @@ public final class io/github/serpro69/kfaker/provider/misc/RandomClassProvider {
 	public final fun copy ()Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
 	public final fun getConfig ()Lio/github/serpro69/kfaker/provider/misc/RandomProviderConfig;
 	public final fun new ()Lio/github/serpro69/kfaker/provider/misc/RandomClassProvider;
+	public final fun randomClassInstance (Ljava/lang/Class;)Ljava/lang/Object;
 	public final fun randomClassInstance (Lkotlin/reflect/KClass;)Ljava/lang/Object;
 	public final synthetic fun randomClassInstance (Lkotlin/reflect/KClass;Lio/github/serpro69/kfaker/provider/misc/RandomProviderConfig;)Ljava/lang/Object;
 	public final fun randomClassInstance (Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
@@ -716,9 +751,8 @@ public final class io/github/serpro69/kfaker/provider/misc/RandomProvider : io/g
 	public fun nextBoolean ()Z
 	public fun nextChar ()C
 	public fun nextDouble ()D
-	public fun nextEnum (Ljava/lang/Class;)Ljava/lang/Enum;
-	public fun nextEnum (Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public fun nextEnum ([Ljava/lang/Enum;)Ljava/lang/Enum;
+	public fun nextEnum ([Ljava/lang/Enum;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public fun nextFloat ()F
 	public fun nextInt ()I
 	public fun nextInt (I)I
@@ -730,13 +764,11 @@ public final class io/github/serpro69/kfaker/provider/misc/RandomProvider : io/g
 	public fun nextLong (JJ)J
 	public fun nextLong (Lkotlin/ranges/LongRange;)J
 	public fun nextUUID ()Ljava/lang/String;
-	public fun randomDate (Ljava/time/Instant;Ljava/time/Instant;Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;
-	public fun randomFutureDate ()Ljava/time/OffsetDateTime;
-	public fun randomFutureDate (Ljava/time/Instant;)Ljava/time/OffsetDateTime;
-	public fun randomPastDate ()Ljava/time/OffsetDateTime;
-	public fun randomPastDate (Ljava/time/Instant;)Ljava/time/OffsetDateTime;
-	public fun randomString (IILjava/util/Locale;ZZZZ)Ljava/lang/String;
-	public fun randomString (ILjava/util/Locale;ZZZZ)Ljava/lang/String;
+	public fun randomDate (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/UtcOffset;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public fun randomFutureDate (Lkotlin/time/Instant;Lkotlin/time/Instant;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public fun randomPastDate (Lkotlin/time/Instant;Lkotlin/time/Instant;)Lio/github/serpro69/kfaker/FakerTimestamp;
+	public fun randomString (IILjava/lang/String;ZZZZ)Ljava/lang/String;
+	public fun randomString (ILjava/lang/String;ZZZZ)Ljava/lang/String;
 	public fun randomString (IZ)Ljava/lang/String;
 	public fun randomSublist (Ljava/util/List;IZ)Ljava/util/List;
 	public fun randomSublist (Ljava/util/List;Lkotlin/ranges/IntRange;Z)Ljava/util/List;
@@ -802,7 +834,6 @@ public final class io/github/serpro69/kfaker/provider/unique/GlobalUniqueDataPro
 	public fun clearAll ()V
 	public final fun configuration (Lkotlin/jvm/functions/Function1;)V
 	public fun disableAll ()V
-	public final fun getConfig ()Lio/github/serpro69/kfaker/provider/unique/UniqueProviderConfiguration;
 }
 
 public final class io/github/serpro69/kfaker/provider/unique/LocalUniqueDataProvider : io/github/serpro69/kfaker/provider/unique/UniqueDataProvider {
@@ -819,33 +850,13 @@ public abstract class io/github/serpro69/kfaker/provider/unique/UniqueDataProvid
 }
 
 public final class io/github/serpro69/kfaker/provider/unique/UniqueProviderConfiguration {
-	public fun <init> ()V
-	public final synthetic fun clear (Lkotlin/reflect/KClass;)V
-	public final synthetic fun disable (Lkotlin/reflect/KClass;)V
 	public final fun disable (Lkotlin/reflect/KProperty0;)V
 	public final fun disableAll ()V
-	public final synthetic fun enable (Lkotlin/reflect/KClass;)V
 	public final fun enable (Lkotlin/reflect/KProperty0;)V
 	public final fun enable (Lkotlin/reflect/KProperty0;Lkotlin/jvm/functions/Function1;)V
 	public final fun exclude (Ljava/util/List;)V
 	public final fun exclude (Lkotlin/jvm/functions/Function0;)V
-	public final fun getExcludedPatterns ()Ljava/util/List;
-	public final fun getExcludedValues ()Ljava/util/List;
-	public final fun getMarkedUnique ()Ljava/util/Set;
-	public final fun getProviderExclusionPatterns ()Ljava/util/HashMap;
-	public final fun getProviderFunctionExclusionPatterns ()Ljava/util/HashMap;
-	public final fun getUsedProviderFunctionValues ()Ljava/util/HashMap;
-	public final fun getUsedProviderValues ()Ljava/util/HashMap;
-}
-
-public final class io/github/serpro69/kfaker/provider/unique/UniqueProviderConfiguration$sam$i$java_util_function_BiFunction$0 : java/util/function/BiFunction {
-	public fun <init> (Lkotlin/jvm/functions/Function2;)V
-	public final synthetic fun apply (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-}
-
-public final class io/github/serpro69/kfaker/provider/unique/UniqueProviderDelegate : kotlin/properties/ReadOnlyProperty {
-	public fun <init> (Lio/github/serpro69/kfaker/provider/unique/LocalUniqueDataProvider;Lio/github/serpro69/kfaker/FakerService;)V
-	public fun getValue (Lio/github/serpro69/kfaker/provider/AbstractFakeDataProvider;Lkotlin/reflect/KProperty;)Lio/github/serpro69/kfaker/provider/AbstractFakeDataProvider;
-	public synthetic fun getValue (Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;
+	public final fun exclusionPatterns (Lkotlin/reflect/KClass;Ljava/lang/String;)Ljava/util/List;
+	public final fun exclusionValues (Lkotlin/reflect/KClass;Ljava/lang/String;)Ljava/util/Set;
 }
 

@@ -1,0 +1,116 @@
+package io.github.serpro69.kfaker
+
+import io.github.serpro69.kfaker.dictionary.Category
+import io.github.serpro69.kfaker.dictionary.Dictionary
+import io.github.serpro69.kfaker.dictionary.DictionaryResolver
+import io.github.serpro69.kfaker.dictionary.RawExpression
+import io.github.serpro69.kfaker.dictionary.YamlCategory
+import io.github.serpro69.kfaker.dictionary.lowercase
+import io.github.serpro69.kfaker.dictionary.payload.PayloadStore
+import io.github.serpro69.kfaker.regex.PortableRegex
+import io.github.serpro69.kfaker.runtime.RandomOperations
+import io.github.serpro69.kfaker.runtime.letterify
+import io.github.serpro69.kfaker.runtime.numerify
+
+/** Dictionary lookup, expression resolution and string generation for one Faker owner. */
+class FakerService internal constructor(
+    internal val faker: AbstractFaker,
+    locale: String,
+    store: PayloadStore,
+) {
+    internal constructor(faker: AbstractFaker) : this(faker, faker.config.locale, PayloadStore())
+
+    internal val randomService = faker.ownerRandom
+    internal val regexGenerator = PortableRegex(randomService.random)
+    private val resolver =
+        DictionaryResolver(locale, RandomOperations { randomService.nextInt(it) }, store)
+
+    // Resolution never reads this mutable compatibility snapshot.
+    internal var dictionary: Dictionary = linkedMapOf()
+        private set
+
+    /** Return loaded categories in enum order, including previously loaded siblings. */
+    fun load(category: YamlCategory, secondaryCategory: Category? = null): Dictionary {
+        val data = resolver.view(category, secondaryCategory?.lowercase()).snapshot()
+        val siblings = LinkedHashMap(dictionary[category].orEmpty())
+        siblings.putAll(data)
+        dictionary = (dictionary.keys + category).sorted().associateWithTo(linkedMapOf()) {
+            if (it == category) siblings else dictionary.getValue(it)
+        }
+        return dictionary
+    }
+
+    @Suppress("MemberVisibilityCanBePrivate")
+    internal fun unload(category: YamlCategory, vararg secondaryCategory: Category): Dictionary {
+        if (secondaryCategory.isNotEmpty()) {
+            secondaryCategory.forEach { dictionary[category]?.remove(it.lowercase()) }
+        } else dictionary.remove(category)
+        return dictionary
+    }
+
+    @Suppress("unused")
+    internal fun unloadAll(): Dictionary {
+        YamlCategory.values().forEach { unload(it) }
+        return dictionary
+    }
+
+    fun getRawValue(category: YamlCategory, vararg keys: String): RawExpression =
+        RawExpression(resolver.raw(category, *keys))
+
+    fun getRawValue(category: YamlCategory, key: String): RawExpression =
+        RawExpression(resolver.raw(category, key))
+
+    fun getRawValue(category: YamlCategory, key: String, secondaryKey: String): RawExpression =
+        RawExpression(resolver.raw(category, key, secondaryKey))
+
+    fun getRawValue(
+        category: YamlCategory,
+        key: String,
+        secondaryKey: String,
+        thirdKey: String,
+    ): RawExpression = RawExpression(resolver.raw(category, key, secondaryKey, thirdKey))
+
+    /**
+     * Expands dictionary references recursively. Each reference uses the category of its own
+     * source, so `#{Name.name}` expands its nested first and last names in the name dictionary.
+     * Literal digit and letter placeholders remain for numerify and letterify.
+     */
+    fun resolve(category: YamlCategory, key: String): String = resolver.resolve(category, key)
+
+    fun resolve(category: YamlCategory, key: String, secondaryKey: String): String =
+        resolver.resolve(category, key, secondaryKey)
+
+    fun resolve(
+        category: YamlCategory,
+        key: String,
+        secondaryKey: String,
+        thirdKey: String,
+    ): String = resolver.resolve(category, key, secondaryKey, thirdKey)
+
+    /**
+     * Replaces every `#` char for this [String] receiver with a random int from 0 to 9 inclusive
+     * and returns the modified [String].
+     */
+    val String.numerify: () -> String
+        get() = { randomService.random.numerify(this) }
+
+    /**
+     * Replaces every `?` char for this [String] receiver with a random letter from the English
+     * alphabet and returns the modified [String].
+     *
+     * @param upper set to `true` or `false` to control the case of generated letters
+     */
+    @Suppress("KDocUnresolvedReference")
+    val String.letterify: (upper: Boolean?) -> String
+        get() = { upper -> randomService.random.letterify(this, upper) }
+
+    /**
+     * Replaces every `?` char for this [String] receiver with a random upper-case letter from the
+     * English alphabet and returns the modified [String].
+     */
+    fun String.letterify() = letterify(true)
+
+    /** Generates from the portable grammar using the owner's random stream. */
+    val String.regexify: () -> String
+        get() = { regexGenerator.generate(this) }
+}

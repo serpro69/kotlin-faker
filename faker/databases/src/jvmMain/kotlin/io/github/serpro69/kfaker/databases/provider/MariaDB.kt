@@ -5,7 +5,6 @@ import io.github.serpro69.kfaker.dictionary.Category
 import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.DATABASE] category. */
 @Suppress("unused")
@@ -14,7 +13,7 @@ class MariaDB internal constructor(fakerService: FakerService) :
     override val yamlCategory = YamlCategory.DATABASE
     override val secondaryCategory: Category = Category.ofName("MARIADB")
     override val localUniqueDataProvider = LocalUniqueDataProvider<MariaDB>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { MariaDB(fakerService) }
 
     init {
         fakerService.load(yamlCategory, secondaryCategory)

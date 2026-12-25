@@ -20,6 +20,37 @@ import io.kotest.matchers.shouldNotBe
 
 class UniqueDataProviderIT :
     DescribeSpec({
+        it("keeps local and global history separate across views and seeded owners") {
+            val config = fakerConfig {
+                randomSeed = 42
+                uniqueGeneratorRetryLimit = 1
+            }
+            val first = Faker(config)
+            val second = Faker(config)
+            for (owner in listOf(first, second)) {
+                owner.unique.configuration { enable(owner::string) }
+                owner.string.numerify("same") shouldBe "same"
+                owner.string.unique.numerify("same") shouldBe "same"
+                shouldThrow<RetryLimitException> { owner.string.numerify("same") }
+                owner.string.clear("numerify")
+                owner.string.unique.numerify("same") shouldBe "same"
+                owner.unique.clear(owner::string)
+                shouldThrow<RetryLimitException> { owner.string.unique.numerify("same") }
+                owner.string.numerify("same") shouldBe "same"
+            }
+        }
+
+        it("keeps Internet's Name dependency and bypasses uniqueness for unwrapped calls") {
+            val config = fakerConfig { randomSeed = 42 }
+            val owner = Faker(config)
+            val replay = Faker(config)
+            owner.internet.unique.domain() shouldBe replay.internet.domain()
+            repeat(4) {
+                owner.random.unique.nextBoolean() shouldBe replay.random.nextBoolean()
+            }
+            owner.random.nextLong() shouldBe replay.random.nextLong()
+        }
+
         describe("unique generation of values enabled for provider through configuration") {
             val config = fakerConfig { uniqueGeneratorRetryLimit = 100 }
 

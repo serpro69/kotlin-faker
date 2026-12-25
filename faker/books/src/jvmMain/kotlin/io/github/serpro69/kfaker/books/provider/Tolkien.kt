@@ -7,14 +7,13 @@ import io.github.serpro69.kfaker.dictionary.YamlCategory
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import io.github.serpro69.kfaker.provider.unique.UniqueProviderDelegate
 
 /** [FakeDataProvider] implementation for [YamlCategory.TOLKIEN] category. */
 class Tolkien internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<Tolkien>(fakerService) {
     override val yamlCategory = YamlCategory.TOLKIEN
     override val localUniqueDataProvider = LocalUniqueDataProvider<Tolkien>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { Tolkien(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -37,7 +36,7 @@ class TolkienLordOfTheRings internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<TolkienLordOfTheRings>(fakerService) {
     override val yamlCategory = YamlCategory.TOLKIEN
     override val localUniqueDataProvider = LocalUniqueDataProvider<TolkienLordOfTheRings>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { TolkienLordOfTheRings(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
@@ -54,7 +53,7 @@ class TolkienHobbit internal constructor(fakerService: FakerService) :
     YamlFakeDataProvider<TolkienHobbit>(fakerService) {
     override val yamlCategory = YamlCategory.TOLKIEN
     override val localUniqueDataProvider = LocalUniqueDataProvider<TolkienHobbit>()
-    override val unique by UniqueProviderDelegate(localUniqueDataProvider, fakerService)
+    override val unique by uniqueView { TolkienHobbit(fakerService) }
 
     init {
         fakerService.load(yamlCategory)
