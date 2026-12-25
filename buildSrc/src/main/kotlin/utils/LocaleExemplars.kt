@@ -44,6 +44,7 @@ fun generateExemplars(version: String, output: File) {
     output.writeText(buildString {
         appendLine("package io.github.serpro69.kfaker.runtime")
         appendLine("// Generated from ICU4J $version, including legacy locale aliases.")
+        appendLine("internal const val MAX_EXEMPLAR_TAG_LENGTH = ${tables.keys.maxOf { it.length }}")
         appendLine("internal fun exemplars(tag: String): Exemplars? = when (tag) {")
         for ((table, entries) in tables.entries.groupBy { it.value }) {
             val tags = entries.joinToString { "\"${it.key}\"" }

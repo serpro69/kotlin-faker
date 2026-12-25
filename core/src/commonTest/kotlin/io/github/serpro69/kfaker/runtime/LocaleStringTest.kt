@@ -7,20 +7,31 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class LocaleStringTest {
     @Test
     fun allBundledLocalesResolveAndAcceptUnderscores() {
         assertEquals(59, localeLayers.size)
+        val parents = mapOf(
+            "ca-CAT" to "ca",
+            "en-BORK" to "en",
+            "en-IND" to "en",
+            "en-NEP" to "en",
+            "en-PAK" to "en",
+            "en-TH" to "en",
+            "en-au-ocker" to "en-au",
+        )
         for (locale in localeLayers.keys) {
-            val result = RandomSampling(0).localeString(16, locale, false, false, false, false)
-            assertEquals(16, result.length, locale)
-            assertEquals(
-                result,
-                RandomSampling(0).localeString(16, locale.replace('-', '_'), false, false, false, false),
-                locale,
-            )
+            val table = assertNotNull(exemplars(parents[locale] ?: locale.lowercase()), locale)
+            // The bundled sets contain only BMP code points. Visit every position in order.
+            val expected = table.standard + table.auxiliary + table.index + table.punctuation
+            assertTrue(table.standard.isNotEmpty(), locale)
+            for (tag in listOf(locale, locale.replace('-', '_'))) {
+                val random = positions(expected.length, expected.indices.iterator())
+                assertEquals(expected, random.localeString(expected.length, tag, true, true, true, false), tag)
+            }
         }
     }
 
@@ -36,6 +47,10 @@ class LocaleStringTest {
         assertEquals(sample("en"), sample("en-BORK"))
         assertEquals(sample("en"), sample("en-NEP"))
         assertNotEquals(sample("ne"), sample("en-NEP"))
+        val suffix = "-extra".repeat(10_000)
+        assertEquals(sample("sr-Latn"), sample("sr-Latn$suffix"))
+        assertEquals(sample("no"), sample("no-NO-x-lvariant-ny$suffix"))
+        assertFailsWith<IllegalArgumentException> { sample("zz$suffix") }
     }
 
     @Test

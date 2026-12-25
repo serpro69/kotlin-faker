@@ -65,11 +65,14 @@ val text = random.randomString(min = 4, max = 8, locale = "fil_PH", punctuationC
 
 Character tables come from ICU4J 77.1 at build time and include languages beyond
 the dictionary set. Lookup ignores case, accepts underscores and hyphens, and
-tries parent tags. For example, `sr-Latn-ZZ` uses `sr-Latn`. The bundled tag
-`en-NEP` now uses English. Pass `ne` for Nepali, which Java previously selected
-when parsing `en-NEP` as a language tag. An unknown language
-such as `zz-ZZ` throws `IllegalArgumentException` for a positive length. It previously
-could use the host's default language.
+tries parent tags. For example, `sr-Latn-ZZ` uses `sr-Latn`. An unknown language
+such as `zz-ZZ` throws `IllegalArgumentException` for a positive length.
+
+The bundled tags `en-BORK`, `en-IND`, `en-NEP` and `en-PAK` now use English.
+Previously, `en-BORK` and `en-PAK` could use the host's default language.
+For the languages Java selected from `en-IND` and `en-NEP`, pass `id` for
+Indonesian and `ne` for Nepali. If your JVM application uses ICU4J directly,
+declare its dependency explicitly. Core no longer supplies it at runtime.
 
 Each draw selects one Unicode code point. Supplementary characters take two UTF-16
 units in a Kotlin string. The pool includes standard characters, then optional

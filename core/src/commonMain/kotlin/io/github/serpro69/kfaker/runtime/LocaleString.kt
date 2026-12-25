@@ -10,7 +10,9 @@ internal class Exemplars(
 )
 
 private fun localeExemplars(locale: String): Exemplars {
-    var tag = locale.replace('_', '-').lowercase()
+    // One extra character keeps a separator after the longest key, and prevents
+    // truncating a longer subtag into a false exact match.
+    var tag = locale.take(MAX_EXEMPLAR_TAG_LENGTH + 1).replace('_', '-').lowercase()
     while (true) {
         exemplars(tag)?.let { return it }
         val separator = tag.lastIndexOf('-')
