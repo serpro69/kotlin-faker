@@ -103,8 +103,8 @@ public final class io/github/serpro69/kfaker/FakerService {
 	public final fun getRawValue-f6CUTBQ (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun getRegexify (Ljava/lang/String;)Lkotlin/jvm/functions/Function0;
 	public final fun letterify (Ljava/lang/String;)Ljava/lang/String;
-	public final fun load (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Lio/github/serpro69/kfaker/dictionary/Category;)Ljava/util/EnumMap;
-	public static synthetic fun load$default (Lio/github/serpro69/kfaker/FakerService;Lio/github/serpro69/kfaker/dictionary/YamlCategory;Lio/github/serpro69/kfaker/dictionary/Category;ILjava/lang/Object;)Ljava/util/EnumMap;
+	public final fun load (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Lio/github/serpro69/kfaker/dictionary/Category;)Ljava/util/Map;
+	public static synthetic fun load$default (Lio/github/serpro69/kfaker/FakerService;Lio/github/serpro69/kfaker/dictionary/YamlCategory;Lio/github/serpro69/kfaker/dictionary/Category;ILjava/lang/Object;)Ljava/util/Map;
 	public final fun resolve (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Ljava/lang/String;)Ljava/lang/String;
 	public final fun resolve (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun resolve (Lio/github/serpro69/kfaker/dictionary/YamlCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -137,9 +137,8 @@ public abstract interface class io/github/serpro69/kfaker/IRandom {
 	public abstract fun nextBoolean ()Z
 	public abstract fun nextChar ()C
 	public abstract fun nextDouble ()D
-	public abstract fun nextEnum (Ljava/lang/Class;)Ljava/lang/Enum;
-	public abstract fun nextEnum (Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public abstract fun nextEnum ([Ljava/lang/Enum;)Ljava/lang/Enum;
+	public abstract fun nextEnum ([Ljava/lang/Enum;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public abstract fun nextFloat ()F
 	public abstract fun nextInt ()I
 	public abstract fun nextInt (I)I
@@ -188,14 +187,18 @@ public final class io/github/serpro69/kfaker/IRandom$DefaultImpls {
 	public static synthetic fun randomSubset$default (Lio/github/serpro69/kfaker/IRandom;Ljava/util/Set;Lkotlin/ranges/IntRange;ZILjava/lang/Object;)Ljava/util/Set;
 }
 
+public final class io/github/serpro69/kfaker/RandomJvmKt {
+	public static final fun nextEnum (Lio/github/serpro69/kfaker/IRandom;Ljava/lang/Class;)Ljava/lang/Enum;
+	public static final fun nextEnum (Lio/github/serpro69/kfaker/IRandom;Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
+}
+
 public final class io/github/serpro69/kfaker/RandomService : io/github/serpro69/kfaker/IRandom {
 	public fun getConfig ()Lio/github/serpro69/kfaker/FakerConfig;
 	public fun nextBoolean ()Z
 	public fun nextChar ()C
 	public fun nextDouble ()D
-	public fun nextEnum (Ljava/lang/Class;)Ljava/lang/Enum;
-	public fun nextEnum (Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public fun nextEnum ([Ljava/lang/Enum;)Ljava/lang/Enum;
+	public fun nextEnum ([Ljava/lang/Enum;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public fun nextFloat ()F
 	public fun nextInt ()I
 	public fun nextInt (I)I
@@ -748,9 +751,8 @@ public final class io/github/serpro69/kfaker/provider/misc/RandomProvider : io/g
 	public fun nextBoolean ()Z
 	public fun nextChar ()C
 	public fun nextDouble ()D
-	public fun nextEnum (Ljava/lang/Class;)Ljava/lang/Enum;
-	public fun nextEnum (Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public fun nextEnum ([Ljava/lang/Enum;)Ljava/lang/Enum;
+	public fun nextEnum ([Ljava/lang/Enum;Lkotlin/jvm/functions/Function1;)Ljava/lang/Enum;
 	public fun nextFloat ()F
 	public fun nextInt ()I
 	public fun nextInt (I)I

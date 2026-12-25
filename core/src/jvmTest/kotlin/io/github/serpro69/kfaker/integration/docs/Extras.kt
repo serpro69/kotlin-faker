@@ -2,6 +2,7 @@ package io.github.serpro69.kfaker.integration.docs
 
 import io.github.serpro69.kfaker.Faker
 import io.github.serpro69.kfaker.fakerConfig
+import io.github.serpro69.kfaker.nextEnum
 import io.github.serpro69.kfaker.provider.misc.ConstructorFilterStrategy
 import io.github.serpro69.kfaker.provider.misc.DefaultValuesStrategy.PICK_RANDOMLY
 import io.github.serpro69.kfaker.provider.misc.DefaultValuesStrategy.USE_DEFAULTS

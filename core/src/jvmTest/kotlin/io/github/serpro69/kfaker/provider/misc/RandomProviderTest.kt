@@ -2,6 +2,7 @@ package io.github.serpro69.kfaker.provider.misc
 
 import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.faker
+import io.github.serpro69.kfaker.nextEnum
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec

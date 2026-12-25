@@ -1,6 +1,6 @@
 # Kotlin Multiplatform support
 
-Tasks 1–12, 25, 26 and 31 are complete. Configuration, dictionary resolution, seeded sampling, uniqueness, string generation, locale-aware random strings, UUIDs, collection sampling, Internet text utilities, birth dates and timestamps are shared. The JVM provides a separate factory for class generation. Task 30 is next. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
+Tasks 1–12, 25, 26 and 31 are complete. Configuration, dictionary resolution, seeded sampling, uniqueness, string generation, locale-aware random strings, UUIDs, collection sampling, Internet text utilities, birth dates and timestamps are shared. The JVM provides a separate factory for class generation. Task 30 is in progress. The inventory, toolchain/consumer floors, payload costs, seeded/regex specifications and production verification evidence are recorded in [feasibility.md](feasibility.md). Production publication and later stage-specific API decisions remain explicit prerequisites. Review dispositions and the fresh-pass fixes are recorded in [review-remediation.md](review-remediation.md).
 
 Issue: [#226](https://github.com/serpro69/kotlin-faker/issues/226). Target: the next major release; no numeric release version is assumed. Companion documents: [implementation](implementation.md), [tasks](tasks.md), [isolated fact-check](verification.md).
 
@@ -35,10 +35,10 @@ Inspected baseline: `b5e87c4caeba4ef3813e24b1a03ec669a8eaf3e7`, on 2026-11-23. T
 | --- | --- |
 | [Kotlin conventions](../../../../buildSrc/src/main/kotlin/faker-kotlin-conventions.gradle.kts) and [JVM conventions](../../../../buildSrc/src/main/kotlin/faker-jvm-conventions.gradle.kts) | KMP plugin already applied; only JVM is declared. JVM libraries and generated JVM resources are currently added through broad source-set configuration. |
 | [Core build](../../../../core/build.gradle.kts) and [YAML conversion](../../../../buildSrc/src/main/kotlin/yaml-to-json.gradle.kts) | YAML is converted to JSON using SnakeYAML/Jackson during the build. Runtime core still depends on Jackson, ICU4J, and RgxGen. |
-| [FakerService](../../../../core/src/jvmMain/kotlin/io/github/serpro69/kfaker/FakerService.kt) | Classloader streams, `EnumMap`, Java map helpers and Java regex replacement are JVM dependencies. Cross-category expressions already resolve dictionary data rather than reflectively invoking providers. |
+| [FakerService](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/FakerService.kt) | Classloader streams, `EnumMap`, Java map helpers and Java regex replacement are JVM dependencies. Cross-category expressions already resolve dictionary data rather than reflectively invoking providers. |
 | [FakerConfig](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/FakerConfig.kt), [Faker](../../../../core/src/jvmMain/kotlin/io/github/serpro69/kfaker/Faker.kt), [RandomClassProvider](../../../../core/src/jvmMain/kotlin/io/github/serpro69/kfaker/provider/misc/RandomClassProvider.kt) | At the design baseline, configuration and the entry point exposed class-generation settings and reflection-backed functionality. Task 9 moved the shared configuration to the linked common source. `RandomProviderConfig` is declared inside `RandomClassProvider.kt`. |
-| [Local uniqueness](../../../../core/src/jvmMain/kotlin/io/github/serpro69/kfaker/provider/unique/LocalUniqueDataProvider.kt) and [global configuration](../../../../core/src/jvmMain/kotlin/io/github/serpro69/kfaker/provider/unique/UniqueProviderConfiguration.kt) | `.unique` creates instances and mutates fields through reflection. Global configuration inspects property return types. |
-| [RandomService](../../../../core/src/jvmMain/kotlin/io/github/serpro69/kfaker/RandomService.kt), [IRandom](../../../../core/src/jvmMain/kotlin/io/github/serpro69/kfaker/IRandom.kt), [Person](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/provider/Person.kt) | The baseline exposed Java dates, locales and enum classes, ICU exemplar characters, JVM UUID conversion and implicit clock reads. Task 11 moved Person to the linked common source. |
+| [Local uniqueness](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/provider/unique/LocalUniqueDataProvider.kt) and [global configuration](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/provider/unique/UniqueProviderConfiguration.kt) | `.unique` creates instances and mutates fields through reflection. Global configuration inspects property return types. |
+| [RandomService](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/RandomService.kt), [IRandom](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/IRandom.kt), [Person](../../../../core/src/commonMain/kotlin/io/github/serpro69/kfaker/provider/Person.kt) | The baseline exposed Java dates, locales and enum classes, ICU exemplar characters, JVM UUID conversion and implicit clock reads. Task 11 moved Person to the linked common source. |
 | [Provider conventions](../../../../buildSrc/src/main/kotlin/faker-provider-conventions.gradle.kts) | Domain modules have a JVM `compileOnly` core dependency. Shared API inheritance requires correct common metadata and transitive core dependencies. |
 | [Publishing helper](../../../../buildSrc/src/main/kotlin/utils/Publishing.kt) | The root POM is rewritten to depend on the JVM artifact. Verify this together with Gradle module metadata rather than assuming the rewrite makes KMP resolution invalid. |
 | [Integration helper](../../../../test/src/test/kotlin/io/github/serpro69/kfaker/test/helper/IntegrationTestHelper.kt) | Broad provider checks use JVM reflection and JUnit. They do not establish behavior on JS or iOS. |
@@ -46,7 +46,7 @@ Inspected baseline: `b5e87c4caeba4ef3813e24b1a03ec669a8eaf3e7`, on 2026-11-23. T
 
 All dictionary files, including data used by domain modules, currently live in core. Keep that ownership for this migration. The pictures module uses bundled JPEGs, classloader access and AWT/ImageIO; it has no ordinary dictionary-backed provider to port independently.
 
-At the design baseline, `AbstractFaker.fakerService` created a fresh service on each getter access. Task 6 gives each Faker one JVM service and its own seeded stream. Task 30 still owns promotion of the service and runtime declarations to common code.
+At the design baseline, `AbstractFaker.fakerService` created a fresh service on each getter access. Task 6 gives each Faker one JVM service and its own seeded stream. Task 30 moves the service and runtime declarations to common code.
 
 ## Architecture
 
@@ -160,7 +160,9 @@ Domain labels use explicit Nordic and German replacements and the existing `uk` 
 
 MAC addresses contain six lowercase, zero-padded hexadecimal bytes separated by colons. Blank prefix fields are ignored. More than six bytes or a field outside 0–255 fails before drawing. Previously an oversized field could produce an invalid address. Each missing byte consumes one bounded draw from the owner.
 
-Use reified/explicit enum values in common APIs and retain Java `Class<E>` convenience only in JVM code.
+On 2026-12-25 the user approved the Task 30 JVM migration. Common enum draws use reified types or explicit arrays. The predicate overload draws until the caller accepts a candidate, then applies uniqueness. The Java `Class<E>` overloads become [JVM extension helpers](../../../pages/data-provider/core/random.md#enum-entries).
+
+Recompile custom providers and domain modules against the new core. `FakerService.load` returns a mutable map (`java.util.Map` on JVM) in category declaration order instead of `EnumMap`. Use the map interface for explicitly typed results. The snapshot remains separate from the resolver cache.
 
 ### JVM-only entry points and dependent modules
 

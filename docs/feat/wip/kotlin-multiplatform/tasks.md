@@ -13,7 +13,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–12, 25, 26 and 31 are complete. Task 30 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–12, 25, 26 and 31 are complete. Task 30 is in progress. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -502,7 +502,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 30: Close common runtime and provider-base declarations
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Tasks 7, 8, 9, 10, 11, 12
 - **Size:** M
 - **Can run in parallel with:** —
@@ -511,10 +511,17 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 30.1 Promote/audit AbstractFaker, FakerService, IRandom, RandomService and provider-base/uniqueness declarations; reuse completed components and the Task 9 common configuration.
-- [ ] 30.2 Close their annotation/identifier/exception/helper dependencies and remove obsolete JVM forwarders, retaining only genuine Java conveniences.
-- [ ] 30.3 Verify one runtime per owner and common constructor/property signatures without bringing the concrete Faker registry forward from Task 13.
+- [x] 30.1 Promote/audit AbstractFaker, FakerService, IRandom, RandomService and provider-base/uniqueness declarations; reuse completed components and the Task 9 common configuration.
+- [x] 30.2 Close their annotation/identifier/exception/helper dependencies and remove obsolete JVM forwarders, retaining only genuine Java conveniences.
+- [x] 30.3 Verify one runtime per owner and common constructor/property signatures without bringing the concrete Faker registry forward from Task 13.
 - [ ] 30.4 Exercise actual runtime/base types on all targets and compile the still-JVM concrete providers against those same promoted declarations.
+
+### Execution context
+
+- **2026-12-25 — observed** — Started at `5aa580bce0024edea03f3efbef137cc0822016fc` with no staged, unstaged or untracked changes. Tasks 7–12 are done. `AbstractFaker` already owns one random service and one dictionary service. The configuration, uniqueness state, identifiers, exceptions and DSL marker are common. Preserve the owner stream, detached dictionary snapshots (including Bank's IBAN lookup), provider keys and retry behavior. Keep the concrete Faker registry in JVM sources until Task 13.
+- **2026-12-25 — approach** — Work in slices covering the random interface and JVM enum helpers, dictionary service and provider bases, then common runtime tests and runner evidence. The user authorized committing and pushing Task 30 on `feat/kmp_support` for PR #290 CI. Hosted Apple execution is required. Publication and tagging remain gated.
+- **2026-12-25 — explicitly accepted** — The user approved a common mutable map for `FakerService.load` with category iteration in enum order and JVM extension helpers for `nextEnum(Class, …)`. Recompile callers. Use arrays in common code, import `io.github.serpro69.kfaker.nextEnum` on Kotlin/JVM or call `RandomJvmKt.nextEnum` from Java. Keep predicate rejection inside the enum draw, before uniqueness checks.
+- **2026-12-25 — observed** — Common metadata, JS and JVM compilation and JVM API dump passed (`6467ea04-6444-40d4-9335-afb71ea21ab7`). The seven initial shared runtime cases passed on both JDKs and JS runners. The filtered JVM run excluded the rest of the common suite, so the aggregate coverage check failed (`54fe5972-f2c5-4c44-ab80-88604d4d00b7`). The report also identified seven uncovered lines in `IRandom` defaults. Added an eighth case for default arguments and required all eight in the CI verifier.
 
 ## Task 27: Close dictionary-only and template core providers
 

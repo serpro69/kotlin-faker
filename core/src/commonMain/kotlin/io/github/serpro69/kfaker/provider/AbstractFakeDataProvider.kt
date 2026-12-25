@@ -2,13 +2,12 @@ package io.github.serpro69.kfaker.provider
 
 import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.dictionary.Category
-import io.github.serpro69.kfaker.provider.misc.StringProvider
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
 
 /**
  * Abstract class for all concrete [FakeDataProvider]'s that do not use yml files as data source.
  *
- * @param T type of data provider (i.e. [StringProvider])
+ * @param T concrete provider type returned by [unique]
  */
 abstract class AbstractFakeDataProvider<T : FakeDataProvider>
 internal constructor(protected val fakerService: FakerService) : FakeDataProvider {

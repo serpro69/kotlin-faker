@@ -140,15 +140,11 @@ class RandomProvider internal constructor(fakerService: FakerService) :
             enumValues<E>()[x]
         }
 
-    override fun <E : Enum<E>> nextEnum(enum: Class<E>): E =
-        resolveUnique(NEXT_ENUM) { rs.nextEnum(enum) }
-
     override fun <E : Enum<E>> nextEnum(values: Array<E>): E =
         resolveUnique(NEXT_ENUM) { rs.nextEnum(values) }
 
-    override fun <E : Enum<E>> nextEnum(enum: Class<E>, predicate: (E) -> Boolean): E {
-        return resolveUnique(NEXT_ENUM) { rs.nextEnum(enum, predicate) }
-    }
+    override fun <E : Enum<E>> nextEnum(values: Array<E>, predicate: (E) -> Boolean): E =
+        resolveUnique(NEXT_ENUM) { rs.nextEnum(values, predicate) }
 
     // copy-pasta from RandomService due to need for reified
     /**

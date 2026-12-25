@@ -141,14 +141,11 @@ interface IRandom {
         numericalChars: Boolean = false,
     ): String
 
-    /** Returns a pseudo-randomly selected enum entry of type [E]. */
-    fun <E : Enum<E>> nextEnum(enum: Class<E>): E
-
     /** Returns a pseudo-randomly selected enum entry from an [Array] of [E] type [values]. */
     fun <E : Enum<E>> nextEnum(values: Array<E>): E
 
-    /** Returns a pseudo-randomly selected [enum] class of type [E] based on [predicate] for [E]. */
-    fun <E : Enum<E>> nextEnum(enum: Class<E>, predicate: (E) -> Boolean): E
+    /** Draw until [predicate] accepts an entry. It must accept at least one of [values]. */
+    fun <E : Enum<E>> nextEnum(values: Array<E>, predicate: (E) -> Boolean): E
 
     /** Returns a lowercase version 4 UUID (8-4-4-4-12) from 16 bytes of this generator. */
     fun nextUUID(): String

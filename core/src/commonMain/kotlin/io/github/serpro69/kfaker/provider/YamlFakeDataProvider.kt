@@ -11,7 +11,7 @@ import io.github.serpro69.kfaker.extension.AltKey
 /**
  * Abstract class for all concrete [FakeDataProvider]'s that use yml files as data source.
  *
- * @param T type of data provider (i.e. [Address])
+ * @param T concrete provider type returned by [unique]
  */
 abstract class YamlFakeDataProvider<T : FakeDataProvider>(fakerService: FakerService) :
     AbstractFakeDataProvider<T>(fakerService) {
@@ -87,7 +87,7 @@ abstract class YamlFakeDataProvider<T : FakeDataProvider>(fakerService: FakerSer
      * This function can be used to resolve locale-specific keys that are not present in the default
      * 'en' dictionaries.
      *
-     * An example usage (taken from [Address.countryCode]) looks something like this:
+     * For example, `Address.countryCode` uses the localized key when available.
      * ```
      * fun countryCode() = resolve("default_country_code" or "country_code")
      * ```
@@ -186,7 +186,7 @@ abstract class YamlFakeDataProvider<T : FakeDataProvider>(fakerService: FakerSer
      * This function can be used to resolve locale-specific keys that are not present in the default
      * 'en' dictionaries.
      *
-     * An example usage (taken from [Address.countryCode]) looks something like this:
+     * For example, `Address.countryCode` uses the localized key when available.
      * ```
      * fun countryCode() = resolve("default_country_code" or "country_code")
      * ```
@@ -207,9 +207,6 @@ abstract class YamlFakeDataProvider<T : FakeDataProvider>(fakerService: FakerSer
             resolveUniqueValue(altKey) { fakerService.resolve(yamlCategory, altKey) }
         } catch (e: DictionaryKeyNotFoundException) {
             resolveUniqueValue(primaryKey) { fakerService.resolve(yamlCategory, primaryKey) }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            throw e
         }
     }
 
@@ -228,11 +225,9 @@ abstract class YamlFakeDataProvider<T : FakeDataProvider>(fakerService: FakerSer
     ): String {
         return resolveUniqueValue(primaryKey, secondaryKey, thirdKey) {
             when {
-                secondaryKey != null && thirdKey != null -> {
-                    fakerService.resolve(yamlCategory, primaryKey, secondaryKey, thirdKey)
-                }
-                secondaryKey != null -> fakerService.resolve(yamlCategory, primaryKey, secondaryKey)
-                else -> fakerService.resolve(yamlCategory, primaryKey)
+                secondaryKey == null -> fakerService.resolve(yamlCategory, primaryKey)
+                thirdKey == null -> fakerService.resolve(yamlCategory, primaryKey, secondaryKey)
+                else -> fakerService.resolve(yamlCategory, primaryKey, secondaryKey, thirdKey)
             }
         }
     }

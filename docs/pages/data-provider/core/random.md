@@ -35,7 +35,7 @@ exclusive. Ranges and two-argument intervals include both endpoints.
 
     Faker().random.nextChar()
 
-    Faker().random.nextEnum(MyEnum::class)
+    Faker().random.nextEnum<MyEnum>()
 
     Faker().random.nextBoolean()
 
@@ -49,6 +49,20 @@ exclusive. Ranges and two-argument intervals include both endpoints.
 
     // and more
     ```
+
+## Enum entries
+
+Use `random.nextEnum<MyEnum>()` or pass an array of entries. With a predicate,
+`random.nextEnum(MyEnum.values()) { it != MyEnum.UNKNOWN }` draws until the
+predicate accepts an entry. Make sure the source can produce a matching entry.
+Only accepted entries reach the provider's uniqueness check.
+
+**Next major release** — Recompile JVM callers. The overloads taking a Java
+`Class` are now JVM extensions. In Kotlin, import `io.github.serpro69.kfaker.nextEnum`
+to keep using `random.nextEnum(MyEnum::class.java)`. In Java, call
+`RandomJvmKt.nextEnum(random, MyEnum.class)` or pass a predicate as the third
+argument. Custom `IRandom` implementations now implement the array overload
+with a predicate in place of the two class overloads.
 
 ## Locale-aware strings
 

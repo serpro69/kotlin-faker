@@ -149,7 +149,7 @@ class Homepage :
                     faker.random.nextLong(bound = 999L)
                     faker.random.randomString(length = 99)
                     faker.random.nextEnum<TestEnum>()
-                    faker.random.nextEnum(TestEnum::class.java) {
+                    faker.random.nextEnum(TestEnum.values()) {
                         it != TestEnum.SOME // Exclude 'SOME' enum
                     }
                     faker.random.nextUUID()

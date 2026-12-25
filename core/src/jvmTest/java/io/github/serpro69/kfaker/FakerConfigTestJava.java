@@ -18,6 +18,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class FakerConfigTestJava {
 
+    private enum Choice { FIRST, SECOND }
+
+    @Test
+    void drawEnumsFromJavaClasses() {
+        IRandom random = new Faker(FakerConfig.builder().withRandomSeed(0L).build()).getRandom();
+        assertEquals(Choice.SECOND, RandomJvmKt.nextEnum(random, Choice.class));
+        assertEquals(Choice.FIRST, RandomJvmKt.nextEnum(random, Choice.class, e -> e == Choice.FIRST));
+        assertEquals(487617019471545679L, random.nextLong());
+    }
+
     public static class Batch {
         public final List<Long> ids;
 

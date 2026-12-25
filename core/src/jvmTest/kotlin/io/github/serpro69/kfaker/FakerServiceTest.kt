@@ -26,7 +26,6 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldHaveSameLengthAs
 import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.string.shouldNotContain
-import java.util.Locale
 import java.util.Random
 import java.util.regex.Pattern
 import kotlinx.serialization.json.Json
@@ -176,14 +175,14 @@ internal class FakerServiceTest :
             }
 
             context("is set as `lang-COUNTRY` but dictionary file exists only for `lang`") {
-                val service = FakerService(Faker(), Locale.forLanguageTag("de-DE"))
+                val service = fakerService("de-DE")
 
                 @Suppress("LocalVariableName")
                 val `de-DE Dictionary` = service.load(YamlCategory.ADDRESS)
 
                 it("localized dictionary for `lang` should be loaded") {
                     `de-DE Dictionary` shouldContainExactly
-                        FakerService(Faker(), Locale.forLanguageTag("de"))
+                        fakerService("de")
                             .load(YamlCategory.ADDRESS)
                 }
             }
@@ -753,8 +752,7 @@ internal class FakerServiceTest :
                 context("it is set as `lang-COUNTRY` but dictionary file exists only for `lang`") {
                     val frFRDict =
                         fakerService("fr-FR", YamlCategory.ADDRESS)
-                            .dictionary // FakerService(Faker(),
-                    // Locale.forLanguageTag("fr-FR")).dictionary
+                            .dictionary
 
                     it("localized dictionary for `lang` should be loaded") {
                         frFRDict shouldNotBe null
@@ -765,8 +763,7 @@ internal class FakerServiceTest :
                 context("it is set as `lang_COUNTRY` String") {
                     val frFRDict =
                         fakerService("fr_FR", YamlCategory.ADDRESS)
-                            .dictionary // FakerService(Faker(),
-                    // Locale.forLanguageTag("fr-FR")).dictionary
+                            .dictionary
 
                     it("it should be set as `lang-COUNTRY` String") {
                         frFRDict shouldNotBe null

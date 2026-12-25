@@ -87,17 +87,13 @@ class RandomService internal constructor(
         return enumValues<E>()[x]
     }
 
-    override fun <E : Enum<E>> nextEnum(enum: Class<E>): E {
-        return randomValue(enum.enumConstants)
-    }
-
     override fun <E : Enum<E>> nextEnum(values: Array<E>): E {
         return randomValue(values)
     }
 
-    override tailrec fun <E : Enum<E>> nextEnum(enum: Class<E>, predicate: (E) -> Boolean): E {
-        val enumClass = nextEnum(enum)
-        return if (predicate(enumClass)) enumClass else nextEnum(enum, predicate)
+    override tailrec fun <E : Enum<E>> nextEnum(values: Array<E>, predicate: (E) -> Boolean): E {
+        val entry = nextEnum(values)
+        return if (predicate(entry)) entry else nextEnum(values, predicate)
     }
 
     /**

@@ -11,10 +11,8 @@ import io.github.serpro69.kfaker.regex.PortableRegex
 import io.github.serpro69.kfaker.runtime.RandomOperations
 import io.github.serpro69.kfaker.runtime.letterify
 import io.github.serpro69.kfaker.runtime.numerify
-import java.util.EnumMap
-import java.util.Locale
 
-/** JVM facade for embedded dictionary lookup, expression resolution and string generation. */
+/** Dictionary lookup, expression resolution and string generation for one Faker owner. */
 class FakerService internal constructor(
     internal val faker: AbstractFaker,
     locale: String,
@@ -22,24 +20,23 @@ class FakerService internal constructor(
 ) {
     internal constructor(faker: AbstractFaker) : this(faker, faker.config.locale, PayloadStore())
 
-    internal constructor(faker: AbstractFaker, locale: Locale) :
-        this(faker, locale.toLanguageTag(), PayloadStore())
-
     internal val randomService = faker.ownerRandom
     internal val regexGenerator = PortableRegex(randomService.random)
     private val resolver =
         DictionaryResolver(locale, RandomOperations { randomService.nextInt(it) }, store)
 
-    // Retain the JVM load API. Resolution never reads this mutable compatibility snapshot.
-    internal var dictionary: Dictionary = EnumMap(YamlCategory::class.java)
+    // Resolution never reads this mutable compatibility snapshot.
+    internal var dictionary: Dictionary = linkedMapOf()
         private set
 
-    /** Load the requested resource and include previously loaded siblings in the JVM snapshot. */
+    /** Return loaded categories in enum order, including previously loaded siblings. */
     fun load(category: YamlCategory, secondaryCategory: Category? = null): Dictionary {
         val data = resolver.view(category, secondaryCategory?.lowercase()).snapshot()
         val siblings = LinkedHashMap(dictionary[category].orEmpty())
         siblings.putAll(data)
-        dictionary = EnumMap(dictionary).apply { put(category, siblings) }
+        dictionary = (dictionary.keys + category).sorted().associateWithTo(linkedMapOf()) {
+            if (it == category) siblings else dictionary.getValue(it)
+        }
         return dictionary
     }
 
@@ -113,7 +110,7 @@ class FakerService internal constructor(
      */
     fun String.letterify() = letterify(true)
 
-    /** Generates from the portable grammar documented by [io.github.serpro69.kfaker.provider.misc.StringProvider.regexify]. */
+    /** Generates from the portable grammar using the owner's random stream. */
     val String.regexify: () -> String
         get() = { regexGenerator.generate(this) }
 }

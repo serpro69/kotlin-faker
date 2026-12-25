@@ -9,7 +9,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.long
 
-/** Detach the legacy mutable JVM load result from the resolver's cached projections. */
+/** Detach the mutable load result from the resolver's cached projections. */
 internal fun JsonObject.snapshot(): YamlCategoryData =
     keys.sorted().associateWithTo(linkedMapOf()) { getValue(it).snapshotValue() }
 
