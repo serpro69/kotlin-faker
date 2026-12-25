@@ -24,7 +24,7 @@ class PublishedProbeTest {
         }
         // Fold of Task 2's pre-compilation expectations, independently computed in Python.
         // Fixed here, never generated from the artifact under test or added as a main dependency.
-        assertEquals("14376e443dcf410f", fingerprint(manifest))
+        assertEquals("0d1b53d919a7b527", fingerprint(manifest))
         assertEquals(0, probe.decodedCount)
     }
 

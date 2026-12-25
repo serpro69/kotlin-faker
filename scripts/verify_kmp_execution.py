@@ -16,6 +16,20 @@ TARGETS = {
 
 # A partial XML report must not pass just because an unrelated common case ran.
 REQUIRED_CORE_CASES = {
+    "io.github.serpro69.kfaker.provider.ComposedProvidersTest": (
+        "emiratesCodeWorksForNamedAndSampledLookups",
+        "addressTemplatesExpandNamesBeforeDigits",
+        "addressFieldsAndNumericPostcodesFollowSeedOrder",
+        "regionalPostcodeUsesPortablePatternAndLocalCountry",
+        "swissPhonesCombineRegionalFormatsWithFrenchAndEnglishFields",
+        "moneyUsesFallbackCurrencyAndDrawsOnlyRequestedDecimals",
+        "generatedAndSuppliedEmailNamesShareTheOwnerStream",
+        "uniqueInternetRetainsTheSuppliedNameProvider",
+        "domainLabelsAndUserAgentKeysUsePortableTextRules",
+        "networkAddressesUseTheSameSeededStream",
+        "publicAddressesSkipPrivateCandidates",
+        "personAndRandomProviderShareTheOwnerStream",
+    ),
     "io.github.serpro69.kfaker.provider.CommonProvidersTest": (
         "nameTemplatesResolveNestedNamesInOrder",
         "dictionaryProvidersShareOneOwnerStream",

@@ -8,6 +8,7 @@ import io.github.serpro69.kfaker.helper.macAddress
 import io.github.serpro69.kfaker.helper.prepare
 import io.github.serpro69.kfaker.helper.userAgentKey
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
+import kotlin.jvm.JvmOverloads
 
 /** [FakeDataProvider] implementation for [YamlCategory.INTERNET] category. */
 @Suppress("unused")
@@ -22,25 +23,17 @@ class Internet internal constructor(fakerService: FakerService, private val name
     }
 
     fun domain(subdomain: Boolean = false, domain: String? = null): String {
-        val name: () -> String = {
-            prepare(nameProvider.lastName().split(" ").first(), fakerService.faker.config.locale)
+        val locale = fakerService.faker.config.locale
+        fun name() = prepare(nameProvider.lastName().substringBefore(' '), locale)
+
+        val parts = if (domain == null) {
+            mutableListOf(name())
+        } else {
+            domain.split(".").map { prepare(it, locale) }.toMutableList()
         }
-        return domain?.let {
-            domain
-                .split(".")
-                .map { domainPart -> prepare(domainPart, fakerService.faker.config.locale) }
-                .toMutableList()
-                .also {
-                    if (it.size < 2) it.add(safeDomainSuffix())
-                    if (subdomain && it.size < 3) it.add(0, name())
-                }
-                .joinToString(".")
-        }
-            ?: run {
-                mutableListOf(name(), safeDomainSuffix())
-                    .also { if (subdomain) it.add(0, name()) }
-                    .joinToString(".")
-            }
+        if (parts.size < 2) parts.add(safeDomainSuffix())
+        if (subdomain && parts.size < 3) parts.add(0, name())
+        return parts.joinToString(".")
     }
 
     /** Returns a random IPv4 address */

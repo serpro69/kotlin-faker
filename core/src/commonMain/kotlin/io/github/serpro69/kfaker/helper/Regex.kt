@@ -6,7 +6,7 @@ package io.github.serpro69.kfaker.helper
  * Borrowed from
  * https://github.com/faker-ruby/faker/blob/b0ab11d93dd09c513a1009a28325ff6efdddf9a2/lib/faker/default/internet.rb#L349
  */
-internal val reservedNets: List<Regex> =
+private val reservedNets: List<Regex> =
     listOf(
         Regex("""^0\./"""), // 0.0.0.0      - 0.255.255.255
         Regex("""^192\.0\.2\."""), // 192.0.2.0    - 192.0.2.255
@@ -23,7 +23,7 @@ internal val reservedNets: List<Regex> =
  * Borrowed from
  * https://github.com/faker-ruby/faker/blob/b0ab11d93dd09c513a1009a28325ff6efdddf9a2/lib/faker/default/internet.rb#L317
  */
-internal val privateNets: List<Regex> =
+private val privateNets: List<Regex> =
     listOf(
         Regex("""^10\."""), // 10.0.0.0    - 10.255.255.255
         Regex("""^100\.(6[4-9]|[7-9]\d|1[0-1]\d|12[0-7])\."""), // 100.64.0.0  - 100.127.255.255
@@ -46,5 +46,5 @@ internal val isPrivateNet: (addr: (String)) -> Boolean = { privateNets.any(it::c
  * expressions lists.
  */
 internal val isReservedNet: (addr: (String)) -> Boolean = {
-    listOf(privateNets, reservedNets).flatten().any(it::contains)
+    isPrivateNet(it) || reservedNets.any(it::contains)
 }

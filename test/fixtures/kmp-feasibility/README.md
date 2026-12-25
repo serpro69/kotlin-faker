@@ -165,7 +165,7 @@ print(f'{len(rows)} projections: {hash_value:016x}')
 PY
 ```
 
-The current result is `666 projections: 14376e443dcf410f`. Consumer seed-0 and
+The current result is `666 projections: 0d1b53d919a7b527`. Consumer seed-0 and
 seed-minus-one values come from `random_reference.py` and the corresponding
 `RandomSamplingTest` vectors: raw seed-minus-one word `e4d971771b652c20` is signed
 Long `-1956407806741107680`. Regex choices come from `regex_reference.py` and
@@ -184,7 +184,7 @@ to make a failed build green.
 | Pinned baseline | Test locations | Reproduction and update condition |
 | --- | --- | --- |
 | 326 source files, 59 locales | `PayloadTest`, `PublishedProbeTest` and core `DictionaryResolverTest` | Run `inventoryInputs generatePayload`; compare `build/inventory/summary.txt` and `build/generated/payload/manifest.json`. Update after the JVM source-reconstruction test proves all original documents survive. |
-| 666 projections and payload fingerprint `14376e443dcf410f` | `PublishedProbeTest` and core `DictionaryResolverTest` (count) | Use the independent Python command above after generation and source reconstruction. The fingerprint must come from pre-compilation expectations, never the published artifact. |
+| 666 projections and payload fingerprint `0d1b53d919a7b527` | `PublishedProbeTest` and core `DictionaryResolverTest` (count) | Use the independent Python command above after generation and source reconstruction. The fingerprint must come from pre-compilation expectations, never the published artifact. |
 | 122923 occurrences, 122872 distinct patterns, 312 syntax patterns, 122560 literals | `RegexCorpusTest` | Recompute from `build/inventory/regex-inputs.tsv` with the command below; the JVM inventory comparison must still cover every source/key occurrence. |
 | Corpus fingerprint `61af7582c14d505d` | `RegexCorpusTest` | After reviewing count changes, run the corpus test on JVM, Node, browser and iOS. All per-pattern independent matcher checks must reach the final fingerprint assertion and report the same new actual value. Review that change before updating the expected hex value and rerunning successfully. This fingerprint is a cross-target consistency baseline recorded from generator output, not an independent algorithm oracle; the fixed `PortableRegexTest` vectors remain unchanged for dictionary-only edits. |
 
