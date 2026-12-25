@@ -106,6 +106,7 @@ class CommonProvidersTest {
         val flagged = Regex("[ab]", RegexOption.IGNORE_CASE)
         assertFailsWith<IllegalArgumentException> { strings.unique.regexify(flagged) }
         assertEquals("m5東京q0", strings.bothify("?#東京?#"))
+        assertEquals("iasDZ", strings.letterify("?????"))
     }
 
     @Test
