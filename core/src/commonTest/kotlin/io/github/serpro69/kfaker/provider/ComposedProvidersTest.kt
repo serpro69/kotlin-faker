@@ -6,6 +6,7 @@ import io.github.serpro69.kfaker.fakerConfig
 import io.github.serpro69.kfaker.helper.isPrivateNet
 import io.github.serpro69.kfaker.helper.isReservedNet
 import io.github.serpro69.kfaker.provider.misc.RandomProvider
+import kotlin.random.Random
 import kotlin.test.*
 import kotlinx.datetime.LocalDate
 
@@ -169,10 +170,26 @@ class ComposedProvidersTest {
     fun publicAddressesRetryTheZeroPrefixOnTheOwnerStream() {
         val service = service(seed = 6)
         val internet = Internet(service, Name(service))
+        // The first four draws produce 0.153.70.144.
         assertEquals("39.112.148.80", internet.publicIPv4Address())
         assertEquals(2174459033575661147L, service.randomService.nextLong())
         assertTrue(isReservedNet("0.153.70.144"))
         assertFalse(isReservedNet("1.153.70.144"))
+    }
+
+    @Test
+    fun publicAddressesCanSkipLongRunsOfReservedCandidates() {
+        val rejected = 20_000
+        var draws = 0
+        val source = object : Random() {
+            override fun nextBits(bitCount: Int): Int = error("Expected bounded octet draws")
+            override fun nextInt(until: Int) = if (draws++ < rejected * 4) 0 else 1
+        }
+        val owner = object : AbstractFaker(fakerConfig { random = source }) {
+            val internet = Internet(fakerService, Name(fakerService))
+        }
+        assertEquals("1.1.1.1", owner.internet.publicIPv4Address())
+        assertEquals((rejected + 1) * 4, draws)
     }
 
     @Test

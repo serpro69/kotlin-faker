@@ -45,9 +45,15 @@ class Internet internal constructor(fakerService: FakerService, private val name
         return ranges.map { fakerService.randomService.nextInt(it) }.joinToString(".")
     }
 
-    /** Returns a random public IPv4 address */
-    fun publicIPv4Address(): String =
-        with(iPv4Address()) { if (isReservedNet(this)) publicIPv4Address() else this }
+    /**
+     * Draws complete IPv4 addresses until one passes the private and reserved network checks.
+     * A caller-supplied random source must eventually produce an accepted address.
+     */
+    fun publicIPv4Address(): String {
+        var address = iPv4Address()
+        while (isReservedNet(address)) address = iPv4Address()
+        return address
+    }
 
     /**
      * Returns a random IPv6 address

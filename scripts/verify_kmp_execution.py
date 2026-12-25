@@ -29,6 +29,7 @@ REQUIRED_CORE_CASES = {
         "networkAddressesUseTheSameSeededStream",
         "publicAddressesSkipPrivateCandidates",
         "publicAddressesRetryTheZeroPrefixOnTheOwnerStream",
+        "publicAddressesCanSkipLongRunsOfReservedCandidates",
         "personAndRandomProviderShareTheOwnerStream",
     ),
     "io.github.serpro69.kfaker.provider.CommonProvidersTest": (
