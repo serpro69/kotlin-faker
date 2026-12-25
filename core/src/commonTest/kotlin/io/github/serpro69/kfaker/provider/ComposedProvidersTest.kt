@@ -166,6 +166,16 @@ class ComposedProvidersTest {
     }
 
     @Test
+    fun publicAddressesRetryTheZeroPrefixOnTheOwnerStream() {
+        val service = service(seed = 6)
+        val internet = Internet(service, Name(service))
+        assertEquals("39.112.148.80", internet.publicIPv4Address())
+        assertEquals(2174459033575661147L, service.randomService.nextLong())
+        assertTrue(isReservedNet("0.153.70.144"))
+        assertFalse(isReservedNet("1.153.70.144"))
+    }
+
+    @Test
     fun personAndRandomProviderShareTheOwnerStream() {
         val service = service(seed = 42)
         val person = Person(service.randomService.random)

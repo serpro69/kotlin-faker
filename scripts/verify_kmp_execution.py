@@ -28,6 +28,7 @@ REQUIRED_CORE_CASES = {
         "domainLabelsAndUserAgentKeysUsePortableTextRules",
         "networkAddressesUseTheSameSeededStream",
         "publicAddressesSkipPrivateCandidates",
+        "publicAddressesRetryTheZeroPrefixOnTheOwnerStream",
         "personAndRandomProviderShareTheOwnerStream",
     ),
     "io.github.serpro69.kfaker.provider.CommonProvidersTest": (
