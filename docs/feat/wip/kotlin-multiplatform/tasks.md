@@ -464,7 +464,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 12: Port locale-aware random strings
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Tasks 1, 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -473,10 +473,20 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 12.1 Generate deterministic exemplar tables from pinned build-time ICU data, preserving character-option flags.
-- [ ] 12.2 Settle tags outside bundled locales and empty-table behavior explicitly, recording accepted-input changes.
-- [ ] 12.3 Implement common locale-string components and update JVM delegations, removing runtime ICU when its last consumer migrates.
+- [x] 12.1 Generate deterministic exemplar tables from pinned build-time ICU data, preserving character-option flags.
+- [x] 12.2 Settle tags outside bundled locales and empty-table behavior explicitly, recording accepted-input changes.
+- [x] 12.3 Implement common locale-string components and update JVM delegations, removing runtime ICU when its last consumer migrates.
 - [ ] 12.4 Execute actual production locale/Unicode/options/seeded cases on all targets without consumer ICU.
+
+### Execution context
+
+- **2026-12-25 — observed** — Started at `a4dd5d123d1c7c1cd536f4bad8c871bf69ae831f` on `feat/kmp_support` with no staged, unstaged or untracked changes. Tasks 1 and 6 are complete. Only JVM `RandomService` reads ICU in production. The baseline core runtime resolves ICU4J 77.1 (`c74eee91-63e7-4f91-8c17-ac3b477b108e`). The independent feasibility inventory uses its own build classpath.
+- **2026-12-25 — observed** — The full 77.1 inventory includes 881 regular locales and 933 entries with legacy aliases. Chakma and Adlam have supplementary code points outside the original Task 1 sample (`ea167436-9898-4290-aa5b-5739549c1c2f`, `fae5a3a2-9b05-4e21-95a3-3e71ea95f324`). Split the work into generation, shared sampling and tests, then JVM migration and evidence. Preserve the ASCII overload, option order, owner stream and uniqueness key. Task 30 still owns promotion of the service declarations.
+
+- **2026-12-25 — explicitly accepted** — The user chose all ICU locales plus bundled tags, hyphen and underscore normalization, parent lookup, unknown-language rejection, explicit `und` and failure for empty positive-length selections. The [locale contract](design.md#locale-characters-dates-and-other-jvm-types) records the API and draw order. The user authorized committing and pushing Task 12 for PR #290 CI.
+
+- **2026-12-25 — observed** — Generation (`f11a6bca-8f74-49c0-a990-c7edbed37ff9`) produced 936 sorted lookup keys. Common metadata compilation, the active JVM API dump and dependency reporting passed (`fd7b589f-af1d-4d5c-ad54-7bbb2d424abe`). ICU4J is absent from core's JVM runtime. Focused JVM, Node, API and formatting checks passed (`6eea3b94-650d-4657-a27c-b1bb79b0a1ba`).
+- **2026-12-25 — compatibility** — Compared the compiled JAR against independent ICU set iteration (`d6f962ff-6a12-46b3-8632-4801cdae6bcc`, `7658d0eb-3920-4689-a15f-3772526cc751`). All four sets matched for 933 ICU entries plus root. Of 59 bundled tags only `en-NEP` differed on this host. Java parsed it as Nepali. The selected parent policy resolves it to English, as it does for `en-IND` and `en-PAK`. The [migration guide](../../../pages/data-provider/core/random.md#locale-aware-strings) specifies `ne` for Nepali.
 
 ## Task 30: Close common runtime and provider-base declarations
 

@@ -50,6 +50,34 @@ exclusive. Ranges and two-argument intervals include both endpoints.
     // and more
     ```
 
+## Locale-aware strings
+
+**Next major release** — Pass a language tag such as `"nb-NO"` in place of a Java
+`Locale`. Recompile JVM callers and use `locale.toLanguageTag()` for an existing
+locale. Both the fixed and ranged overloads accept tags. Calling `randomString()`
+without locale options still selects the ASCII overload.
+
+```kotlin
+val random = Faker().random
+val letters = random.randomString(length = 12, locale = "eo", indexChars = false)
+val text = random.randomString(min = 4, max = 8, locale = "fil_PH", punctuationChars = true)
+```
+
+Character tables come from ICU4J 77.1 at build time and include languages beyond
+the dictionary set. Lookup ignores case, accepts underscores and hyphens, and
+tries parent tags. For example, `sr-Latn-ZZ` uses `sr-Latn`. The bundled tag
+`en-NEP` now uses English. Pass `ne` for Nepali, which Java previously selected
+when parsing `en-NEP` as a language tag. An unknown language
+such as `zz-ZZ` throws `IllegalArgumentException` for a positive length. It previously
+could use the host's default language.
+
+Each draw selects one Unicode code point. Supplementary characters take two UTF-16
+units in a Kotlin string. The pool includes standard characters, then optional
+auxiliary, index, punctuation and ASCII digits. Only index characters are enabled
+by default. The root tag `und` requires punctuation or digits for positive lengths.
+An empty pool throws `NoSuchElementException`. A nonpositive length returns `""`.
+The ranged overload draws its inclusive length before checking the pool.
+
 ## Timestamps
 
 **Next major release** — All three date methods return a `FakerTimestamp` with a

@@ -1,16 +1,13 @@
 package io.github.serpro69.kfaker
 
-import com.ibm.icu.text.UnicodeSet
-import com.ibm.icu.util.LocaleData
-import com.ibm.icu.util.ULocale
 import io.github.serpro69.kfaker.runtime.asciiString
 import io.github.serpro69.kfaker.runtime.choose
 import io.github.serpro69.kfaker.runtime.inclusive
+import io.github.serpro69.kfaker.runtime.localeString
 import io.github.serpro69.kfaker.runtime.nextLetter
 import io.github.serpro69.kfaker.runtime.nextUuid
 import io.github.serpro69.kfaker.runtime.randomSublist
 import io.github.serpro69.kfaker.runtime.randomSubset
-import java.util.Locale
 import kotlin.random.Random
 import kotlin.time.Instant
 import kotlinx.datetime.UtcOffset
@@ -29,8 +26,6 @@ class RandomService internal constructor(
     internal val random: Random,
 ) : IRandom {
     internal constructor(config: FakerConfig) : this(config, config.newRandom())
-
-    private val numericCharset = ('0'..'9')
 
     override fun nextInt() = random.nextInt()
 
@@ -67,66 +62,24 @@ class RandomService internal constructor(
 
     override fun randomString(
         length: Int,
-        locale: Locale,
+        locale: String,
         indexChars: Boolean,
         auxiliaryChars: Boolean,
         punctuationChars: Boolean,
         numericalChars: Boolean,
-    ): String {
-        if (length < 1) return "" // base case
-
-        val localeData = LocaleData.getInstance(ULocale.forLocale(locale))
-        val mainChars =
-            localeData
-                .getExemplarSet(UnicodeSet.MIN_VALUE, LocaleData.ES_STANDARD)
-                .ranges()
-                .flatMap { (it.codepoint..it.codepointEnd).map { code -> Char(code) } }
-        val auxChars =
-            if (auxiliaryChars) {
-                localeData
-                    .getExemplarSet(UnicodeSet.MIN_VALUE, LocaleData.ES_AUXILIARY)
-                    .ranges()
-                    .flatMap { (it.codepoint..it.codepointEnd).map { code -> Char(code) } }
-            } else emptyList()
-        val idxChars =
-            if (indexChars) {
-                localeData
-                    .getExemplarSet(UnicodeSet.MIN_VALUE, LocaleData.ES_INDEX)
-                    .ranges()
-                    .flatMap { (it.codepoint..it.codepointEnd).map { code -> Char(code) } }
-            } else emptyList()
-        val punctChars =
-            if (punctuationChars) {
-                localeData
-                    .getExemplarSet(UnicodeSet.MIN_VALUE, LocaleData.ES_PUNCTUATION)
-                    .ranges()
-                    .flatMap { (it.codepoint..it.codepointEnd).map { code -> Char(code) } }
-            } else emptyList()
-        val numChars = if (numericalChars) numericCharset else emptyList()
-        val chars = (mainChars + auxChars + idxChars + punctChars + numChars)
-        if (chars.isEmpty()) throw NoSuchElementException("No characters for locale $locale")
-        return List(length) { randomValue(chars) }.joinToString("")
-    }
+    ): String =
+        random.localeString(length, locale, indexChars, auxiliaryChars, punctuationChars, numericalChars)
 
     override fun randomString(
         min: Int,
         max: Int,
-        locale: Locale,
+        locale: String,
         indexChars: Boolean,
         auxiliaryChars: Boolean,
         punctuationChars: Boolean,
         numericalChars: Boolean,
-    ): String {
-        val len = nextInt(min, max)
-        return randomString(
-            len,
-            locale,
-            indexChars = indexChars,
-            auxiliaryChars = auxiliaryChars,
-            punctuationChars = punctuationChars,
-            numericalChars = numericalChars,
-        )
-    }
+    ): String =
+        random.localeString(min..max, locale, indexChars, auxiliaryChars, punctuationChars, numericalChars)
 
     /** Returns a randomly selected enum entry of type [E]. */
     inline fun <reified E : Enum<E>> nextEnum(): E {

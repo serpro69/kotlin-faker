@@ -41,6 +41,14 @@ class FakerConfigTestJava {
     }
 
     @Test
+    void useLanguageTagsForLocaleStrings() {
+        var random = new Faker(FakerConfig.builder().withRandomSeed(0L).build()).getRandom();
+        String tag = java.util.Locale.forLanguageTag("eo").toLanguageTag();
+        assertEquals("DDueAT(‘:N6y", random.randomString(12, tag, true, true, true, true));
+        assertEquals("YlzvFVH", random.randomString(4, 8, "fil-PH", true, false, false, false));
+    }
+
+    @Test
     void rejectJvmDatesOutsideThePortableRangeBeforeDrawing() {
         Faker faker = new Faker(FakerConfig.builder().withRandomSeed(0L).build());
         var beyond = ConvertersKt.toKotlinLocalDate(java.time.LocalDate.of(1_000_000, 1, 1));

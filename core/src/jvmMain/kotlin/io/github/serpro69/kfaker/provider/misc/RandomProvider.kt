@@ -21,7 +21,6 @@ import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_SUBLIST
 import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_SUBSET
 import io.github.serpro69.kfaker.provider.misc.RandomProvider.Key.RANDOM_VALUE
 import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
-import java.util.Locale
 import kotlin.time.Instant
 import kotlinx.datetime.UtcOffset
 
@@ -89,7 +88,7 @@ class RandomProvider internal constructor(fakerService: FakerService) :
 
     override fun randomString(
         length: Int,
-        locale: Locale,
+        locale: String,
         indexChars: Boolean,
         auxiliaryChars: Boolean,
         punctuationChars: Boolean,
@@ -109,7 +108,7 @@ class RandomProvider internal constructor(fakerService: FakerService) :
     override fun randomString(
         min: Int,
         max: Int,
-        locale: Locale,
+        locale: String,
         indexChars: Boolean,
         auxiliaryChars: Boolean,
         punctuationChars: Boolean,

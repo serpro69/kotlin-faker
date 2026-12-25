@@ -1,4 +1,5 @@
 import java.util.zip.ZipFile
+import utils.generateExemplars
 
 plugins { kotlin("multiplatform") }
 
@@ -6,10 +7,21 @@ extra["coreDirectory"] = projectDir
 apply(from = "gradle/payload.gradle.kts")
 
 val generatedPayload = layout.buildDirectory.dir("generated/payload/commonMain")
+val generatedExemplars = layout.buildDirectory.dir("generated/exemplars/commonMain")
+val generateLocaleExemplars by tasks.registering {
+    val version = libs.versions.icu4j.get()
+    inputs.property("icuVersion", version)
+    outputs.dir(generatedExemplars)
+    doLast {
+        generateExemplars(version, generatedExemplars.get().file("LocaleExemplars.kt").asFile)
+    }
+}
+
 kotlin {
     sourceSets {
         commonMain {
             kotlin.srcDir(files(generatedPayload).builtBy(tasks.named("generatePayload")))
+            kotlin.srcDir(files(generatedExemplars).builtBy(generateLocaleExemplars))
             dependencies { implementation(libs.kotlinx.serialization.json) }
         }
         jvmMain { resources.exclude("locales/**") }

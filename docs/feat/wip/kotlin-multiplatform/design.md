@@ -137,7 +137,11 @@ Unsupported constructs fail with the pattern position and reason. Full Java/RgxG
 
 ### Locale characters, dates and other JVM types
 
-Locale-aware random strings must keep working for bundled locales. Prefer generating the required ICU exemplar character tables at build time from a pinned data version, retaining the main/auxiliary/index/punctuation options. Enumerate the existing behavior for locale tags beyond bundled dictionaries before choosing a support boundary; any lost accepted input needs an explicit migration decision. No silent ASCII fallback is permitted.
+On 2026-12-25 the user chose all ICU locales plus bundled tags for locale-aware strings. Both `randomString(length, locale, …)` and `randomString(min, max, locale, …)` take a `String` tag defaulting to `config.locale`. Recompile JVM callers and pass `locale.toLanguageTag()` for a Java locale. The separate ASCII overload stays unchanged.
+
+Use ICU4J 77.1 at build time, including legacy aliases. Match tags case-insensitively, normalize underscores to hyphens and remove trailing subtags until a table matches. This preserves Esperanto and Filipino. Unknown languages such as `zz-ZZ` throw `IllegalArgumentException` instead of using a machine default. Use `und` for the root set. Positive lengths with an empty selection throw `NoSuchElementException`. Nonpositive lengths return an empty string before lookup. The ranged overload draws the inclusive length first.
+
+Sample one code point per bounded draw. Keep ascending order within each set and concatenate standard, optional auxiliary, optional index, optional punctuation and optional ASCII digits, retaining duplicates across sets. Ignore ICU string elements as before. A supplementary character such as a Chakma letter now occupies two UTF-16 units and counts as one draw. Only the index option defaults to enabled.
 
 Task 11 uses `kotlinx-datetime:0.8.0` as a common API dependency with `kotlin.time.Instant`. The next-major contract below incorporates the user's timestamp and birthday choices from 2026-12-13. Recompile JVM callers after migrating the Java time types.
 

@@ -17,6 +17,7 @@ dependencies {
     // needed to be able to apply external plugin
     // https://docs.gradle.org/current/userguide/custom_plugins.html#applying_external_plugins_in_precompiled_script_plugins
     implementation(libs.bundles.gradle.plugins)
+    implementation(libs.icu4j)
 }
 
 tasks.withType<AbstractArchiveTask>().configureEach {

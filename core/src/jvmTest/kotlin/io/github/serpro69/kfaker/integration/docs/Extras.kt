@@ -504,7 +504,7 @@ class Extras :
                 // --8<-- [start:extras_random_everything_five]
                 faker.random.randomString(
                     length = 24,
-                    locale = Locale.forLanguageTag("nb-NO"),
+                    locale = "nb-NO",
                     indexChars = true,
                     auxiliaryChars = true,
                     punctuationChars = true,

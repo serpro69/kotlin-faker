@@ -8,7 +8,6 @@ import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import java.time.OffsetDateTime
-import java.util.*
 import kotlin.random.Random
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -160,6 +159,18 @@ class FakerConfigTest : DescribeSpec() {
             random.randomSubset(linkedSetOf(1, 2, 3)) shouldBe emptySet<Int>()
         }
 
+        it("uses configured tags and one owner stream for ordinary and unique locale strings") {
+            val config = fakerConfig {
+                locale = "fil_PH"
+                randomSeed = 0
+            }
+            val random = Faker(config).random
+            random.randomString(12, "eo", true, true, true, true) shouldBe "DDueAT(‘:N6y"
+            random.unique.randomString(min = 4, max = 8) shouldBe "YlzvFVH"
+            random.randomString(10, "ff-Adlm", true, true, true, true) shouldBe "𞤛𞤛𞤢‑𞤿𞥅𞤳‑𞤲𞤲"
+            random.nextLong() shouldBe -1051217853930060465L
+        }
+
         it("rejects unavailable collection and locale choices before calling a custom source") {
             val noDraws = object : Random() {
                 override fun nextBits(bitCount: Int): Int = error("unexpected bit draw")
@@ -170,7 +181,7 @@ class FakerConfigTest : DescribeSpec() {
             shouldThrow<NoSuchElementException> { random.randomSublist(emptyList<Int>()) }
             shouldThrow<NoSuchElementException> { random.randomSubset(setOf(1), 2) }
             shouldThrow<NoSuchElementException> {
-                random.randomString(length = 1, locale = Locale.ROOT, indexChars = false)
+                random.randomString(length = 1, locale = "und", indexChars = false)
             }
         }
 

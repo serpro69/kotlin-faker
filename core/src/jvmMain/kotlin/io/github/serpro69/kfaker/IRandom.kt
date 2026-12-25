@@ -1,6 +1,5 @@
 package io.github.serpro69.kfaker
 
-import java.util.Locale
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.UtcOffset
@@ -111,25 +110,17 @@ interface IRandom {
     fun nextChar(): Char
 
     /**
-     * Returns [String] with the specified [length] (or an empty string for a `length < 1`)
-     * consisting of pseudo-randomly generated characters in a given [locale] with optional
-     * [auxiliaryChars] and [numericalChars]
+     * Draws [length] Unicode code points from the standard exemplars of [locale]. Include
+     * auxiliary, index, punctuation and ASCII digits in that order when enabled. A supplementary
+     * character occupies two UTF-16 units. Nonpositive lengths return an empty string.
      *
-     * @param length the length of the resulting string. Default: `24`
-     * @param locale locale to use to generate the charset. Defaults to `locale` config value set
-     *   for the `faker` instance.
-     * @param indexChars add additional index chars to the resulting string, as defined in
-     *   [Character_Elements](https://www.unicode.org/reports/tr35/tr35-general.html#Character_Elements).
-     *   Default: `true`
-     * @param auxiliaryChars add additional auxiliary chars to the resulting string as defined in
-     *   [Character_Elements](https://www.unicode.org/reports/tr35/tr35-general.html#Character_Elements).
-     *   Default: `false`
-     * @param numericalChars add additional numerical chars from 0 to 9 to the resulting string
-     *   Default: `false`
+     * Tags accept hyphens or underscores and fall back to parent tags. Use "und" for the root.
+     * @throws IllegalArgumentException if the language is unknown for a positive length.
+     * @throws NoSuchElementException if the selected sets are empty for a positive length.
      */
     fun randomString(
         length: Int = 24,
-        locale: Locale = Locale.forLanguageTag(config.locale),
+        locale: String = config.locale,
         indexChars: Boolean = true,
         auxiliaryChars: Boolean = false,
         punctuationChars: Boolean = false,
@@ -137,27 +128,13 @@ interface IRandom {
     ): String
 
     /**
-     * Returns [String] with a randomLength withing the specified [min] and [max] boundaries (or an
-     * empty string for if `randomLength < 1`) consisting of pseudo-randomly generated characters in
-     * a given [locale] with optional [auxiliaryChars] and [numericalChars]
-     *
-     * @param min the minimum length of the resulting string.
-     * @param max the maximum length of the resulting string.
-     * @param locale locale to use to generate the charset. Defaults to `locale` config value set
-     *   for the `faker` instance.
-     * @param indexChars add additional index chars to the resulting string, as defined in
-     *   [Character_Elements](https://www.unicode.org/reports/tr35/tr35-general.html#Character_Elements).
-     *   Default: `true`
-     * @param auxiliaryChars add additional auxiliary chars to the resulting string as defined in
-     *   [Character_Elements](https://www.unicode.org/reports/tr35/tr35-general.html#Character_Elements).
-     *   Default: `false`
-     * @param numericalChars add additional numerical chars from 0 to 9 to the resulting string
-     *   Default: `false`
+     * Draws a length from [min] through [max] inclusive, then applies the same locale,
+     * character options and failure rules as the fixed-length overload.
      */
     fun randomString(
         min: Int,
         max: Int,
-        locale: Locale = Locale.forLanguageTag(config.locale),
+        locale: String = config.locale,
         indexChars: Boolean = true,
         auxiliaryChars: Boolean = false,
         punctuationChars: Boolean = false,
