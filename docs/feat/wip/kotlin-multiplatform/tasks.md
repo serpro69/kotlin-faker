@@ -13,7 +13,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–11, 25, 26 and 31 are complete. Task 12 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–12, 25, 26 and 31 are complete. Task 30 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -464,7 +464,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 12: Port locale-aware random strings
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Tasks 1, 6
 - **Size:** M
 - **Can run in parallel with:** —
@@ -476,7 +476,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 12.1 Generate deterministic exemplar tables from pinned build-time ICU data, preserving character-option flags.
 - [x] 12.2 Settle tags outside bundled locales and empty-table behavior explicitly, recording accepted-input changes.
 - [x] 12.3 Implement common locale-string components and update JVM delegations, removing runtime ICU when its last consumer migrates.
-- [ ] 12.4 Execute actual production locale/Unicode/options/seeded cases on all targets without consumer ICU.
+- [x] 12.4 Execute actual production locale/Unicode/options/seeded cases on all targets without consumer ICU.
 
 ### Execution context
 
@@ -493,6 +493,12 @@ The user requested leaving CI running, recording the state and committing this c
 - **2026-12-25 — isolated reviews** — Reviewed the 16 implementation files in `a4dd5d123..3f801186d`, excluding task bookkeeping. The code reviewer returned COMMENT (P2) and security reviewer COMMENT (P3) on repeated prefix copying in `LocaleString.kt`. The behavior reviewer approved after checking caller and Apple evidence. The CLI excludes RandomProvider. No new external data destination was found. The version check establishes the loaded ICU version, without artifact authentication.
 - **2026-12-25 — external reviews** — PAL clink used Claude (observed `claude-opus-5-5[1m]`, configured model unknown) for each review. Quality COMMENT, behavior APPROVE with P3 migration feedback, security APPROVE. Read receipts were unavailable, so these are attributed observations only. The proposed cache has no measured need. Keep length-first behavior, including a zero draw from a mixed range returning an empty string. The separate feasibility inventory also pins 77.1. Future ICU upgrades should update both pins and rerun the inventory.
 - **2026-12-25 — review corrections** — Repeating the comparison with a German default confirmed host-dependent fallback for `en-BORK` and `en-PAK` (`c08a7668-8758-4cdb-a96a-4edd0de64d82`). Updated the migration guide. The shared test now checks the entire ordered pool for 52 exact and seven parent lookups. Repeated substring copies grew quadratically for long tags. Limit the lookup prefix to one character beyond the longest generated key, preserving the boundary separator without rejecting any tag. Check both success and failure with 10,000 trailing subtags.
+
+- **2026-12-25 — corrections verified locally** — The full local checks above passed on the corrected files (`226c8c75-d27f-476a-a7b7-9b1df0ad31a1`). Generated JVM POM and Gradle metadata listed only Kotlin and kotlinx dependencies. All 936 tag keys and Unicode strings validated (`2e736f32-49d8-44ed-8369-ba25818cc6df`). The longest key is 19 characters. The lookup examines at most 20 input units before trying parents. This addresses the source of the quality and security comments without adding an input limit.
+- **2026-12-25 — corrected targets** — [PR #290 run 51791590485](https://github.com/serpro69/kotlin-faker/actions/runs/51791590485) tested merge `e9eaf1f47` with tree `1c6f8e0b3a68361d030e689f5e8d87da6620cea8`, identical to `eb798c50a`. The first run was superseded. Downloaded reports confirmed 4,577 passing cases per JDK and 72 in each JS runtime, with all six required locale cases. JVM Kover measured all 38 lines and 26 branches in the common locale implementation (`ff2b1d7d-11ca-4cfb-8cf4-9a7c3c2fc98a`). [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/51791590465), API, docs, native CLI, Windows and macOS passed. The [first iOS job](https://github.com/serpro69/kotlin-faker/actions/runs/51791590485/job/160114332613) had zero steps and no runner assigned. GitHub reported capacity constraints. Rescheduled only that job.
+
+- **2026-12-25 — complete** — The [second iOS job](https://github.com/serpro69/kotlin-faker/actions/runs/51791590485/job/160122572030) also received no runner. The [third job](https://github.com/serpro69/kotlin-faker/actions/runs/51791590485/job/160128604785) passed. Downloaded reports and the task log confirmed 72 successful cases on the Arm64 simulator, each locale test exactly once, common metadata compilation and device linking (`1b604bf8-9242-432c-a190-1ffdd2f3490c`). JS and iOS provide execution evidence only. All Task 12 target checks passed on `eb798c50a`. The independently reviewed changes and directly verified corrections have no open Task 12 findings.
+- **2026-12-25 — PR status** — The unrelated Ubuntu address assertion and the dependent final result failed. Only runner cancellations were rescheduled. The [Task 28 follow-up](#task-28-close-composed-and-locale-special-core-providers) records the evidence and next action. Task 30 is next. Publication and tagging remain gated.
 
 ## Task 30: Close common runtime and provider-base declarations
 
@@ -539,6 +545,7 @@ The user requested leaving CI running, recording the state and committing this c
 ### Subtasks
 
 - [ ] 28.1 Move Address/Internet/Money/PhoneNumber/CurrencySymbol/Separator onto the tested common resolver and utility paths.
+  - **2026-12-25 — inherited failure, Task 28 implementer** — [Ubuntu job 160115185618](https://github.com/serpro69/kotlin-faker/actions/runs/51791590485/job/160115185618) failed `FakerIT.kt:38` on `address.countryByName`. In `en/address.yml` line 754, `united_arab_emirates` has an empty value while `country_by_code.AE` names the country. Both the named lookup and the first `countryByName("")` draw from seed 436 returned empty in `3ec83db0-8e60-4e5a-9753-99f180caa8ce`. These files are unchanged by Task 12. The dictionary correction is outside the locale-string port. Review the proposed `AE` value, verify direct and sampled lookups, reconstruct the YAML sources and update the [reviewed payload baseline](../../../../test/fixtures/kmp-feasibility/README.md#updating-the-reviewed-dictionary-baseline) before rerunning the PR suite. Do not weaken the nonempty assertion.
 - [ ] 28.2 Wire provider composition such as Internet's Name reference and verify typed unique-factory dependencies.
 - [ ] 28.3 Confirm Person/RandomProvider common signatures are ready for Faker; defer no missing provider type to Task 13.
 - [ ] 28.4 Run actual common cross-category/phone/currency/money/Internet composition tests on every target.
