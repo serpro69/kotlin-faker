@@ -90,14 +90,18 @@ class Homepage :
                     assertEquals(countries.distinct().size, 100)
                     // --8<-- [end:unique_data_one]
                 }
-                it("should generate unique countries, but not unique cities") {
-                    val faker = Faker()
+                it("should allow repeated cities after generating unique countries") {
                     // --8<-- [start:unique_data_two]
+                    // Spanish cities come from a fixed list with fewer than 1,000 entries.
+                    val faker = Faker(fakerConfig {
+                        locale = "es"
+                        randomSeed = 0L
+                    })
                     val countries = List(100) { faker.address.unique.country() }
                     val cities = List(1000) { faker.address.city() }
 
-                    assertEquals(countries.distinct().size, 100)
-                    assertTrue(cities.distinct().size < 1000)
+                    assertEquals(100, countries.distinct().size)
+                    assertTrue(cities.distinct().size < cities.size)
                     // --8<-- [end:unique_data_two]
                 }
             }
