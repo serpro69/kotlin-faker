@@ -177,19 +177,34 @@ class ComposedProvidersTest {
         assertFalse(isReservedNet("1.153.70.144"))
     }
 
-    @Test
-    fun publicAddressesCanSkipLongRunsOfReservedCandidates() {
-        val rejected = 20_000
+    private class ReservedThenPublic(private val rejected: Int) : Random() {
         var draws = 0
-        val source = object : Random() {
-            override fun nextBits(bitCount: Int): Int = error("Expected bounded octet draws")
-            override fun nextInt(until: Int) = if (draws++ < rejected * 4) 0 else 1
-        }
-        val owner = object : AbstractFaker(fakerConfig { random = source }) {
+            private set
+
+        override fun nextBits(bitCount: Int): Int = error("Expected bounded octet draws")
+        override fun nextInt(until: Int) = if (draws++ < rejected * 4) 0 else 1
+    }
+
+    private fun internetWith(source: Random) =
+        object : AbstractFaker(fakerConfig { random = source }) {
             val internet = Internet(fakerService, Name(fakerService))
-        }
-        assertEquals("1.1.1.1", owner.internet.publicIPv4Address())
-        assertEquals((rejected + 1) * 4, draws)
+        }.internet
+
+    @Test
+    fun publicAddressesAcceptTheLastCandidate() {
+        val source = ReservedThenPublic(99_999)
+        assertEquals("1.1.1.1", internetWith(source).publicIPv4Address())
+        assertEquals(400_000, source.draws)
+    }
+
+    @Test
+    fun publicAddressExhaustionLeavesTheNextCandidateForReuse() {
+        val source = ReservedThenPublic(100_000)
+        val internet = internetWith(source)
+        assertFailsWith<RetryLimitException> { internet.publicIPv4Address() }
+        assertEquals(400_000, source.draws)
+        assertEquals("1.1.1.1", internet.publicIPv4Address())
+        assertEquals(400_004, source.draws)
     }
 
     @Test

@@ -160,6 +160,8 @@ Domain labels use explicit Nordic and German replacements and the existing `uk` 
 
 MAC addresses contain six lowercase, zero-padded hexadecimal bytes separated by colons. Blank prefix fields are ignored. More than six bytes or a field outside 0–255 fails before drawing. Previously an oversized field could produce an invalid address. Each missing byte consumes one bounded draw from the owner.
 
+On 2026-12-25 the user chose to reject `0.0.0.0/8` in `Internet.publicIPv4Address()` and fail explicitly after 100,000 rejected addresses per call. Draw each complete candidate from the owner in four octet draws. Return the first accepted candidate, including candidate 100,000. On exhaustion throw `RetryLimitException` without drawing candidate 100,001. This limit is independent of uniqueness settings. Rejecting a zero prefix changes later seeded values when that prefix occurs.
+
 On 2026-12-25 the user approved the Task 30 JVM migration. Common enum draws use reified types or explicit arrays. The predicate overload draws until the caller accepts a candidate, then applies uniqueness. The Java `Class<E>` overloads become [JVM extension helpers](../../../pages/data-provider/core/random.md#enum-entries).
 
 Recompile custom providers and domain modules against the new core. `FakerService.load` returns a mutable map (`java.util.Map` on JVM) in category declaration order instead of `EnumMap`. Use the map interface for explicitly typed results. The snapshot remains separate from the resolver cache.

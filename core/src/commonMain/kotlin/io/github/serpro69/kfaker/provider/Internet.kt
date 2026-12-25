@@ -2,6 +2,7 @@ package io.github.serpro69.kfaker.provider
 
 import io.github.serpro69.kfaker.FakerService
 import io.github.serpro69.kfaker.dictionary.YamlCategory
+import io.github.serpro69.kfaker.exception.RetryLimitException
 import io.github.serpro69.kfaker.helper.emailLocalPart
 import io.github.serpro69.kfaker.helper.isReservedNet
 import io.github.serpro69.kfaker.helper.macAddress
@@ -47,12 +48,15 @@ class Internet internal constructor(fakerService: FakerService, private val name
 
     /**
      * Draws complete IPv4 addresses until one passes the private and reserved network checks.
-     * A caller-supplied random source must eventually produce an accepted address.
+     *
+     * @throws RetryLimitException after 100,000 rejected addresses in this call.
      */
     fun publicIPv4Address(): String {
-        var address = iPv4Address()
-        while (isReservedNet(address)) address = iPv4Address()
-        return address
+        repeat(PUBLIC_IPV4_ATTEMPTS) {
+            val address = iPv4Address()
+            if (!isReservedNet(address)) return address
+        }
+        throw RetryLimitException("Rejected $PUBLIC_IPV4_ATTEMPTS private or reserved IPv4 addresses")
     }
 
     /**
@@ -100,6 +104,8 @@ class Internet internal constructor(fakerService: FakerService, private val name
 
     fun botUserAgent(type: String): String = resolve("bot_user_agent", type.userAgentKey())
 }
+
+private const val PUBLIC_IPV4_ATTEMPTS = 100_000
 
 // Private, Host, and Link-Local network address blocks as defined in
 // https://en.wikipedia.org/wiki/IPv4#Special-use_addresses
