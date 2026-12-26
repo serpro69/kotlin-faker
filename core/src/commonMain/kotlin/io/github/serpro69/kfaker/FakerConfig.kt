@@ -2,6 +2,7 @@
 
 package io.github.serpro69.kfaker
 
+import io.github.serpro69.kfaker.dictionary.LocaleOverlays
 import io.github.serpro69.kfaker.runtime.GenerationConfiguration
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmStatic
@@ -14,6 +15,7 @@ private constructor(
     random: Random,
     randomSeed: Long?,
     val uniqueGeneratorRetryLimit: Int,
+    internal val localeOverlays: LocaleOverlays,
 ) {
     private val generation = GenerationConfiguration(locale, randomSeed, random)
 
@@ -36,6 +38,8 @@ private constructor(
      *   same position, so choices can correlate across families. Use distinct seeds to avoid this.
      * @property uniqueGeneratorRetryLimit Sets the [FakerConfig.uniqueGeneratorRetryLimit] when
      *   creating an instance of [FakerConfig] with this [Builder]. Default: `100`.
+     *
+     * Use [localeOverlay] to extend a bundled locale or define a new one with your own data.
      */
     @FakerDsl
     class Builder internal constructor() {
@@ -64,7 +68,35 @@ private constructor(
             return this
         }
 
-        fun build() = FakerConfig(locale, random, randomSeed, uniqueGeneratorRetryLimit)
+        private val overlays = mutableListOf<String>()
+
+        /**
+         * Adds dictionary data on top of the bundled data, for this configuration only.
+         *
+         * [json] uses the layout of the bundled locale files, as JSON:
+         * `{"en-PAK": {"faker": {"address": {"city": ["Karachi", "Lahore"]}}}}`.
+         * It may hold several locales. Objects merge key by key and lists replace the bundled list.
+         * Each overlay applies right after the bundled data of its own locale, so an `en` overlay is
+         * seen by every locale and an `en-PAK` overlay only by `en-PAK`. When several overlays set
+         * the same key, the one added last wins. A locale with no bundled data can be defined this
+         * way; it falls back to its base language and then to `en`.
+         *
+         * The text is validated when [build] runs: invalid JSON, an unknown category, a `null`
+         * value or a reference to an unknown category throws [IllegalArgumentException].
+         */
+        fun localeOverlay(json: String): Builder {
+            overlays.add(json)
+            return this
+        }
+
+        fun build() =
+            FakerConfig(
+                locale,
+                random,
+                randomSeed,
+                uniqueGeneratorRetryLimit,
+                LocaleOverlays.parse(overlays.toList()),
+            )
     }
 }
 

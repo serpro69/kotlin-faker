@@ -84,5 +84,18 @@ class FakerConfigurationJ {
         assertEquals(faker.getAddress().defaultCountry(), "Norge");
         // --8<-- [end:faker_config_five_java]
     }
+
+    @DisplayName("should extend a locale with an overlay - java")
+    @Test
+    void localeOverlay() {
+        // --8<-- [start:faker_config_overlay_java]
+        FakerConfig config = FakerConfig.builder()
+            .withLocale("en-PAK")
+            .localeOverlay("{\"en-PAK\": {\"faker\": {\"address\": {\"city\": [\"Karachi\"]}}}}")
+            .build();
+        Faker faker = new Faker(config);
+        assertEquals(faker.getAddress().city(), "Karachi");
+        // --8<-- [end:faker_config_overlay_java]
+    }
 }
 

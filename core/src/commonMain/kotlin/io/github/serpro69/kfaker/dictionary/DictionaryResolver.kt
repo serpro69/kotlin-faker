@@ -21,14 +21,30 @@ internal class DictionaryResolver(
     locale: String,
     private val random: RandomOperations,
     private val store: PayloadStore = PayloadStore(),
+    private val overlays: LocaleOverlays = LocaleOverlays.NONE,
 ) {
     private val locale = locale.replace('_', '-')
     private val base = this.locale.substringBefore('-')
     private val views = mutableMapOf<Pair<YamlCategory, String?>, JsonObject>()
 
+    /** Bundled layers first, then base language and exact locale when only overlays define them. */
+    private val layers: List<String>? = run {
+        val exact = this.locale
+        val bundled = localeLayers[exact] ?: localeLayers[base]
+        if (overlays.isEmpty()) return@run bundled
+        val custom = listOf(base, exact).filter { it in overlays.locales }
+        if (bundled == null && custom.isEmpty()) return@run null
+        val chain = (bundled ?: localeLayers.getValue("en")).toMutableList()
+        for (layer in custom) if (layer !in chain) chain.add(layer)
+        chain
+    }
+
+    /** Category and keys of each reference being resolved, innermost last. */
+    private val resolving = ArrayDeque<String>()
+
     fun view(category: YamlCategory, secondary: String? = null, key: String = category.lowercase()): JsonObject =
         views.getOrPut(category to secondary) {
-            val layers = localeLayers[locale] ?: localeLayers[base]
+            val layers = this.layers
             requireNotNull(layers) { "Dictionary file not found for locale values: '$locale' or '$base' ($category/$key)" }
             val name = category.lowercase()
             val scalar = category == SEPARATOR || category == CURRENCY_SYMBOL
@@ -42,12 +58,19 @@ internal class DictionaryResolver(
             var value = requireNotNull(store.projectionOrNull(source, name)) {
                 "Missing default dictionary $source for $locale/$name/$key"
             }
-            for (layer in layers.drop(1)) {
-                val files = linkedSetOf(path(layer, null), path(layer, primary))
-                if (secondary != null) files.add(path(layer, secondary))
-                for (file in files) {
-                    val overlay = store.projectionOrNull(file, name) ?: continue
-                    value = if (category == CELL_PHONE) overlay else merge(value, overlay)
+            for ((index, layer) in layers.withIndex()) {
+                if (index > 0 && layer in localeLayers) {
+                    val files = linkedSetOf(path(layer, null), path(layer, primary))
+                    if (secondary != null) files.add(path(layer, secondary))
+                    for (file in files) {
+                        val overlay = store.projectionOrNull(file, name) ?: continue
+                        value = if (category == CELL_PHONE) overlay else merge(value, overlay)
+                    }
+                }
+                // Caller overlays extend their own locale, in the order they were added.
+                for (overlay in overlays[layer]) {
+                    val data = overlay[name] ?: continue
+                    value = if (category == CELL_PHONE) data else merge(value, data)
                 }
             }
             if (scalar) JsonObject(mapOf(name to value)) else value.jsonObject
@@ -108,8 +131,25 @@ internal class DictionaryResolver(
     }
 
     /** Resolve each reference inside its own category before returning to the enclosing text. */
-    fun resolve(category: YamlCategory, vararg keys: String): String =
-        expression.replace(raw(category, *keys)) { match ->
+    fun resolve(category: YamlCategory, vararg keys: String): String {
+        val frame = (listOf(category.lowercase()) + keys).joinToString(".")
+        if (resolving.size >= MAX_DEPTH) {
+            // The shortest cycle ends at the latest earlier visit of this frame.
+            val start = resolving.lastIndexOf(frame)
+            val chain = (resolving.drop(start.coerceAtLeast(0)) + frame).joinToString(" -> ")
+            val problem = if (start >= 0) "Circular expression reference" else "Expressions nest deeper than $MAX_DEPTH levels"
+            throw IllegalStateException("$problem in '$locale': $chain")
+        }
+        resolving.addLast(frame)
+        try {
+            return expand(category, raw(category, *keys))
+        } finally {
+            resolving.removeLast()
+        }
+    }
+
+    private fun expand(category: YamlCategory, text: String): String =
+        expression.replace(text) { match ->
             val parts = match.groupValues[1].split('.')
             val prefix = parts.first()
             val lower = prefix.lowercase()
@@ -125,6 +165,9 @@ internal class DictionaryResolver(
         }
 
     private companion object {
+        /** Bundled dictionaries nest only a few levels; deeper chains are treated as cycles. */
+        const val MAX_DEPTH = 32
+
         private val paths = payloadSources.associate { (it.locale to it.resource) to it.path }
 
         fun path(locale: String, resource: String?): String =
