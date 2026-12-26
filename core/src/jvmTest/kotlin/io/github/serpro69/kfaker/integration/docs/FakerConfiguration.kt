@@ -83,6 +83,45 @@ class FakerConfiguration :
                     assertEquals(faker.address.defaultCountry(), "Norge")
                     // --8<-- [end:faker_config_five]
                 }
+
+                it("should extend a locale with an overlay") {
+                    // --8<-- [start:faker_config_overlay]
+                    val config = fakerConfig {
+                        locale = "en-PAK"
+                        localeOverlay(
+                            """
+                            {
+                              "en-PAK": {
+                                "faker": {
+                                  "address": {
+                                    "city": ["Karachi", "Lahore", "Islamabad"],
+                                    "street_suffix": ["Road", "Chowk", "Bazaar"]
+                                  }
+                                }
+                              }
+                            }
+                            """
+                        )
+                    }
+                    val faker = Faker(config)
+                    faker.address.city() // => one of Karachi, Lahore, Islamabad
+                    faker.address.state() // => still from the bundled en-PAK dictionary
+                    // --8<-- [end:faker_config_overlay]
+                    assertEquals(true, faker.address.city() in setOf("Karachi", "Lahore", "Islamabad"))
+                }
+
+                it("should define a custom locale with an overlay") {
+                    // --8<-- [start:faker_config_custom_locale]
+                    val config = fakerConfig {
+                        locale = "en-XYZ"
+                        localeOverlay("""{"en-XYZ": {"faker": {"address": {"city": ["Nowhere"]}}}}""")
+                    }
+                    val faker = Faker(config)
+                    faker.address.city() // => Nowhere
+                    faker.name.firstName() // => falls back to 'en'
+                    // --8<-- [end:faker_config_custom_locale]
+                    assertEquals("Nowhere", faker.address.city())
+                }
             }
 
             context("RandomClassProvider") {

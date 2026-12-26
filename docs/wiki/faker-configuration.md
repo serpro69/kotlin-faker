@@ -130,6 +130,37 @@ Using a non-default locale will replace the values in _some_ of the providers wi
 !!! info
     A list of all locales, and their corresponding dictionary files, can be found on the [Available Locales](./available-locales.md) page.
 
+## Extending Locales
+
+A configuration can add dictionary data on top of the bundled dictionaries with `localeOverlay`, without changing the default locale files.
+The overlay uses the layout of the bundled dictionary files (`<locale>.faker.<category>`), written as JSON:
+
+=== "kotlin :material-language-kotlin:"
+    ```kotlin
+    --8<-- "FakerConfiguration.kt:faker_config_overlay"
+    ```
+
+=== "java :material-language-java:"
+    ```java
+    --8<-- "FakerConfigurationJ.java:faker_config_overlay_java"
+    ```
+
+- Objects merge key by key and lists replace the bundled list, so keys the overlay doesn't set keep their bundled values.
+- `#{...}` expressions resolve against the merged data, including references to other categories.
+- An overlay applies right after the bundled data of its own locale. An `en` overlay is seen by every locale that falls back to `en`, below that locale's own data; an `en-PAK` overlay only by `en-PAK`.
+- `localeOverlay` can be called more than once, and one overlay can hold several locales. When two overlays set the same key, the one added last wins.
+- Overlays belong to the configuration they were added to; other `Faker` instances are not affected.
+
+An overlay can also define a locale that has no bundled dictionary. It falls back to its base language when that exists, and then to `en`:
+
+=== "kotlin :material-language-kotlin:"
+    ```kotlin
+    --8<-- "FakerConfiguration.kt:faker_config_custom_locale"
+    ```
+
+!!! info
+    Overlays are checked when the configuration is built. Invalid JSON, a category that doesn't exist, a `null` value or a reference to an unknown category throws `IllegalArgumentException` naming the overlay and the path. A circular reference such as `a: "#{b}"`, `b: "#{a}"` throws `IllegalStateException` with the chain when it is resolved.
+
 ## JVM class generation
 
 Move class-generation rules from the old `FakerConfig.Builder.randomClassInstance`

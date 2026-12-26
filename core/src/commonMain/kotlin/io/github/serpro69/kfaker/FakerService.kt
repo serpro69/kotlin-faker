@@ -23,7 +23,12 @@ class FakerService internal constructor(
     internal val randomService = faker.ownerRandom
     internal val regexGenerator = PortableRegex(randomService.random)
     private val resolver =
-        DictionaryResolver(locale, RandomOperations { randomService.nextInt(it) }, store)
+        DictionaryResolver(
+            locale,
+            RandomOperations { randomService.nextInt(it) },
+            store,
+            faker.config.localeOverlays,
+        )
 
     // Resolution never reads this mutable compatibility snapshot.
     internal var dictionary: Dictionary = linkedMapOf()
