@@ -21,7 +21,10 @@ class Internet internal constructor(fakerService: FakerService, private val name
         fakerService.load(yamlCategory)
     }
 
-    fun domain(subdomain: Boolean = false, domain: String? = null): String {
+    fun domain(subdomain: Boolean = false, domain: String? = null): String =
+        generateDomain(subdomain, domain, ::safeDomainSuffix)
+
+    private fun generateDomain(subdomain: Boolean, domain: String?, suffix: () -> String): String {
         val name: () -> String = {
             prepare(nameProvider.lastName().split(" ").first(), fakerService.faker.config)
         }
@@ -31,14 +34,14 @@ class Internet internal constructor(fakerService: FakerService, private val name
                 .map { domainPart -> prepare(domainPart, fakerService.faker.config) }
                 .toMutableList()
                 .also {
-                    if (it.size < 2) it.add(safeDomainSuffix())
+                    if (it.size < 2) it.add(suffix())
                     if (subdomain && it.size < 3)
                         it.add(0, prepare(name(), fakerService.faker.config))
                 }
                 .joinToString(".")
         }
             ?: run {
-                mutableListOf(name(), safeDomainSuffix())
+                mutableListOf(name(), suffix())
                     .also { if (subdomain) it.add(0, prepare(name(), fakerService.faker.config)) }
                     .joinToString(".")
             }
@@ -87,17 +90,25 @@ class Internet internal constructor(fakerService: FakerService, private val name
         return listOf(pref, addr).flatten().joinToString(":") { format("%02x", it) }
     }
 
+    /** Generates an email, applying unique generation to the complete address. */
     @JvmOverloads
-    fun email(name: String = ""): String {
+    fun email(name: String = ""): String = resolveUniqueValue("email") { generateEmail(name) }
+
+    private fun generateEmail(name: String): String {
         val localName =
             if (name.trim() == "") {
                 nameProvider.name().replace(".", "").replace(" ", ".").lowercase()
             } else name.replace(" ", "")
 
-        return "$localName@${domain()}"
+        val domain =
+            generateDomain(false, null) { fakerService.resolve(yamlCategory, "safe_domain_suffix") }
+        return "$localName@$domain"
     }
 
-    @JvmOverloads fun safeEmail(name: String = "") = "${email(name).substringBeforeLast(".")}.test"
+    /** Generates a test-domain email, applying unique generation to the complete address. */
+    @JvmOverloads
+    fun safeEmail(name: String = ""): String =
+        resolveUniqueValue("safeEmail") { "${generateEmail(name).substringBeforeLast(".")}.test" }
 
     fun slug(): String = resolve("slug")
 
