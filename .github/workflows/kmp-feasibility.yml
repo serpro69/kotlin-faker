@@ -166,17 +166,17 @@ jobs:
         include:
           - name: jvm-web
             os: ubuntu-latest
-            publications: publishAllPublicationsToRootBuildDirRepository
+            staging: stagePortableModules
             tasks: jvmTest jsNodeTest jsBrowserTest :jvm:test
             reports: jvmTest jsNodeTest jsBrowserTest jvm-metadata
           - name: jvm-min
             os: ubuntu-latest
-            publications: publishKotlinMultiplatformPublicationToRootBuildDirRepository publishJvmPublicationToRootBuildDirRepository
+            staging: stagePortableJvmModules
             tasks: jvmTest :jvm:test -PconsumerTestJdk=11
             reports: jvmTest jvm-metadata
           - name: ios
             os: macos-latest
-            publications: publishAllPublicationsToRootBuildDirRepository
+            staging: stagePortableModules
             tasks: compileCommonMainKotlinMetadata iosSimulatorArm64Test linkDebugTestIosArm64
             reports: iosSimulatorArm64Test
     name: Published consumer ${{ matrix.name }}
@@ -207,12 +207,7 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
       - name: Stage portable modules with the production publishing conventions
-        run: |
-          tasks=()
-          for module in :kotlin-faker :faker:kotlin-faker-books :faker:kotlin-faker-edu; do
-            for task in ${{ matrix.publications }}; do tasks+=("$module:$task"); done
-          done
-          ./gradlew "${tasks[@]}" --no-daemon --profile --console=plain --stacktrace
+        run: ./gradlew ${{ matrix.staging }} --no-daemon --profile --console=plain --stacktrace
       - name: Check staged metadata, checksums and archive contents
         run: python3 scripts/verify_core_publication.py artifacts ${{ matrix.name == 'jvm-min' && 'jvm' || '' }}
       - name: Require the checks to reject altered publications

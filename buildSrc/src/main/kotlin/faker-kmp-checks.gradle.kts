@@ -6,6 +6,11 @@ val kmpJsCheck by tasks.registering { group = "verification" }
 val kmpIosCheck by tasks.registering { group = "verification" }
 val kmpCoverageCheck by tasks.registering { group = "verification" }
 
+/** Stage portable modules in build/maven-repo for the external consumer. */
+val stagePortableModules by tasks.registering { group = "publishing" }
+/** The subset that JVM consumers need. */
+val stagePortableJvmModules by tasks.registering { group = "publishing" }
+
 val portableModules = mutableListOf<Map<String, String>>()
 val writeKmpVerificationPlan by
     tasks.registering {
@@ -37,9 +42,24 @@ subprojects {
             )
         }
         kmpCoverageCheck.configure { dependsOn("$modulePath:verifyCommonCoverage") }
+        stagePortableModules.configure {
+            dependsOn("$modulePath:publishAllPublicationsToRootBuildDirRepository")
+        }
+        stagePortableJvmModules.configure {
+            dependsOn(
+                "$modulePath:publishKotlinMultiplatformPublicationToRootBuildDirRepository",
+                "$modulePath:publishJvmPublicationToRootBuildDirRepository",
+            )
+        }
     }
 }
 
-listOf(kmpJvmCheck, kmpJsCheck, kmpIosCheck, kmpCoverageCheck).forEach {
-    it.configure { dependsOn(writeKmpVerificationPlan) }
-}
+listOf(
+        kmpJvmCheck,
+        kmpJsCheck,
+        kmpIosCheck,
+        kmpCoverageCheck,
+        stagePortableModules,
+        stagePortableJvmModules,
+    )
+    .forEach { it.configure { dependsOn(writeKmpVerificationPlan) } }

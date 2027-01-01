@@ -33,10 +33,7 @@ kotlin {
 
     sourceSets {
         // Core is missing on purpose. Every domain variant must supply it. :jvm declares core itself.
-        commonMain.dependencies {
-            implementation(staged.books)
-            implementation(staged.edu)
-        }
+        commonMain.dependencies { implementation(staged.bundles.domains) }
         commonTest.dependencies { implementation(kotlin("test")) }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))

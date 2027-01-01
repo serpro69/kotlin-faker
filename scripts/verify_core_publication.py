@@ -11,12 +11,6 @@ import zipfile
 
 GROUP = "io.github.serpro69"
 ROOT = "kotlin-faker"
-# Published portable modules and their entry points. Domain modules expose core transitively.
-MODULES = {
-    ROOT: "Faker",
-    "kotlin-faker-books": "books/BooksFaker",
-    "kotlin-faker-edu": "edu/EduFaker",
-}
 TARGETS = ("jvm", "js", "iosarm64", "iossimulatorarm64")
 CONSUMER = Path("test/fixtures/kmp-feasibility/consumer")
 COMMON_CASES = {
@@ -56,10 +50,32 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def staged_version(repository: Path) -> str:
+def portable_modules(root: Path) -> dict:
+    """Map each module in Gradle's portable-module plan to its entry point, such as books/BooksFaker."""
+    modules = {}
+    for module in json.loads((root / "build/kmp-evidence/modules.json").read_text()):
+        name, sources = module["path"].rsplit(":", 1)[-1], root / module["directory"] / "src/commonMain/kotlin"
+        package = sources / GROUP.replace(".", "/") / "kfaker"
+        found = [path.relative_to(package).with_suffix("").as_posix() for path in package.rglob("*Faker.kt")
+                 if re.search(rf"(?m)^class {path.stem}\b", path.read_text())]
+        require(len(found) == 1, f"{name}: expected one Faker entry point in {sources}, found {found}")
+        modules[name] = found[0]
+    require(ROOT in modules, "Production core is missing from the portable-module plan")
+    return modules
+
+
+def check_consumer_sources(root: Path, modules: dict) -> None:
+    """A dependency alone proves nothing, so common consumer code must use every domain module."""
+    sources = "".join(path.read_text() for path in (root / CONSUMER / "src/commonMain/kotlin").rglob("*.kt"))
+    for name, entry_point in modules.items():
+        imported = f"import {GROUP}.kfaker.{entry_point.replace('/', '.')}\n"
+        require(imported in sources, f"{name}: the consumer's commonMain never uses {entry_point}")
+
+
+def staged_version(repository: Path, modules: dict) -> str:
     """Return the version shared by every portable module."""
     found = set()
-    for name in MODULES:
+    for name in modules:
         root = repository / GROUP.replace(".", "/") / name
         versions = [path.name for path in root.iterdir() if path.is_dir()] if root.is_dir() else []
         require(len(versions) == 1, f"Expected one staged {name} version, found {versions}")
@@ -135,9 +151,9 @@ def check_module(repository: Path, artifact: str, version: str, entry_point: str
     return module, ET.parse(directory / f"{stem}.pom").getroot()
 
 
-def check_artifacts(repository: Path, targets: list) -> None:
-    version = staged_version(repository)
-    for name, entry_point in MODULES.items():
+def check_artifacts(repository: Path, modules: dict, targets: list) -> None:
+    version = staged_version(repository, modules)
+    for name, entry_point in modules.items():
         check_root(repository, name, version, entry_point)
         for target in targets:
             check_target(repository, name, target, version, entry_point)
@@ -185,9 +201,9 @@ def check_consumer(root: Path, reports: list) -> None:
         print(f"{report}: {len(cases)} published consumer cases")
 
 
-def check_maven_origin(repository: Path, local: Path) -> None:
+def check_maven_origin(repository: Path, modules: dict, local: Path) -> None:
     """Maven cannot restrict a group to one repository, so compare what it used with staging."""
-    version = staged_version(repository)
+    version = staged_version(repository, modules)
     for artifact in (ROOT, f"{ROOT}-jvm"):
         metadata = staged_module(repository, artifact, version)
         for suffix in (".pom", ".jar"):
@@ -207,13 +223,14 @@ if __name__ == "__main__":
     commands.add_parser("maven-origin").add_argument("local_repository", type=Path)
     commands.add_parser("consumer").add_argument("reports", nargs="+", choices=REPORTS)
     arguments = parser.parse_args()
-    staging = arguments.root / "build/maven-repo"
+    staging, modules = arguments.root / "build/maven-repo", portable_modules(arguments.root)
     if arguments.command == "version":
-        print(staged_version(staging))
+        print(staged_version(staging, modules))
     elif arguments.command == "artifacts":
         require(set(arguments.targets) <= set(TARGETS), f"Targets are {TARGETS}")
-        check_artifacts(staging, arguments.targets)
+        check_consumer_sources(arguments.root, modules)
+        check_artifacts(staging, modules, arguments.targets)
     elif arguments.command == "maven-origin":
-        check_maven_origin(staging, arguments.local_repository)
+        check_maven_origin(staging, modules, arguments.local_repository)
     else:
         check_consumer(arguments.root, arguments.reports)

@@ -10,12 +10,14 @@ import zipfile
 
 import verify_core_publication as verifier
 
-STAGING = Path(__file__).resolve().parents[1] / "build/maven-repo"
+CHECKOUT = Path(__file__).resolve().parents[1]
+STAGING = CHECKOUT / "build/maven-repo"
+MODULES = verifier.portable_modules(CHECKOUT)
 GROUP_PATH = Path("io/github/serpro69")
 
 
 def staged(repository: Path, artifact: str, suffix: str) -> Path:
-    metadata = verifier.staged_module(repository, artifact, verifier.staged_version(repository))
+    metadata = verifier.staged_module(repository, artifact, verifier.staged_version(repository, MODULES))
     return metadata.with_name(metadata.stem + suffix)
 
 
@@ -42,7 +44,7 @@ def refresh_checksum(repository: Path, artifact: str, path: Path) -> None:
     """Keep the advertised checksum valid, so only the content check can fail."""
     metadata = staged(repository, artifact, ".module")
     module = json.loads(metadata.read_text())
-    advertised = path.name.replace(metadata.stem, f"{artifact}-{verifier.staged_version(repository)}", 1)
+    advertised = path.name.replace(metadata.stem, f"{artifact}-{verifier.staged_version(repository, MODULES)}", 1)
     for variant in module["variants"]:
         for item in variant.get("files", []):
             if item["url"] == advertised:
@@ -81,10 +83,10 @@ class CorePublicationTest(unittest.TestCase):
             shutil.copytree(STAGING, repository)
             change(repository)
             with self.assertRaisesRegex(ValueError, message):
-                verifier.check_artifacts(repository, list(verifier.TARGETS))
+                verifier.check_artifacts(repository, MODULES, list(verifier.TARGETS))
 
     def test_accepts_staging_and_rejects_altered_copies(self):
-        verifier.check_artifacts(STAGING, list(verifier.TARGETS))
+        verifier.check_artifacts(STAGING, MODULES, list(verifier.TARGETS))
         jvm, js, ios = "kotlin-faker-jvm", "kotlin-faker-js", "kotlin-faker-iosarm64"
         linkdata = "default/linkdata/package_io.github.serpro69.kfakerprobe/0_kfakerprobe.knm"
         self.rejects("unexpected entries", lambda r: add_entry(r, jvm, ".jar", "locales/en/name.yml"))
@@ -114,8 +116,37 @@ class CorePublicationTest(unittest.TestCase):
         self.rejects("packaging", lambda r: edit_root_pom(r, "<packaging>pom", "<packaging>jar"))
         self.rejects("Expected one staged", lambda r: (r / GROUP_PATH / "kotlin-faker/9.9.9").mkdir())
 
+    def test_a_newly_portable_module_must_be_staged_and_consumed(self):
+        verifier.check_consumer_sources(CHECKOUT, MODULES)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            plan = root / "build/kmp-evidence/modules.json"
+            plan.parent.mkdir(parents=True)
+            sources = {"core": ("", "Faker"), "faker/tvshows": ("tv", "TvShowsFaker")}
+            for directory, (package, name) in sources.items():
+                file = root / directory / "src/commonMain/kotlin" / GROUP_PATH / "kfaker" / package / f"{name}.kt"
+                file.parent.mkdir(parents=True)
+                file.write_text(f"class {name} @JvmOverloads constructor()\n")
+            (root / "core/src/commonMain/kotlin" / GROUP_PATH / "kfaker/AbstractFaker.kt").write_text(
+                "abstract class AbstractFaker\n")
+            core = {"path": ":kotlin-faker", "directory": "core"}
+            added = {"path": ":faker:kotlin-faker-tvshows", "directory": "faker/tvshows"}
+            plan.write_text(json.dumps([core, added]))
+            modules = verifier.portable_modules(root)
+            self.assertEqual({"kotlin-faker": "Faker", "kotlin-faker-tvshows": "tv/TvShowsFaker"}, modules)
+            with self.assertRaisesRegex(ValueError, "Expected one staged kotlin-faker-tvshows version"):
+                verifier.check_artifacts(STAGING, modules, list(verifier.TARGETS))
+            with self.assertRaisesRegex(ValueError, "never uses tv/TvShowsFaker"):
+                verifier.check_consumer_sources(CHECKOUT, modules)
+            plan.write_text(json.dumps([added]))
+            with self.assertRaisesRegex(ValueError, "core is missing"):
+                verifier.portable_modules(root)
+            file.write_text("internal object Nothing\n")
+            with self.assertRaisesRegex(ValueError, "expected one Faker entry point"):
+                verifier.portable_modules(root)
+
     def test_maven_origin_compares_bytes_with_staging(self):
-        version = verifier.staged_version(STAGING)
+        version = verifier.staged_version(STAGING, MODULES)
         with tempfile.TemporaryDirectory() as temporary:
             local = Path(temporary)
             for artifact in ("kotlin-faker", "kotlin-faker-jvm"):
@@ -123,13 +154,13 @@ class CorePublicationTest(unittest.TestCase):
                 directory.mkdir(parents=True)
                 for suffix in (".pom", ".jar"):
                     shutil.copy(staged(STAGING, artifact, suffix), directory / f"{artifact}-{version}{suffix}")
-            verifier.check_maven_origin(STAGING, local)
+            verifier.check_maven_origin(STAGING, MODULES, local)
             append_byte(directory / f"kotlin-faker-jvm-{version}.jar")
             with self.assertRaisesRegex(ValueError, "from outside staging"):
-                verifier.check_maven_origin(STAGING, local)
+                verifier.check_maven_origin(STAGING, MODULES, local)
             shutil.move(directory, local / "moved")
             with self.assertRaisesRegex(ValueError, "did not resolve"):
-                verifier.check_maven_origin(STAGING, local)
+                verifier.check_maven_origin(STAGING, MODULES, local)
 
 
 if __name__ == "__main__":

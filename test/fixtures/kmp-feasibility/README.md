@@ -97,10 +97,10 @@ Faker implementation, project substitution or Maven Local fallback. Central is e
 `io.github.serpro69`, so they can come only from `build/maven-repo` in the repository root. The
 consumer compiler stays at the declared 2.3.20 minimum while core is built with 2.3.21.
 
-The KMP build declares only the books and education modules, so every target must receive core
-through them. `:jvm` and the Maven project declare core. Add each newly migrated domain module to
-the staged catalog and dependencies, `MODULES` in `scripts/verify_core_publication.py` and the
-staging step in `kmp-feasibility.yml`.
+The KMP build declares only the domain modules, so every target must receive core through them.
+`:jvm` and the Maven project declare core. Modules that use `faker-multiplatform-provider-conventions`
+are staged, added to the consumer and checked automatically. Call each new module from
+`DomainConsumer.kt` and `PublishedDomainTest.kt`. The verifier fails until `commonMain` uses it.
 
 Stage the modules with their production publishing conventions. Remote publication stays blocked. Every
 host can stage all variants, but only a Mac can run or link the iOS ones. The version comes from
@@ -108,7 +108,7 @@ Git tags. The checks require exactly one staged version, so start from
 `:clean`, which removes earlier builds.
 
 ```sh
-./gradlew :clean :{kotlin-faker,faker:kotlin-faker-books,faker:kotlin-faker-edu}:publishAllPublicationsToRootBuildDirRepository
+./gradlew :clean stagePortableModules
 python3 scripts/verify_core_publication.py artifacts
 python3 scripts/test_core_publication.py
 ./gradlew -p test/fixtures/kmp-feasibility/consumer compileCommonMainKotlinMetadata jvmTest jsNodeTest jsBrowserTest :jvm:test
