@@ -135,7 +135,6 @@ jobs:
           name: build-reports-${{ runner.os }}-${{ github.action }}-${{ github.run_id }}
           path: |
             **/build/reports/
-            **/*.hprof
             **/*.log
           if-no-files-found: ignore
 

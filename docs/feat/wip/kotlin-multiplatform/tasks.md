@@ -13,7 +13,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–13, 25–28, 30 and 31 are complete. Task 29 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–13 and 25–31 are complete. Tasks 14–19 are next and can run in parallel. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -643,7 +643,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 29: Consume actual core publications before domain migration
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Task 13
 - **Size:** M
 - **Can run in parallel with:** —
@@ -653,9 +653,9 @@ The user requested leaving CI running, recording the state and committing this c
 ### Subtasks
 
 - [x] 29.1 Stage actual core artifacts and prepare the shared opt-in domain convention: portable targets/tests, common api(core), and JVM-only testHelper; keep remote publication gated.
-- [ ] 29.2 Point the external consumer harness at these coordinates, with no copied runtime/provider code or project substitution.
-- [ ] 29.3 Compile/run JVM/KMP consumers at declared minimum Kotlin floors and verify Maven/JVM fallback separately from Gradle metadata discovery.
-- [ ] 29.4 Verify root-POM behavior, resource removal and absence of probe APIs/scaffolding in JAR/klib/source/API surfaces; compile the domain convention and test actual core paths.
+- [x] 29.2 Point the external consumer harness at these coordinates, with no copied runtime/provider code or project substitution.
+- [x] 29.3 Compile/run JVM/KMP consumers at declared minimum Kotlin floors and verify Maven/JVM fallback separately from Gradle metadata discovery.
+- [x] 29.4 Verify root-POM behavior, resource removal and absence of probe APIs/scaffolding in JAR/klib/source/API surfaces; compile the domain convention and test actual core paths.
 
 ### Execution context
 
@@ -672,7 +672,9 @@ The user requested leaving CI running, recording the state and committing this c
 - **2027-01-01 — review corrections** — Maven can fall back to Central, so compare the POM and JAR it resolved with the staged bytes (P2/P3, four reviews). Scan the Javadoc JARs, which Gradle metadata does not list (P2). Drop `-PcoreVersion`, which the verifier and Maven could not follow, and require one staged version everywhere (P2/P3, three reviews). Match whole package names, commit the rejection tests and give the JS locale case core's 10-second limit (P3). With the old prefix match restored, the new boundary case fails.
 - **2027-01-01 — explicitly accepted** — Two reviewers rated the narrow consumer trigger P2. A PR that changes seeded values could pass, then break the next PR that selects the job. The user chose to run the consumer jobs for every `core/` change. They also run for `buildSrc/`, the version catalog and the publication scripts. These changes skip the five probe jobs, which still run for dictionary and fixture inputs.
 - **2027-01-01 — inherited CI exposure, maintainer** — `validate-api` and `gradle-check` in `pr.yml` pass repository secrets to build code from same-repository pull requests. Only the Maven Central username and password are set. The signing and build-cache variables are empty. Fork pull requests receive none, and only the maintainer can push branches. The 53 retained failure artifacts contain no heap dump and no mention of these variables, and the inspected job log masks the password. These jobs never publish, so the user chose to remove `secrets: inherit` from both and stop uploading `**/*.hprof`, which could capture the credentials. The consumer job receives no secrets and a read-only token.
-- **2027-01-01 — unresolved, Task 29 implementer** — iOS simulator execution, device linking and the edited workflow need hosted runners. Push to PR #290, check the three consumer jobs and their reports, then close 29.2–29.4.
+- **2027-01-01 — hosted verification** — [PR run 53124032622](https://github.com/serpro69/kotlin-faker/actions/runs/53124032622) tested merge `5cd373479` with the same tree as `38e133b43`. The downloaded reports passed the consumer verifier. The [iOS consumer](https://github.com/serpro69/kotlin-faker/actions/runs/53124032622/job/164505581375) compiled common metadata, ran all four cases on the Arm64 simulator and linked the device test binary. The [JDK 11 job](https://github.com/serpro69/kotlin-faker/actions/runs/53124032622/job/164505581420) passed with Gradle metadata, POM-only resolution and Maven, which used the staged bytes. The [JVM and web job](https://github.com/serpro69/kotlin-faker/actions/runs/53124032622/job/164505581352) passed on JVM 21, Node and Chrome and rejected every altered publication. The consumer jobs took between 4.7 and 7.5 minutes.
+- **2027-01-01 — CI exposure closed** — `38e133b43` removes `secrets: inherit` from both PR jobs and the heap dump upload. Both Maven Central variables are empty in the new API job log, and the PR checks pass without them.
+- **2027-01-01 — complete** — All 20 jobs passed in the first attempt, and so did [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/53124032612). This supplies the hosted evidence the reviews were waiting for. No findings remain open. Publication and tagging remain gated.
 
 ## Task 14: Port books and education providers
 

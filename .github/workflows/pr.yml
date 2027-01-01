@@ -70,7 +70,6 @@ jobs:
     needs: [changes]
     if: ${{ github.repository == 'serpro69/kotlin-faker' && needs.changes.outputs.run_tests == 'true' }}
     uses: ./.github/workflows/run_gradle.yml
-    secrets: inherit
     with:
       runs-on: ubuntu-latest
       task: apiCheck --continue
@@ -87,7 +86,6 @@ jobs:
           - os: windows-latest
       fail-fast: false
     uses: ./.github/workflows/run_gradle.yml
-    secrets: inherit
     with:
       runs-on: ${{ matrix.os }}
       task: >
@@ -187,7 +185,6 @@ jobs:
           name: build-reports-${{ runner.os }}-${{ github.action }}-${{ github.run_id }}
           path: |
             **/build/reports/
-            **/*.hprof
             **/*.log
           if-no-files-found: ignore
 
