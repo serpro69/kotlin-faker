@@ -70,8 +70,6 @@ fun DescribeSpec.`every public function in each provider is invoked without exce
 
 private suspend fun DescribeSpecContainerScope.test(provider: KProperty<*>, functions: List<KFunction<*>>, vararg caller: Any?) = functions.forEach {
     context("result value for ${provider.name}#${it.name} is resolved correctly") {
-        val regex = Regex("""#\{.*}|#++""")
-
         val value = when (it.parameters.size) {
             1 -> it.call(provider.getter.call(*caller)).toString()
             2 -> {
@@ -91,11 +89,9 @@ private suspend fun DescribeSpecContainerScope.test(provider: KProperty<*>, func
             if (
                 !value.contains("#chuck and #norris")
                 && (provider.name != "markdown" && it.name != "headers")
-                && value !in valuesWithHashKey
+                && hasUnresolvedExpression(value)
             ) {
-                if (value.contains(regex)) {
-                    throw AssertionError("Value '$value' for '${provider.name} ${it.name}' should not contain regex '$regex'")
-                }
+                throw AssertionError("Value '$value' for '${provider.name} ${it.name}' should not contain regex '$unresolvedExpression'")
             }
         }
 
@@ -235,6 +231,12 @@ private val duplicatedValues = listOf(
     "Wagga Wagga", // australia#locations: an intentional place name, not a repeated expression
 )
 
+/** Finds an unexpanded `#{reference}` or digit placeholder, allowing only known literal values. */
+fun hasUnresolvedExpression(value: String): Boolean =
+    value !in valuesWithHashKey && value.contains(unresolvedExpression)
+
+private val unresolvedExpression = Regex("""#\{.*}|#++""")
+
 private val valuesWithHashKey = listOf(
     "Lime #5", // cannabis#strains: literal data recorded in the feasibility inventory
     "A# .NET", // programmingLanguage#name
@@ -250,6 +252,8 @@ private val valuesWithHashKey = listOf(
     "I am downloading some NP# music.", // michaelScott#quotes
     "Cooler #6", // dragonBall#planets
     "Cooler #98", // dragonBall#planets
+    "#REHASH", // southPark#episodes
+    "#HappyHolograms", // southPark#episodes
     "Cooler #256", // dragonBall#planets
     "Frieza #17", // dragonBall#planets
     "Frieza #79", // dragonBall#planets

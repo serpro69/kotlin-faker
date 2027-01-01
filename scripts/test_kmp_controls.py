@@ -105,9 +105,13 @@ gradle.projectsEvaluated {
     def commonTests = new JsonSlurper().parse(new File(rootProject.projectDir, 'control-common-tests.json'))
     def inventory = []
     rootProject.allprojects { p ->
-        p.version = p.findProperty('controlVersion') ?: '0.0.0'
+        // Dependent modules already resolved core's JAR under its original version. Override it only
+        // in the staging runs, which build no dependent module.
+        if (p.hasProperty('controlVersion')) { p.version = p.property('controlVersion') }
         p.plugins.withId('maven-publish') {
-            p.publishing.publications.withType(MavenPublication).configureEach { version = p.version.toString() }
+            if (p.hasProperty('controlVersion')) {
+                p.publishing.publications.withType(MavenPublication).configureEach { version = p.version.toString() }
+            }
             p.publishing.repositories.maven { name = 'ControlRemote'; url = uri('https://invalid.example/inert') }
         }
         // Signature generation is outside these dev/snapshot tests. Do not load user signing keys.
