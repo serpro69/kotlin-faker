@@ -678,7 +678,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 14: Port books and education providers
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 29
 - **Size:** M
 - **Can run in parallel with:** Tasks 15, 16, 17, 18, 19
@@ -686,10 +686,27 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 14.1 Move `faker/books` and `faker/edu` implementations to common sources and expose core through common API dependencies.
-- [ ] 14.2 Adapt nested education/book factories and additional constructor dependencies; preserve cross-category name lookup.
-- [ ] 14.3 Add common invocation cases and focused nested/fallback/seeded tests for both modules.
-- [ ] 14.4 Extend the actual-artifact consumer with books/education variants; the probe contains no domain implementation to retire.
+- [x] 14.1 Move `faker/books` and `faker/edu` implementations to common sources and expose core through common API dependencies.
+- [x] 14.2 Adapt nested education/book factories and additional constructor dependencies; preserve cross-category name lookup.
+- [x] 14.3 Add common invocation cases and focused nested/fallback/seeded tests for both modules.
+- [x] 14.4 Extend the actual-artifact consumer with books/education variants; the probe contains no domain implementation to retire.
+
+### Execution context
+
+- **2027-01-01 — observed** — Clean start at `b9799be4b5f30192f4927db810665fe563872cf0`. Task 29 is done. Every provider in both modules already uses typed factories from Task 7, so 14.2 needs no factory change. The only platform reference is `@JvmOverloads`. `Dune` receives the owner's `RandomService`. `Educator`, `Tertiary`, `Science` and `Tolkien` create nested providers.
+- **2027-01-01 — approach** — Write the shared suites first and run them against the unmoved JVM modules in a separate clone to record the seeded values. Then move the sources and apply the Task 29 convention. Extend the published consumer and the execution and publication verifiers, which cover only core today.
+- **2027-01-01 — baseline** — Ran the new suites against the unmoved modules in a clone of `b9799be4b` (`5441e4b0-38df-4490-a409-5efd04a83320`). Pinned one seeded value for each of the 92 generator functions. A Python model built only from the YAML files and `random_reference.py` returned the same 92 values, so the pins do not rest on Kotlin output alone.
+- **2027-01-01 — move** — All 14 provider files moved unchanged. `BooksFaker.kt` and `EduFaker.kt` gained the `kotlin.jvm.JvmOverloads` import. Both active JVM API dumps are unchanged. Published variants now depend on core at the same version. Previously users had to add core themselves.
+- **2027-01-01 — verifiers** — `verify_kmp_execution.py` requires every `@Test` function found in a domain module's common sources once per runner. Core keeps its pinned list. `verify_core_publication.py` checks books and education artifacts and requires each variant and POM to depend on the matching core. The KMP consumer declares only the two domain modules, so core must arrive through them. `:jvm` and Maven still declare core.
+- **2027-01-01 — verified locally** — `kmpCoverageCheck kmpJsCheck`, common metadata and iOS klib compilation passed (`758ff051-683c-44b0-bbcf-903a6134cbec`). Repository-wide `apiCheck spotlessCheck jvmTest test :cli-bot:check` passed in a copy of the candidate (`df0b9d51-1615-488d-8737-212ffa1a3f1f`). Common tests alone cover 198 books and 105 education lines on JVM with zero misses and no branches (`b0467e5c-0630-49dc-9379-8c0c69536a61`).
+- **2027-01-01 — published artifacts** — All target publications of the three modules passed the verifier, which rejected every altered copy. The Kotlin 2.3.20 consumer passed six cases each on JVM, Node and headless Brave. A one-off Maven and Java project declaring only the two domain artifacts resolved core from staging and passed. It is not committed because Task 21 owns Maven and BOM consumers.
+- **2027-01-01 — reviews** — Isolated quality and behavior reviewers returned COMMENT with no P0 or P1. Codex through PAL clink (provider assumed OpenAI, model not reported) returned quality REQUEST_CHANGES and behavior COMMENT. Claude shares the authoring provider, agy was absent and gemini retired. All four found the provider move correct and lacked iOS evidence. Security review skipped. The change adds no data handling, privilege or external dependency, and the consumer jobs still receive no secrets.
+- **2027-01-01 — review corrections** — The consumer called domain code only from tests, so its common metadata compilation never checked books or education (P2/P3, two reviewers). `DomainConsumer.kt` now does. Added the three-part education path to the consumer (P3), rejection cases for mixed versions and a missing klib package (P3), and one call through every unique view.
+- **2027-01-01 — corrections verified locally** — Books now has nine common cases and education eight. Each passed once on JDK 11 and 21, Node and headless Brave, with coverage, API, formatting and iOS test compilation (`9dd11659-6ad6-4d6b-9f34-f35225490abe`). The consumer and both script controls passed with their corrections (`823c401f-dcd4-4bc1-a60a-cd78e570de14`). No production source changed after the reviews.
+- **2027-01-01 — declined** — Codex based REQUEST_CHANGES on the verifier requiring one version for all modules (P2). No current build can mix versions: semantic versioning has no per-module setup, tags are not per module and all 15 staged artifacts share `2.1.0-SNAPSHOT`. Mixed versions would fail loudly. Recorded under [Task 21](#task-21-verify-the-complete-publication-and-bom-graph). `SeededFamiliesTest` overlaps the new suite and stays, because the design keeps existing JVM specs.
+- **2027-01-01 — open decision, maintainer** — Each migrated module must be added by hand to the consumer catalog and dependencies, `MODULES` and the staging step. Nothing fails if one is forgotten (P2, hypothetical). A check against `modules.json` would close this, but it would block a PR that moves a module before extending the consumer. Until decided, Tasks 15–19 follow the [fixture README](../../../../test/fixtures/kmp-feasibility/README.md#published-consumer).
+- **2027-01-01 — stale dumps, unassigned** — `faker/books/api/books.api` and `faker/edu/api/edu.api` are unused since the module rename, as is the matching file in every other domain and extension module. `apiCheck` reads only `kotlin-faker-*.api`. Left in place. Delete them together once the maintainer confirms.
+- **2027-01-01 — pending** — iOS simulator execution, device linking and the hosted jobs need a push. Linux cannot run them. Close the task after the PR run passes `verify_kmp_execution.py ios` and the iOS consumer.
 
 ## Task 15: Port commerce and technology providers
 
@@ -793,6 +810,7 @@ The user requested leaving CI running, recording the state and committing this c
 ### Subtasks
 
 - [ ] 21.1 Extend the Task 29 production publication/root-POM evidence to the complete independently versioned core/domain/BOM graph.
+  - **2027-01-01 — review follow-up, Task 21 implementer** — `staged_version` and the consumer's staged catalog require one version for every module, which holds for any single build today. If modules become separately versioned, read one version per module, check domain dependencies against core's version and add a control that accepts mixed versions.
 - [ ] 21.2 Maintain/rename the external-coordinate consumer harness; it contains no duplicated Faker implementation.
 - [ ] 21.3 Validate metadata discovery, target artifacts and transitive core APIs without project substitution or Maven Local fallback.
 - [ ] 21.4 Run KMP and JVM Kotlin/Java/Maven consumers at declared compiler floors, checking runtime/stdlib resolution and JVM-only variant boundaries.
@@ -823,6 +841,7 @@ The user requested leaving CI running, recording the state and committing this c
 ### Subtasks
 
 - [ ] 23.1 Update README, relevant MkDocs pages/navigation and tested common dependency examples.
+  - **2027-01-01 — Task 23 implementer** — The books and education READMEs still say that `kotlin-faker` must be added beside the domain module. Migrated modules bring it transitively. Correct every migrated module's README for the next major release.
 - [ ] 23.2 Document minimum JVM/KMP consumer Kotlin/stdlib versions, removed locale resource paths, all API/platform boundaries, regex-generation syntax and caller-exclusion matching conditions.
 - [ ] 23.3 Document same-seed cross-family correlation versus shared injected Random behavior; update CONTRIBUTING for kotlin.test common cases, retained JVM specs, factories and dictionaries.
 - [ ] 23.4 Verify examples through consumer tests and run the repository's MkDocs check.

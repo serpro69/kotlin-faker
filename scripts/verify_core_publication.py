@@ -1,4 +1,4 @@
-"""Check staged core artifacts and the external consumers that resolved them (Python 3.9+)."""
+"""Check staged core and domain artifacts and the external consumers that resolved them (Python 3.9+)."""
 
 import argparse
 import hashlib
@@ -11,6 +11,12 @@ import zipfile
 
 GROUP = "io.github.serpro69"
 ROOT = "kotlin-faker"
+# Published portable modules and their entry points. Domain modules expose core transitively.
+MODULES = {
+    ROOT: "Faker",
+    "kotlin-faker-books": "books/BooksFaker",
+    "kotlin-faker-edu": "edu/EduFaker",
+}
 TARGETS = ("jvm", "js", "iosarm64", "iossimulatorarm64")
 CONSUMER = Path("test/fixtures/kmp-feasibility/consumer")
 COMMON_CASES = {
@@ -18,6 +24,8 @@ COMMON_CASES = {
     "everyBundledLocaleIsPublished",
     "uniqueViewsAndClearingWorkThroughThePublishedApi",
     "patternsAndTimestampsUseThePublishedRuntime",
+    "domainFakersUseCoreWithoutDeclaringIt",
+    "domainLocalesAndUniqueViewsUsePublishedDictionaries",
 }
 JAVA_CASES = {
     "rootCoordinateSuppliesTheJvmJar",
@@ -49,13 +57,18 @@ def require(condition: bool, message: str) -> None:
 
 
 def staged_version(repository: Path) -> str:
-    root = repository / GROUP.replace(".", "/") / ROOT
-    versions = [path.name for path in root.iterdir() if path.is_dir()] if root.is_dir() else []
-    require(len(versions) == 1, f"Expected one staged {ROOT} version, found {versions}")
-    return versions[0]
+    """Return the version shared by every portable module."""
+    found = set()
+    for name in MODULES:
+        root = repository / GROUP.replace(".", "/") / name
+        versions = [path.name for path in root.iterdir() if path.is_dir()] if root.is_dir() else []
+        require(len(versions) == 1, f"Expected one staged {name} version, found {versions}")
+        found.update(versions)
+    require(len(found) == 1, f"Modules are staged with different versions: {found}")
+    return found.pop()
 
 
-def check_archive(path: Path) -> None:
+def check_archive(path: Path, entry_point: str) -> None:
     with zipfile.ZipFile(path) as archive:
         names = [name for name in archive.namelist() if not name.endswith("/")]
         bad = [name for name in names if FORBIDDEN.search(name)]
@@ -70,7 +83,8 @@ def check_archive(path: Path) -> None:
         elif path.suffix == ".klib":
             prefix = "default/linkdata/package_"
             packages = {name[len(prefix):].split("/")[0] for name in names if name.startswith(prefix)}
-            require(f"{GROUP}.kfaker" in packages, f"{path.name}: no Faker package")
+            package = ".".join([f"{GROUP}.kfaker", *entry_point.split("/")[:-1]])
+            require(package in packages, f"{path.name}: no {package} package")
             foreign = {name for name in packages if not is_published_package(name)}
             require(not foreign, f"{path.name}: foreign packages {foreign}")
         elif "-jvm-" in path.name and not path.name.endswith("-javadoc.jar"):
@@ -80,7 +94,7 @@ def check_archive(path: Path) -> None:
             # Legacy dictionaries shipped as JSON. Code is the only payload representation now.
             other = [name for name in names if name.startswith(prefix) and not name.endswith(".class")]
             require(not other, f"{path.name}: resources beside classes {other[:5]}")
-            require(prefix + "Faker.class" in names, f"{path.name}: no Faker class")
+            require(f"{prefix}{entry_point}.class" in names, f"{path.name}: no {entry_point} class")
 
 
 def staged_module(repository: Path, artifact: str, version: str) -> Path:
@@ -95,7 +109,15 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check_module(repository: Path, artifact: str, version: str) -> tuple:
+POM = {"m": "http://maven.apache.org/POM/4.0.0"}
+
+
+def pom_dependencies(pom: ET.Element) -> list:
+    return [tuple(item.findtext(f"m:{field}", namespaces=POM) for field in ("groupId", "artifactId", "version", "scope"))
+            for item in pom.findall("m:dependencies/m:dependency", POM)]
+
+
+def check_module(repository: Path, artifact: str, version: str, entry_point: str) -> tuple:
     """Return the module metadata and POM after checking every staged archive."""
     metadata = staged_module(repository, artifact, version)
     directory, stem = metadata.parent, metadata.stem
@@ -109,25 +131,44 @@ def check_module(repository: Path, artifact: str, version: str) -> tuple:
     # Includes the Javadoc JAR, which is published without appearing in the metadata.
     for path in directory.glob(f"{stem}*"):
         if path.suffix in (".jar", ".klib"):
-            check_archive(path)
+            check_archive(path, entry_point)
     return module, ET.parse(directory / f"{stem}.pom").getroot()
 
 
 def check_artifacts(repository: Path, targets: list) -> None:
     version = staged_version(repository)
-    module, pom = check_module(repository, ROOT, version)
+    for name, entry_point in MODULES.items():
+        check_root(repository, name, version, entry_point)
+        for target in targets:
+            check_target(repository, name, target, version, entry_point)
+
+
+def check_root(repository: Path, name: str, version: str, entry_point: str) -> None:
+    module, pom = check_module(repository, name, version, entry_point)
     redirects = {variant["available-at"]["module"] for variant in module["variants"] if "available-at" in variant}
-    require(redirects == {f"{ROOT}-{target}" for target in TARGETS}, f"Root metadata targets: {redirects}")
-    ns = {"m": "http://maven.apache.org/POM/4.0.0"}
-    dependencies = [tuple(item.findtext(f"m:{field}", namespaces=ns) for field in ("groupId", "artifactId", "version", "scope"))
-                    for item in pom.findall("m:dependencies/m:dependency", ns)]
-    require(dependencies == [(GROUP, f"{ROOT}-jvm", version, "compile")], f"Root POM dependencies: {dependencies}")
-    require(pom.findtext("m:packaging", namespaces=ns) == "pom", "Root POM packaging is not pom")
-    for target in targets:
-        _, target_pom = check_module(repository, f"{ROOT}-{target}", version)
-        groups = {item.text for item in target_pom.findall("m:dependencies/m:dependency/m:groupId", ns)}
-        require(groups <= {"org.jetbrains.kotlin", "org.jetbrains.kotlinx"}, f"{target}: dependencies on {groups}")
-        print(f"{ROOT}-{target}:{version}: metadata, checksums and archives verified")
+    require(redirects == {f"{name}-{target}" for target in TARGETS}, f"{name}: root metadata targets {redirects}")
+    require(pom_dependencies(pom) == [(GROUP, f"{name}-jvm", version, "compile")],
+            f"{name}: Root POM dependencies {pom_dependencies(pom)}")
+    require(pom.findtext("m:packaging", namespaces=POM) == "pom", f"{name}: Root POM packaging is not pom")
+
+
+def check_target(repository: Path, name: str, target: str, version: str, entry_point: str) -> None:
+    module, pom = check_module(repository, f"{name}-{target}", version, entry_point)
+    dependencies = pom_dependencies(pom)
+    groups = {group for group, *_ in dependencies}
+    require(groups <= {GROUP, "org.jetbrains.kotlin", "org.jetbrains.kotlinx"}, f"{name}-{target}: dependencies on {groups}")
+    # Public domain classes inherit core types. Core itself depends on no other module.
+    own = [item for item in dependencies if item[0] == GROUP]
+    expected = [] if name == ROOT else [(GROUP, f"{ROOT}-{target}", version, "compile")]
+    require(own == expected, f"{name}-{target}: POM dependencies on Faker modules {own}")
+    for variant in module["variants"]:
+        if variant["attributes"].get("org.gradle.category") != "library":
+            continue
+        modules = [(item["module"], item["version"]["requires"]) for item in variant.get("dependencies", [])
+                   if item["group"] == GROUP]
+        require(modules == ([] if name == ROOT else [(ROOT, version)]),
+                f"{name}-{target}: {variant['name']} depends on Faker modules {modules}")
+    print(f"{name}-{target}:{version}: metadata, checksums and archives verified")
 
 
 def check_consumer(root: Path, reports: list) -> None:

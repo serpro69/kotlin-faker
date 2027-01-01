@@ -23,7 +23,7 @@ JDK 11. On an Arm64 Mac with Xcode 26.0.1 and an available iOS simulator:
 `-PprobeKotlinVersion=2.3.20` selects the provisional lower compiler for API
 compatibility experiments. Keep failed runs as evidence; do not use metadata
 version bypass flags. The independent `consumer/` build pins Kotlin 2.3.20 and
-consumes staged production core artifacts.
+consumes staged production artifacts.
 
 Reports are under `build/test-results/` and `build/inventory/`. The inventory
 uses the production SnakeYAML/ICU versions, expands YAML aliases and records
@@ -90,20 +90,25 @@ reproducible with `python3 test/fixtures/kmp-feasibility/regex_reference.py`.
 `regexCoverageVerification` enforces 100% JVM line/branch coverage for the handwritten
 regex mechanism; both coverage reports are under `build/reports/jacoco/`.
 
-## Published core consumer
+## Published consumer
 
-`consumer/` is an independent build that resolves production core by coordinates. It contains no
+`consumer/` is an independent build that resolves production modules by coordinates. It contains no
 Faker implementation, project substitution or Maven Local fallback. Central is excluded for
-`io.github.serpro69`, so core can come only from `build/maven-repo` in the repository root. The
+`io.github.serpro69`, so they can come only from `build/maven-repo` in the repository root. The
 consumer compiler stays at the declared 2.3.20 minimum while core is built with 2.3.21.
 
-Stage core with its production publishing conventions. Remote publication stays blocked. Every
+The KMP build declares only the books and education modules, so every target must receive core
+through them. `:jvm` and the Maven project declare core. Add each newly migrated domain module to
+the staged catalog and dependencies, `MODULES` in `scripts/verify_core_publication.py` and the
+staging step in `kmp-feasibility.yml`.
+
+Stage the modules with their production publishing conventions. Remote publication stays blocked. Every
 host can stage all variants, but only a Mac can run or link the iOS ones. The version comes from
 Git tags. The checks require exactly one staged version, so start from
 `:clean`, which removes earlier builds.
 
 ```sh
-./gradlew :clean :kotlin-faker:publishAllPublicationsToRootBuildDirRepository
+./gradlew :clean :{kotlin-faker,faker:kotlin-faker-books,faker:kotlin-faker-edu}:publishAllPublicationsToRootBuildDirRepository
 python3 scripts/verify_core_publication.py artifacts
 python3 scripts/test_core_publication.py
 ./gradlew -p test/fixtures/kmp-feasibility/consumer compileCommonMainKotlinMetadata jvmTest jsNodeTest jsBrowserTest :jvm:test
@@ -125,9 +130,10 @@ python3 scripts/verify_core_publication.py consumer jvmTest jsNodeTest jsBrowser
 ```
 
 The common suite calls all 17 providers with core's reviewed seeded values, every bundled locale,
-uniqueness, regex rejection and timestamps. Kotlin and Java suites add the JVM-only extensions.
+uniqueness, regex rejection and timestamps. A second suite covers books and education, including
+locale fallback, nested providers and names from core. Kotlin and Java suites add the JVM-only extensions.
 `:jvm:test` checks which metadata selected the JAR. Maven reuses the Java suite. The verifier
-checks advertised files and checksums, the root POM, and that no archive contains probe code or the
+checks advertised files and checksums, each root POM, that domain modules expose core, and that no archive contains probe code or the
 old dictionary resources. Its `consumer` command requires each expected case exactly once.
 
 To reproduce the fixed payload fingerprint in `PayloadTest` after `generatePayload`,

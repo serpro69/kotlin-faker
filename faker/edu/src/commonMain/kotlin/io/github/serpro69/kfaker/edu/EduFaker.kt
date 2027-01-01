@@ -8,6 +8,7 @@ import io.github.serpro69.kfaker.edu.provider.Job
 import io.github.serpro69.kfaker.edu.provider.Science
 import io.github.serpro69.kfaker.edu.provider.University
 import io.github.serpro69.kfaker.fakerConfig
+import kotlin.jvm.JvmOverloads
 
 /** Typealias for the [EduFaker] */
 typealias Faker = EduFaker

@@ -40,6 +40,8 @@ dependencyResolutionManagement {
     versionCatalogs {
         create("staged") {
             library("core", "io.github.serpro69", "kotlin-faker").version(coreVersion)
+            library("books", "io.github.serpro69", "kotlin-faker-books").version(coreVersion)
+            library("edu", "io.github.serpro69", "kotlin-faker-edu").version(coreVersion)
         }
     }
 }

@@ -19,7 +19,13 @@ class ExecutionEvidenceTest(unittest.TestCase):
             evidence = root / "build/kmp-evidence"
             evidence.mkdir(parents=True)
             (evidence / "modules.json").write_text(json.dumps([
-                {"path": ":kotlin-faker", "directory": "core"}]))
+                {"path": ":kotlin-faker", "directory": "core"},
+                {"path": ":faker:example", "directory": "domain"}]))
+            domain = root / "domain/src/commonTest/kotlin"
+            domain.mkdir(parents=True)
+            (domain / "Domain.kt").write_text(
+                "package domain\nclass Domain {\n    private class Helper\n"
+                "    @Test fun works() {}\n    @Test\n    fun staysComplete() {}\n}")
             sources = root / "core/src/commonTest/kotlin"
             sources.mkdir(parents=True)
             (sources / "Example.kt").write_text("package example\nclass Example { @Test fun works() {} }")
@@ -41,7 +47,8 @@ class ExecutionEvidenceTest(unittest.TestCase):
                         required += ["linkDebugTestIosArm64", "compileCommonMainKotlinMetadata"]
                     if target == "coverage":
                         required += ["koverXmlReport", "verifyCommonCoverage"]
-                    log = "\n".join(f"> Task :kotlin-faker:{task}" for task in required)
+                    log = "\n".join(f"> Task {module}:{task}" for module in (":faker:example", ":kotlin-faker")
+                                    for task in required)
                     (evidence / "tasks.log").write_text(log)
                     reports = []
                     for task in tasks:
@@ -49,7 +56,18 @@ class ExecutionEvidenceTest(unittest.TestCase):
                         report.parent.mkdir(parents=True, exist_ok=True)
                         reports.append(report)
                         report.write_text(f'<testsuite>{extra}{"".join(contracts)}</testsuite>')
+                    domain_cases = [f'<testcase classname="domain.Domain" name="{name}{suffix}"/>'
+                                    for name in ("works", "staysComplete")]
+                    for task in tasks:
+                        report = root / "domain/build/test-results" / task / "TEST-domain.xml"
+                        report.parent.mkdir(parents=True, exist_ok=True)
+                        report.write_text(f'<testsuite>{"".join(domain_cases)}</testsuite>')
                     verify(root, target)
+                    # Domain cases come from the sources, so a partial report fails without a pinned list.
+                    report.write_text(f"<testsuite>{domain_cases[0]}</testsuite>")
+                    with self.assertRaisesRegex(ValueError, ":faker:example.*expected staysComplete once, found 0"):
+                        verify(root, target)
+                    report.write_text(f'<testsuite>{"".join(domain_cases)}</testsuite>')
                     for case, (_, name) in zip(contracts, required_cases):
                         for count in (0, 2):
                             report_xml = "".join(contracts).replace(case, case * count)

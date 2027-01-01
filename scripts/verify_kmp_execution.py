@@ -160,6 +160,21 @@ REQUIRED_CORE_CASES = {
 }
 
 
+def common_test_cases(directory: Path) -> dict:
+    """Map each top-level common test class to the @Test functions declared after it."""
+    suites = {}
+    for source in (directory / "src/commonTest/kotlin").rglob("*.kt"):
+        text = source.read_text()
+        package = re.search(r"(?m)^package\s+([\w.]+)", text)
+        suite = None
+        for name, method in re.findall(r"(?m)^class\s+(\w+)|@Test\s+fun\s+(\w+)", text):
+            if name:
+                suite = f"{package.group(1)}.{name}" if package else name
+            else:
+                suites.setdefault(suite, []).append(method)
+    return suites
+
+
 def common_test_classes(directory: Path) -> set[str]:
     """Find the ordinary kotlin.test classes used by the repository's common suites."""
     classes = set()
@@ -203,15 +218,16 @@ def verify(root: Path, target: str) -> None:
                    if any(case.find(status) is not None for status in ("skipped", "failure", "error"))]
             if bad:
                 raise ValueError(f"{module['path']}:{task}: unsuccessful common tests: {bad}")
-            if module["path"] == ":kotlin-faker":
-                # JVM adds () and each runner appends its own [target] suffix.
-                for suite, methods in REQUIRED_CORE_CASES.items():
-                    names = [case.attrib["name"].split("[", 1)[0].removesuffix("()")
-                             for case in cases if case.attrib["classname"] == suite]
-                    for name in methods:
-                        count = names.count(name)
-                        if count != 1:
-                            raise ValueError(f"{module['path']}:{task}: expected {name} once, found {count}")
+            # Core pins its reviewed cases. Domain modules require every case found in their sources.
+            suites = REQUIRED_CORE_CASES if module["path"] == ":kotlin-faker" else common_test_cases(directory)
+            # JVM adds () and each runner appends its own [target] suffix.
+            for suite, methods in suites.items():
+                names = [case.attrib["name"].split("[", 1)[0].removesuffix("()")
+                         for case in cases if case.attrib["classname"] == suite]
+                for name in methods:
+                    count = names.count(name)
+                    if count != 1:
+                        raise ValueError(f"{module['path']}:{task}: expected {name} once, found {count}")
             print(f"{module['path']}:{task}: {len(cases)} executed common cases")
 
 

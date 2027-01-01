@@ -51,9 +51,9 @@ jobs:
               test/fixtures/kmp-feasibility/*|.github/workflows/kmp-feasibility.yml)
                 echo "run_fidelity=true" >> $GITHUB_OUTPUT ;;
             esac
-            # Anything that can change the published core artifacts.
+            # Anything that can change the published core and domain artifacts.
             case "$file" in
-              core/*|buildSrc/*|gradle/libs.versions.toml|scripts/*_core_publication.py)
+              core/*|faker/*|buildSrc/*|gradle/libs.versions.toml|scripts/*_core_publication.py)
                 echo "run_consumer=true" >> $GITHUB_OUTPUT ;;
             esac
             if [[ $file = docs/* ]] || [[ $file = mkdocs.yml ]] || [[ $file = main.py ]]; then

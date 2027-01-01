@@ -14,6 +14,7 @@ import io.github.serpro69.kfaker.books.provider.Shakespeare
 import io.github.serpro69.kfaker.books.provider.TheKingkillerChronicle
 import io.github.serpro69.kfaker.books.provider.Tolkien
 import io.github.serpro69.kfaker.fakerConfig
+import kotlin.jvm.JvmOverloads
 
 /** Typealias for the [BooksFaker] */
 typealias Faker = BooksFaker

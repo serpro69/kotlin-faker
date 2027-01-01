@@ -206,10 +206,12 @@ jobs:
           uname -m
           xcodebuild -version
           xcrun simctl list runtimes
-      - name: Stage core with the production publishing conventions
+      - name: Stage portable modules with the production publishing conventions
         run: |
           tasks=()
-          for task in ${{ matrix.publications }}; do tasks+=(":kotlin-faker:$task"); done
+          for module in :kotlin-faker :faker:kotlin-faker-books :faker:kotlin-faker-edu; do
+            for task in ${{ matrix.publications }}; do tasks+=("$module:$task"); done
+          done
           ./gradlew "${tasks[@]}" --no-daemon --profile --console=plain --stacktrace
       - name: Check staged metadata, checksums and archive contents
         run: python3 scripts/verify_core_publication.py artifacts ${{ matrix.name == 'jvm-min' && 'jvm' || '' }}
