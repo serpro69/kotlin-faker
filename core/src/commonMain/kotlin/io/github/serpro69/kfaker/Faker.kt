@@ -19,6 +19,7 @@ import io.github.serpro69.kfaker.provider.Separator
 import io.github.serpro69.kfaker.provider.misc.CryptographyProvider
 import io.github.serpro69.kfaker.provider.misc.RandomProvider
 import io.github.serpro69.kfaker.provider.misc.StringProvider
+import kotlin.jvm.JvmOverloads
 
 /**
  * Provides access to 'core' fake data generators.

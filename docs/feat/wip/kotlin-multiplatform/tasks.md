@@ -13,7 +13,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–12, 25–28, 30 and 31 are complete. Task 13 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–13, 25–28, 30 and 31 are complete. Task 29 is next. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -612,7 +612,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 13: Expose the common Faker facade
 
-- **Status:** pending
+- **Status:** done
 - **Depends on:** Tasks 27, 28
 - **Size:** M
 - **Can run in parallel with:** —
@@ -620,10 +620,25 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 13.1 Move only Faker and its builder/DSL facade once all property types and runtime dependencies are common.
-- [ ] 13.2 Finalize public API baselines while retaining JVM-only helper/facade placement.
-- [ ] 13.3 Add common consumer-style smoke cases for the complete Faker entry point, using already-tested providers.
-- [ ] 13.4 Verify the facade on all production targets and existing JVM/Java checks; target setup and publication are not hidden in this task.
+- [x] 13.1 Move only Faker and its builder/DSL facade once all property types and runtime dependencies are common.
+- [x] 13.2 Finalize public API baselines while retaining JVM-only helper/facade placement.
+- [x] 13.3 Add common consumer-style smoke cases for the complete Faker entry point, using already-tested providers.
+- [x] 13.4 Verify the facade on all production targets and existing JVM/Java checks; target setup and publication are not hidden in this task.
+
+### Execution context
+
+- **2027-01-01 — observed** — Clean start at `087245e8d964e1426d034ff8a32069045759b818` on `feat/kmp_support`. Tasks 27 and 28 are done. All 17 provider types exposed by `Faker`, `AbstractFaker`, `FakerConfig`, `fakerConfig` and `FakerDsl` are already common. `Faker.kt` uses no JVM type. Its only platform dependency is `@JvmOverloads`, available to common code as `kotlin.jvm.JvmOverloads`. `FakerExt.kt`, `RandomJvm.kt`, `FakerTimestampJvm.kt`, the class generator and `FunctionalUtil` are genuine JVM conveniences and stay in place.
+- **2027-01-01 — approach** — Move `Faker.kt` unchanged apart from that import. Preserve the `Faker` constructors and `FakerKt.faker` in the JVM API dump. Add typed cases that use the complete entry point and require them in every runner report.
+- **2027-01-01 — baseline** — Ran the new suite against the unmoved JVM facade in a separate clone of `087245e8d` (`177d9912-abd8-4386-8d4e-7f245d5fd8c0`, `38820758-078f-4297-9d63-120e47edd5b4`). Pinned its 17 provider values and the following raw word `7649363419283438802`. The moved facade returns the same sequence. Two concurrent Gradle builds crashed their shared Kotlin daemon in the second capture. Later parallel runs compile one build in process.
+- **2027-01-01 — API baseline** — `kotlin-faker.api` is unchanged, including both `Faker` constructors, `Faker$Builder` and `FakerKt.faker`. Common metadata compilation confirms that no public facade signature needs a JVM type.
+- **2027-01-01 — verified locally** — `-PkotlinFaker_enableCli kmpCoverageCheck kmpJsCheck :kotlin-faker:compileCommonMainKotlinMetadata :kotlin-faker:verifyEmbeddedDictionaries apiCheck spotlessCheck jvmTest test :cli-bot:check` passed on the working tree, together with a separate coverage run limited to common tests and the Java builder tests (`2de3028d-18ca-42b2-bf33-6088336d8c0e`). Each JDK passed 4,613 core cases. Node and headless Brave each passed 107. Every required case ran once on each runner, including the four `CommonFakerTest` cases. Both coverage runs measured 1,388 common lines and 591 branches with zero misses. Verifier controls passed on Python 3.12.
+- **2027-01-01 — isolated reviews** — Quality and behavior reviewers inspected the three implementation paths against `087245e8d`, excluding progress edits. Both returned COMMENT pending target evidence. Behavior found no defect. Quality identified a P3: comparing the set size of 17 providers of different types could never fail, so caching was checked for two properties only. Security review skipped. The move adds no data handling, access, dependency, logging or privilege change.
+- **2027-01-01 — external reviews** — PAL offered clink only. Codex (provider assumed OpenAI from the shipped client name, model not reported) returned quality COMMENT and behavior COMMENT with no findings, pending target evidence. Its command trace shows the criteria and changed files were read. Claude shares the authoring provider, agy was absent and gemini retired.
+- **2027-01-01 — review correction** — The case now reads every property twice and asserts identity for all 17. In a disposable copy, replacing the lazy `color` property with a getter failed only that case (`d51c5e25-5b97-48d3-9f37-ab04adf05ec2`). Both reviewers asked about a klib API dump. The repository configures none, so the JVM dump is the only API baseline. No systemic findings to index.
+- **2027-01-01 — correction verified locally** — `kmpCoverageCheck kmpJsCheck :kotlin-faker:apiCheck :kotlin-faker:spotlessCheck` passed on the corrected test (same batch) with the counts and coverage above. Only the test changed after the full checks.
+- **2027-01-01 — target verification** — [PR run 53116477008](https://github.com/serpro69/kotlin-faker/actions/runs/53116477008) tested merge `06366b8cb` with tree `71abd2807e8a4a9676a117e3fd0b1c9325fc92e3`, identical to `31700d704`. The downloaded JVM, JS, iOS and coverage reports passed the verifier. Each JDK passed 4,613 core cases. Node, Chrome and the iOS Arm64 simulator each passed 107. All four facade cases ran once on each runner with the same seeded values. The [production iOS job](https://github.com/serpro69/kotlin-faker/actions/runs/53116477008/job/164481835521) also compiled common metadata and linked the Arm64 device test binary. Hosted JVM coverage measured 1,388 common lines and 591 branches with zero misses. JS and iOS establish execution only.
+- **2027-01-01 — complete** — All 20 jobs passed in the first attempt, including the three hosts, native CLI, both Apple probes, the published consumers and final aggregation. [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/53116477095) passed. This supplies the target evidence both reviews were waiting for. No findings remain open. Task 29 is next. Publication and tagging remain gated.
+- **2027-01-01 — stale dump, unassigned** — `core/api/core.api` predates the module rename and still lists the removed `Faker.randomClass` getter. `apiCheck` reads only `kotlin-faker.api`. Left in place because it was already unused before this task. `:kotlin-faker:apiCheck` also passes with the file deleted. Commit the deletion once the maintainer confirms it.
 
 ## Task 29: Consume actual core publications before domain migration
 
