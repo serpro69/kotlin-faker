@@ -41,7 +41,6 @@ icu4j = { module = "com.ibm.icu:icu4j", version.ref = "icu4j" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
 jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
-kotlin-stdlib-common = { module = "org.jetbrains.kotlin:kotlin-stdlib-common", version.ref = "kotlin" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
@@ -78,7 +77,7 @@ gradle-plugins = [
   "gradle-plugin-kover",
 ]
 jackson = ["jackson-databind", "jackson-module-kotlin"]
-kotlin = ["kotlin-stdlib-common", "kotlin-stdlib-jdk8", "kotlin-reflect"]
+kotlin = ["kotlin-stdlib-jdk8", "kotlin-reflect"]
 kotlinpoet = ["kotlinpoet", "kotlinpoet-ksp"]
 test-kotest = [
   "test-kotest-runner",

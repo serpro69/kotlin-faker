@@ -23,7 +23,7 @@ JDK 11. On an Arm64 Mac with Xcode 26.0.1 and an available iOS simulator:
 `-PprobeKotlinVersion=2.3.20` selects the provisional lower compiler for API
 compatibility experiments. Keep failed runs as evidence; do not use metadata
 version bypass flags. The independent `consumer/` build pins Kotlin 2.3.20 and
-consumes artifacts produced by the default Kotlin 2.3.21 build.
+consumes staged production core artifacts.
 
 Reports are under `build/test-results/` and `build/inventory/`. The inventory
 uses the production SnakeYAML/ICU versions, expands YAML aliases and records
@@ -90,56 +90,51 @@ reproducible with `python3 test/fixtures/kmp-feasibility/regex_reference.py`.
 `regexCoverageVerification` enforces 100% JVM line/branch coverage for the handwritten
 regex mechanism; both coverage reports are under `build/reports/jacoco/`.
 
-## Published probe consumer
+## Published core consumer
 
-The sole probe module publishes root metadata and target artifacts as
-`io.github.serpro69.kfaker.probe:kfaker-kmp-feasibility:0.0.0-local` to
-`build/probe-repository/`. This is a file repository, outside production includes,
-the BOM and release aggregation. No remote repository or signing is configured.
+`consumer/` is an independent build that resolves production core by coordinates. It contains no
+Faker implementation, project substitution or Maven Local fallback. Central is excluded for
+`io.github.serpro69`, so core can come only from `build/maven-repo` in the repository root. The
+consumer compiler stays at the declared 2.3.20 minimum while core is built with 2.3.21.
 
-On Linux, stage the root/JVM/JS publications and run the independent consumer:
-
-```sh
-./gradlew -p test/fixtures/kmp-feasibility clean publishKotlinMultiplatformPublicationToProbeRepository publishJvmPublicationToProbeRepository publishJsPublicationToProbeRepository
-./gradlew -p test/fixtures/kmp-feasibility/consumer jvmTest jsNodeTest jsBrowserTest boundaryCoverageVerification
-./gradlew -p test/fixtures/kmp-feasibility/consumer jvmTest -PprobeTestJdk=11
-```
-
-On the supported Arm64 Mac, stage every publication and execute/link the consumer.
-The explicit common metadata compilation needs all declared target publications,
-including iOS, so it runs against this complete repository:
+Stage core with its production publishing conventions. Remote publication stays blocked. Every
+host can stage all variants, but only a Mac can run or link the iOS ones. The version comes from
+Git tags. The checks require exactly one staged version, so start from
+`:clean`, which removes earlier builds.
 
 ```sh
-./gradlew -p test/fixtures/kmp-feasibility clean publishAllPublicationsToProbeRepository
-./gradlew -p test/fixtures/kmp-feasibility/consumer compileCommonMainKotlinMetadata iosSimulatorArm64Test linkDebugTestIosArm64
+./gradlew :clean :kotlin-faker:publishAllPublicationsToRootBuildDirRepository
+python3 scripts/verify_core_publication.py artifacts
+python3 scripts/test_core_publication.py
+./gradlew -p test/fixtures/kmp-feasibility/consumer compileCommonMainKotlinMetadata jvmTest jsNodeTest jsBrowserTest :jvm:test
+./gradlew -p test/fixtures/kmp-feasibility/consumer iosSimulatorArm64Test linkDebugTestIosArm64
 ```
 
-The consumer declares the coordinates in `commonMain`, with no producer sources,
-project substitutions or Maven Local fallback. Maven Central excludes the probe
-group. It checks every payload projection against a fixed aggregate of Task 2's
-pre-compilation expectations, round-trips the decoded data, observes lazy counts,
-and checks seeded random/regex vectors and failure behavior. Ordinary build-tool
-and runtime-library downloads are needed for an uncached build; generation itself
-is synchronous and offline, with no dictionary download or asset setup.
+Add `-PconsumerTestJdk=11` to run the JVM tests on the minimum JDK. Tools without Gradle metadata
+support resolve the root POM, which depends on `kotlin-faker-jvm`. Two checks cover that path. Use
+an empty Maven repository so that an earlier download cannot hide a missing artifact.
 
-The consumer compiler stays at 2.3.20. Published dependency metadata requests
-stdlib 2.3.21 on JVM/JS; this differs from the earlier source-only 2.3.20 probe.
-Native uses the compiler's bundled stdlib. Production floors must still be checked
-against actual core/domain publications in Tasks 29/21.
+```sh
+M2="$(mktemp -d)"
+./gradlew -p test/fixtures/kmp-feasibility/consumer :jvm:test -PpomOnly=true
+mvn -f test/fixtures/kmp-feasibility/consumer/maven/pom.xml test \
+  -Dmaven.repo.local="$M2" -Dcore.repository="$PWD/build/maven-repo" \
+  -Dcore.version="$(python3 scripts/verify_core_publication.py version)"
+python3 scripts/verify_core_publication.py maven-origin "$M2"
+python3 scripts/verify_core_publication.py consumer jvmTest jsNodeTest jsBrowserTest jvm-metadata jvm-pom maven
+```
 
-`boundaryCoverageVerification` measures the resolved JVM artifact's probe facade
-and the consumer's common entry point, requiring 100% line/branch coverage. It
-does not use producer class directories. Existing mechanism coverage remains in
-the producer. JS/iOS are behavioral checks, not measured coverage claims.
-The workflow retains named consumer XML, dependency graphs, common/device task
-logs, publication metadata and file sizes/hashes. See the Task 4 section in
-`feasibility.md` for the decision, evidence and remaining production gates.
+The common suite calls all 17 providers with core's reviewed seeded values, every bundled locale,
+uniqueness, regex rejection and timestamps. Kotlin and Java suites add the JVM-only extensions.
+`:jvm:test` checks which metadata selected the JAR. Maven reuses the Java suite. The verifier
+checks advertised files and checksums, the root POM, and that no archive contains probe code or the
+old dictionary resources. Its `consumer` command requires each expected case exactly once.
 
-To reproduce the consumer's fixed payload fingerprint after `generatePayload`,
+To reproduce the fixed payload fingerprint in `PayloadTest` after `generatePayload`,
 run this standalone Python reference from the repository root. It reads the
 pre-compilation expectations, not the compiled artifact being tested. Dictionary
 changes require reviewing the source-fidelity results before updating the golden
-value; the script never rewrites the consumer test.
+value; the script never rewrites `PayloadTest`.
 
 ```sh
 python3 - <<'PY'
@@ -165,11 +160,7 @@ print(f'{len(rows)} projections: {hash_value:016x}')
 PY
 ```
 
-The current result is `666 projections: 0d1b53d919a7b527`. Consumer seed-0 and
-seed-minus-one values come from `random_reference.py` and the corresponding
-`RandomSamplingTest` vectors: raw seed-minus-one word `e4d971771b652c20` is signed
-Long `-1956407806741107680`. Regex choices come from `regex_reference.py` and
-`PortableRegexTest`; these are test oracles, not copied generator implementations.
+The current result is `666 projections: 0d1b53d919a7b527`.
 
 ### Updating the reviewed dictionary baseline
 
@@ -183,8 +174,8 @@ to make a failed build green.
 
 | Pinned baseline | Test locations | Reproduction and update condition |
 | --- | --- | --- |
-| 326 source files, 59 locales | `PayloadTest`, `PublishedProbeTest` and core `DictionaryResolverTest` | Run `inventoryInputs generatePayload`; compare `build/inventory/summary.txt` and `build/generated/payload/manifest.json`. Update after the JVM source-reconstruction test proves all original documents survive. |
-| 666 projections and payload fingerprint `0d1b53d919a7b527` | `PublishedProbeTest` and core `DictionaryResolverTest` (count) | Use the independent Python command above after generation and source reconstruction. The fingerprint must come from pre-compilation expectations, never the published artifact. |
+| 326 source files, 59 locales | `PayloadTest` and core `DictionaryResolverTest` | Run `inventoryInputs generatePayload`; compare `build/inventory/summary.txt` and `build/generated/payload/manifest.json`. Update after the JVM source-reconstruction test proves all original documents survive. |
+| 666 projections and payload fingerprint `0d1b53d919a7b527` | `PayloadTest` and core `DictionaryResolverTest` (count) | Use the independent Python command above after generation and source reconstruction. The fingerprint must come from pre-compilation expectations, never the published artifact. |
 | 122923 occurrences, 122872 distinct patterns, 312 syntax patterns, 122560 literals | `RegexCorpusTest` | Recompute from `build/inventory/regex-inputs.tsv` with the command below; the JVM inventory comparison must still cover every source/key occurrence. |
 | Corpus fingerprint `61af7582c14d505d` | `RegexCorpusTest` | After reviewing count changes, run the corpus test on JVM, Node, browser and iOS. All per-pattern independent matcher checks must reach the final fingerprint assertion and report the same new actual value. Review that change before updating the expected hex value and rerunning successfully. This fingerprint is a cross-target consistency baseline recorded from generator output, not an independent algorithm oracle; the fixed `PortableRegexTest` vectors remain unchanged for dictionary-only edits. |
 

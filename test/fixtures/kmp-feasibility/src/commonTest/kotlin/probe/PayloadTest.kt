@@ -34,6 +34,7 @@ class PayloadTest {
         assertEquals(0x85944171f73967e8uL, checksum("foobar"))
         assertEquals(0x79319608151cd730uL, checksum("東京"))
         assertEquals(0xe296218fb8c1ff82uL, checksum("🙂$\\\u0000"))
+        val manifest = StringBuilder()
         for (entry in payloadProjections) {
             val source = payloadSources[entry.sourceId]
             val reference = expected.getValue(source.path to entry.category)
@@ -45,7 +46,11 @@ class PayloadTest {
             assertEquals(encoded, decoded.toString(), "${source.path} / ${entry.category}")
             assertCanonicalKeys(decoded)
             assertEquals(1, store.decodedCount)
+            val row = checksum(encoded).toString(16).padStart(16, '0')
+            manifest.append("${source.path}\t${entry.category ?: "-"}\t${encoded.length}\t$row\n")
         }
+        // Reviewed baseline, computed independently in Python. See the fixture README.
+        assertEquals(0x0d1b53d919a7b527uL, checksum(manifest.toString()))
         println("Payload checked: ${payloadSources.size} sources, ${localeLayers.size} locales, ${keys.size} projections")
     }
 

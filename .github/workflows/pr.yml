@@ -23,6 +23,7 @@ jobs:
       run_docs: ${{ steps.check_files.outputs.run_docs }}
       run_tests: ${{ steps.check_files.outputs.run_tests }}
       run_fidelity: ${{ steps.check_files.outputs.run_fidelity }}
+      run_consumer: ${{ steps.check_files.outputs.run_consumer }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -35,6 +36,7 @@ jobs:
           echo "run_docs=false" >> $GITHUB_OUTPUT
           echo "run_tests=false" >> $GITHUB_OUTPUT
           echo "run_fidelity=false" >> $GITHUB_OUTPUT
+          echo "run_consumer=false" >> $GITHUB_OUTPUT
 
           # A move out of the dictionary tree must still trigger fidelity checks.
           git diff --no-renames --name-only -z HEAD^ HEAD > files.txt
@@ -48,6 +50,11 @@ jobs:
               core/src/commonTest/kotlin/io/github/serpro69/kfaker/regex/*|\
               test/fixtures/kmp-feasibility/*|.github/workflows/kmp-feasibility.yml)
                 echo "run_fidelity=true" >> $GITHUB_OUTPUT ;;
+            esac
+            # Anything that can change the published core artifacts.
+            case "$file" in
+              core/*|buildSrc/*|gradle/libs.versions.toml|scripts/*_core_publication.py)
+                echo "run_consumer=true" >> $GITHUB_OUTPUT ;;
             esac
             if [[ $file = docs/* ]] || [[ $file = mkdocs.yml ]] || [[ $file = main.py ]]; then
               echo "This modified file is docs-related. Will run docs workflow."
@@ -118,8 +125,10 @@ jobs:
   kmp-fidelity:
     name: Required dictionary fidelity
     needs: [changes]
-    if: ${{ needs.changes.outputs.run_fidelity == 'true' }}
+    if: ${{ needs.changes.outputs.run_fidelity == 'true' || needs.changes.outputs.run_consumer == 'true' }}
     uses: ./.github/workflows/kmp-feasibility.yml
+    with:
+      consumer-only: ${{ needs.changes.outputs.run_fidelity != 'true' }}
 
   # TODO: extract gradle stuff to run_gradle.yml
   cli-check:
@@ -220,7 +229,7 @@ jobs:
                contains(needs.*.result, 'failure')
             || contains(needs.*.result, 'cancelled')
             || needs.changes.result != 'success'
-            || (needs.changes.outputs.run_fidelity == 'true' && needs.kmp-fidelity.result != 'success')
+            || ((needs.changes.outputs.run_fidelity == 'true' || needs.changes.outputs.run_consumer == 'true') && needs.kmp-fidelity.result != 'success')
             || (needs.changes.outputs.run_tests == 'true' && (
                  needs.kmp-check.result != 'success'
               || (github.repository == 'serpro69/kotlin-faker' && (
