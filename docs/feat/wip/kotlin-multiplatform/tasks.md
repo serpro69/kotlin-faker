@@ -13,7 +13,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–15 and 25–31 are complete. Tasks 16–19 are next and can run in parallel. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–16 and 25–31 are complete. Tasks 17–19 are next and can run in parallel. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -746,7 +746,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 16: Port creatures, games and Japanese media
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Task 29
 - **Size:** M
 - **Can run in parallel with:** Tasks 14, 15, 17, 18, 19
@@ -757,7 +757,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 16.1 Move `faker/creatures`, `faker/games` and `faker/japmedia` to common sources/dependencies and explicit factories.
 - [x] 16.2 Preserve primary/secondary aliases, nested properties and Unicode values.
 - [x] 16.3 Register typed invocation cases for every shared function and retain focused behavior tests.
-- [ ] 16.4 Verify all three artifacts and cross-target seeded results; split newly discovered non-mechanical work before expanding this task.
+- [x] 16.4 Verify all three artifacts and cross-target seeded results; split newly discovered non-mechanical work before expanding this task.
 
 ### Execution context
 
@@ -773,6 +773,7 @@ The user requested leaving CI running, recording the state and committing this c
 - **2027-01-02 — reviews** — Isolated quality and behavior reviewers returned COMMENT. Codex through PAL clink (provider assumed OpenAI, model not reported) returned COMMENT for both. None found a defect in the move. Claude shares the authoring provider and agy was absent. Their open evidence was execution results, since supplied above, and iOS. The Karma fix came later and was checked directly. Security review skipped. The change adds no data handling, privilege or published dependency. PyYAML is used only by the offline script.
 - **2027-01-02 — review corrections** — The model would have hung on an unbounded pattern and now rejects it (P3). Drawing all 90 planets within the default retry limit depended on the seed, so that test raises the limit (P3).
 - **2027-01-02 — pending** — iOS simulator execution, device linking and the hosted jobs need a push. Close 16.4 and the task after the PR run passes the iOS job, the iOS consumer and final aggregation.
+- **2027-01-02 — hosted acceptance, complete** — [PR run 53284077872](https://github.com/serpro69/kotlin-faker/actions/runs/53284077872) passed all 20 jobs on `1df2336b5` in its first attempt. The [iOS job](https://github.com/serpro69/kotlin-faker/actions/runs/53284077872/job/165013286136) ran eight creatures, nine games and eight Japanese media cases on the Arm64 simulator and linked the device test binaries. The [iOS consumer](https://github.com/serpro69/kotlin-faker/actions/runs/53284077872/job/165013286272) passed all eight cases and linked. The [JS job](https://github.com/serpro69/kotlin-faker/actions/runs/53284077872/job/165013286207) counted each Node and browser case once with the new Karma ports. [Final aggregation](https://github.com/serpro69/kotlin-faker/actions/runs/53284077872/job/165021854952) and [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/53284077803) passed. No findings remain open.
 
 ## Task 17: Port databases, humor, lorem and miscellaneous providers
 
