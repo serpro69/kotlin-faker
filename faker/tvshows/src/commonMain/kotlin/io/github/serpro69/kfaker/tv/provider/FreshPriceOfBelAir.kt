@@ -1,0 +1,26 @@
+package io.github.serpro69.kfaker.tv.provider
+
+import io.github.serpro69.kfaker.FakerService
+import io.github.serpro69.kfaker.dictionary.YamlCategory
+import io.github.serpro69.kfaker.provider.FakeDataProvider
+import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
+import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
+
+/** [FakeDataProvider] implementation for [YamlCategory.FRESH_PRINCE_OF_BEL_AIR] category. */
+@Suppress("unused")
+class FreshPriceOfBelAir internal constructor(fakerService: FakerService) :
+    YamlFakeDataProvider<FreshPriceOfBelAir>(fakerService) {
+    override val yamlCategory = YamlCategory.FRESH_PRINCE_OF_BEL_AIR
+    override val localUniqueDataProvider = LocalUniqueDataProvider<FreshPriceOfBelAir>()
+    override val unique by uniqueView { FreshPriceOfBelAir(fakerService) }
+
+    init {
+        fakerService.load(yamlCategory)
+    }
+
+    fun characters() = resolve("characters")
+
+    fun actors() = resolve("actors")
+
+    fun quotes() = resolve("quotes")
+}

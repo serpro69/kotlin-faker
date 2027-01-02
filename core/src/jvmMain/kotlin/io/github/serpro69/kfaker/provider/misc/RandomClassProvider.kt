@@ -28,44 +28,30 @@ import kotlin.reflect.jvm.jvmName
  * @property config configuration for this [RandomClassProvider]
  */
 @Suppress("unused")
-class RandomClassProvider {
-    private val fakerConfig: FakerConfig
-    private val randomService: RandomService
-
-    @PublishedApi @JvmSynthetic internal val config: RandomProviderConfig
+class RandomClassProvider private constructor(
+    private val randomService: RandomService,
+    private val defaults: RandomProviderConfig,
+    @PublishedApi @JvmSynthetic internal val config: RandomProviderConfig = defaults.copy(),
+) {
 
     /** Creates an instance of this [RandomClassProvider] with the given [fakerConfig]. */
     @PublishedApi
-    internal constructor(fakerConfig: FakerConfig) {
-        this.fakerConfig = fakerConfig
-        randomService = RandomService(fakerConfig)
-        config = fakerConfig.randomProviderConfig?.copy() ?: RandomProviderConfig()
-    }
+    internal constructor(fakerConfig: FakerConfig) :
+        this(RandomService(fakerConfig, fakerConfig.random), RandomProviderConfig())
 
-    /** Private constructor that is only used for [new] and [copy] functions. */
-    private constructor(fakerConfig: FakerConfig, config: RandomProviderConfig) {
-        this.fakerConfig = fakerConfig
-        this.config = config.copy()
-        randomService = RandomService(fakerConfig)
-    }
+    internal constructor(randomService: RandomService, configurator: RandomProviderConfig.() -> Unit) :
+        this(randomService, RandomProviderConfig().apply(configurator).copy())
 
     /** Applies [configurator] to this [RandomClassProvider]. */
     fun configure(configurator: RandomProviderConfig.() -> Unit) {
         config.apply(configurator)
     }
 
-    /**
-     * Creates a new instance of this [RandomClassProvider].
-     *
-     * IF [FakerConfig.randomProviderConfig] was configured THEN new instance will be created with a
-     * copy of that configuration, ELSE a new instance is created with a new instance of default
-     * configuration as defined in [RandomProviderConfig].
-     */
-    fun new(): RandomClassProvider =
-        RandomClassProvider(fakerConfig, fakerConfig.randomProviderConfig ?: RandomProviderConfig())
+    /** Start from the original factory settings, sharing this provider's advancing stream. */
+    fun new(): RandomClassProvider = RandomClassProvider(randomService, defaults)
 
-    /** Creates a copy of this [RandomClassProvider] instance with a copy of its [config]. */
-    fun copy(): RandomClassProvider = RandomClassProvider(fakerConfig, config)
+    /** Copy current settings independently, retaining the initial settings for [new]. */
+    fun copy(): RandomClassProvider = RandomClassProvider(randomService, defaults, config.copy())
 
     /** Resets [config] to defaults for this [RandomClassProvider] instance. */
     fun reset() = config.reset()
@@ -122,6 +108,9 @@ class RandomClassProvider {
     ): T {
         return kClass.randomClassInstance(RandomProviderConfig().apply(configurator))
     }
+
+    /** Java entry point using the current configuration. */
+    fun <T : Any> randomClassInstance(type: Class<T>): T = randomClassInstance(type.kotlin)
 
     @Suppress("UNCHECKED_CAST")
     @JvmSynthetic
@@ -419,6 +408,9 @@ private fun RandomProviderConfig.reset() {
     namedParameterGenerators.clear()
     predefinedGenerators.clear()
     nullableGenerators.clear()
+    collectionElementTypeGenerators.clear()
+    mapEntriesTypeGenerators.first.clear()
+    mapEntriesTypeGenerators.second.clear()
 }
 
 private fun RandomProviderConfig.copy(

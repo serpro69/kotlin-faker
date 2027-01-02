@@ -1,0 +1,48 @@
+package io.github.serpro69.kfaker.music.provider
+
+import io.github.serpro69.kfaker.FakerService
+import io.github.serpro69.kfaker.dictionary.YamlCategory
+import io.github.serpro69.kfaker.provider.FakeDataProvider
+import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
+import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
+
+/** [FakeDataProvider] implementation for [YamlCategory.MUSIC] category. */
+@Suppress("unused")
+class Music internal constructor(fakerService: FakerService) :
+    YamlFakeDataProvider<Music>(fakerService) {
+    override val yamlCategory = YamlCategory.MUSIC
+    override val localUniqueDataProvider = LocalUniqueDataProvider<Music>()
+    override val unique by uniqueView { Music(fakerService) }
+
+    init {
+        fakerService.load(yamlCategory)
+    }
+
+    fun instruments() = resolve("instruments")
+
+    fun bands() = resolve("bands")
+
+    fun albums() = resolve("albums")
+
+    fun genres() = resolve("genres")
+
+    fun mamboNo5() = resolve("mambo_no_5")
+}
+
+@Suppress("unused")
+class HipHop internal constructor(fakerService: FakerService) :
+    YamlFakeDataProvider<HipHop>(fakerService) {
+    override val yamlCategory = YamlCategory.MUSIC
+    override val localUniqueDataProvider = LocalUniqueDataProvider<HipHop>()
+    override val unique by uniqueView { HipHop(fakerService) }
+
+    init {
+        fakerService.load(yamlCategory)
+    }
+
+    fun subgenres() = resolve("hiphop", "subgenres")
+
+    fun groups() = resolve("hiphop", "groups")
+
+    fun artist() = resolve("hiphop", "artist")
+}

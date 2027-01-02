@@ -2,19 +2,17 @@ package io.github.serpro69.kfaker.integration.docs
 
 import io.github.serpro69.kfaker.Faker
 import io.github.serpro69.kfaker.fakerConfig
+import io.github.serpro69.kfaker.nextEnum
 import io.github.serpro69.kfaker.provider.misc.ConstructorFilterStrategy
 import io.github.serpro69.kfaker.provider.misc.DefaultValuesStrategy.PICK_RANDOMLY
 import io.github.serpro69.kfaker.provider.misc.DefaultValuesStrategy.USE_DEFAULTS
 import io.github.serpro69.kfaker.provider.misc.FallbackStrategy
 import io.github.serpro69.kfaker.provider.misc.RandomProvider
+import io.github.serpro69.kfaker.randomClassProvider
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.containOnly
-import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.collections.shouldContainAnyOf
-import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNot
 import java.util.*
+import kotlin.random.Random
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -28,8 +26,9 @@ class Extras :
                 class Foo(val a: String)
                 class Bar(val foo: Foo)
 
-                val foo: Foo = faker.randomClass.randomClassInstance()
-                val bar: Bar = faker.randomClass.randomClassInstance()
+                val classes = faker.randomClassProvider()
+                val foo: Foo = classes.randomClassInstance()
+                val bar: Bar = classes.randomClassInstance()
                 // --8<-- [end:extras_random_instance_one]
             }
 
@@ -41,7 +40,7 @@ class Extras :
                     class Baz(val id: Int, val uuid: UUID, val relatedUuid: UUID, val user: String)
 
                     val baz: Baz =
-                        faker.randomClass.randomClassInstance {
+                        faker.randomClassProvider().randomClassInstance {
                             typeGenerator<UUID> {
                                 UUID.fromString("00000000-0000-0000-0000-000000000000")
                             }
@@ -75,7 +74,7 @@ class Extras :
                         class Baz(val list: List<String>, val set: Set<String>)
 
                         val baz: Baz =
-                            faker.randomClass.randomClassInstance {
+                            faker.randomClassProvider().randomClassInstance {
                                 collectionElementTypeGenerator<String> {
                                     // customize generators for different collection types
                                     if ((it.type.classifier as KClass<*>) == List::class) {
@@ -105,7 +104,7 @@ class Extras :
                         class Baz(val map: Map<String, String>)
 
                         val baz: Baz =
-                            faker.randomClass.randomClassInstance {
+                            faker.randomClassProvider().randomClassInstance {
                                 mapEntryKeyTypeGenerator { randomKey() }
                                 mapEntryValueTypeGenerator { randomValue() }
                             }
@@ -123,40 +122,25 @@ class Extras :
                             val map: Map<Char?, String?>,
                         )
 
+                        val faker = Faker(fakerConfig { randomSeed = 42 })
+                        val ints = listOf(42, null).iterator()
+                        val longs = listOf(0L, null).iterator()
+                        val keys = listOf('a', 'b').iterator()
+                        val values = listOf("foo", null).iterator()
                         val nullable =
-                            faker.randomClass.randomClassInstance<Nullable> {
-                                collectionsSize = 25
-                                collectionElementTypeGenerator<Int?> {
-                                    if (faker.random.nextBoolean()) null else 42
-                                }
-                                collectionElementTypeGenerator<Long?> {
-                                    if (!faker.random.nextBoolean()) 0L else null
-                                }
-                                mapEntryKeyTypeGenerator<Char> {
-                                    faker.random.randomValue(listOf('a', 'b', 'c', 'd', 'e', 'f'))
-                                }
-                                mapEntryValueTypeGenerator<String?> {
-                                    if (faker.random.nextBoolean()) null else "foo"
-                                }
+                            faker.randomClassProvider().randomClassInstance<Nullable> {
+                                collectionsSize = 2
+                                collectionElementTypeGenerator<Int?> { ints.next() }
+                                collectionElementTypeGenerator<Long?> { longs.next() }
+                                mapEntryKeyTypeGenerator<Char> { keys.next() }
+                                mapEntryValueTypeGenerator<String?> { values.next() }
                             }
-                        nullable.ints shouldContain 42
-                        // we allow nullable values, but `null` as a value will never be returned
-                        nullable.ints shouldNotContain null
-                        // with above config, if nextBoolean returns false, we say "return null",
-                        // but since nulls are never returned as value, all nulls will be returned
-                        // as random instance,
-                        // hence we won't have all 42's
-                        nullable.ints shouldNot containOnly(42)
 
-                        nullable.longs shouldContain 0L
-                        nullable.longs shouldNotContain null
-                        nullable.longs shouldNot containOnly(0L)
-
-                        nullable.map.keys shouldNotContain null
-                        nullable.map.keys shouldContainAnyOf listOf('a', 'b', 'c', 'd', 'e', 'f')
-                        nullable.map.values shouldNotContain null
-                        nullable.map.values shouldContain "foo"
-                        nullable.map.values shouldNot containOnly("foo")
+                        // Returning null requests a generated value. Replay those draws with the same seed.
+                        val fallback = Faker(fakerConfig { randomSeed = 42 }).random
+                        nullable.ints shouldBe listOf(42, fallback.nextInt())
+                        nullable.longs shouldBe setOf(0L, fallback.nextLong())
+                        nullable.map shouldBe mapOf('a' to "foo", 'b' to fallback.randomString())
                         // --8<-- [end:extras_random_instance_eighteen]
                     }
                 }
@@ -194,7 +178,7 @@ class Extras :
                 it("should generate class with configured number of constructor args") {
                     // --8<-- [start:extras_random_instance_four]
                     val fooBarBaz: FooBarBaz =
-                        faker.randomClass.randomClassInstance {
+                        faker.randomClassProvider().randomClassInstance {
                             constructorParamSize = 3
                             fallbackStrategy = FallbackStrategy.USE_MAX_NUM_OF_ARGS
                         }
@@ -207,7 +191,7 @@ class Extras :
                 it("should use constructor filter strategy") {
                     // --8<-- [start:extras_random_instance_five]
                     val fooBarBaz: FooBarBaz =
-                        faker.randomClass.randomClassInstance {
+                        faker.randomClassProvider().randomClassInstance {
                             constructorFilterStrategy = ConstructorFilterStrategy.MAX_NUM_OF_ARGS
                         }
                     assertNotEquals(fooBarBaz.foo, null)
@@ -224,7 +208,7 @@ class Extras :
                         val map: Map<String, Int>,
                     )
 
-                    val foo = faker.randomClass.randomClassInstance<Foo>()
+                    val foo = faker.randomClassProvider().randomClassInstance<Foo>()
 
                     assertEquals(foo.list.size, 1)
                     assertEquals(foo.set.size, 1)
@@ -240,7 +224,7 @@ class Extras :
                         val map: Map<String, Int>,
                     )
 
-                    val foo = faker.randomClass.randomClassInstance<Foo> { collectionsSize = 6 }
+                    val foo = faker.randomClassProvider().randomClassInstance<Foo> { collectionsSize = 6 }
 
                     assertEquals(foo.list.size, 6)
                     assertEquals(foo.set.size, 6)
@@ -253,7 +237,7 @@ class Extras :
                     class TestClass(val string: String, val set: Set<String>)
 
                     val testClass =
-                        faker.randomClass.randomClassInstance<TestClass> {
+                        faker.randomClassProvider().randomClassInstance<TestClass> {
                             typeGenerator { "a string" }
                             collectionsSize = 10
                         }
@@ -269,7 +253,7 @@ class Extras :
                     class Bar(val list: List<Foo>, val set: Set<String>, val map: Map<String, Int>)
 
                     val bar =
-                        faker.randomClass.randomClassInstance<Bar> {
+                        faker.randomClassProvider().randomClassInstance<Bar> {
                             typeGenerator { emptyList<Foo>() }
                             typeGenerator { setOf("one", "two", "fortytwo") }
                             typeGenerator { mapOf("pwd" to 12177) }
@@ -294,7 +278,7 @@ class Extras :
 
                 it("should use random values") {
                     // --8<-- [start:extras_random_instance_twenty]
-                    val testClass: TestClass = Faker().randomClass.randomClassInstance()
+                    val testClass: TestClass = Faker().randomClassProvider().randomClassInstance()
                     assertNotEquals(Int.MIN_VALUE, testClass.iMin)
                     assertNotEquals(Int.MAX_VALUE, testClass.iMax)
                     assertNotEquals("sometimes a string... is just a string", testClass.s)
@@ -305,7 +289,7 @@ class Extras :
                 it("should use defaults") {
                     // --8<-- [start:extras_random_instance_twenty_one]
                     val testClass: TestClass =
-                        Faker().randomClass.randomClassInstance {
+                        Faker().randomClassProvider().randomClassInstance {
                             defaultValuesStrategy = USE_DEFAULTS
                         }
                     assertEquals(Int.MIN_VALUE, testClass.iMin)
@@ -315,25 +299,28 @@ class Extras :
                     // --8<-- [end:extras_random_instance_twenty_one]
                 }
 
-                // --8<-- [start:extras_random_instance_twenty_two]
                 it("should randomly pick a default or a random value") {
+                    // Independent random choices can legitimately select all or no defaults.
+                    // Supply mixed choices explicitly so this example test cannot fail by chance.
+                    val choices = listOf(true, false, true, false).iterator()
+                    val choiceRandom =
+                        object : Random() {
+                            override fun nextBits(bitCount: Int) = 0
+
+                            override fun nextBoolean() = choices.next()
+                        }
+                    val faker = Faker(fakerConfig { random = choiceRandom })
+                    // --8<-- [start:extras_random_instance_twenty_two]
                     val testClass: TestClass =
-                        Faker().randomClass.randomClassInstance {
+                        faker.randomClassProvider().randomClassInstance {
                             defaultValuesStrategy = PICK_RANDOMLY
                         }
-                    assert(
-                        testClass.iMin == Int.MIN_VALUE ||
-                            testClass.iMax == Int.MAX_VALUE ||
-                            testClass.s == "sometimes a string... is just a string" ||
-                            testClass.foo.i == 369
-                    )
-                    assert(
-                        !(testClass.iMin == Int.MIN_VALUE &&
-                            testClass.iMax == Int.MAX_VALUE &&
-                            testClass.s == "sometimes a string... is just a string" &&
-                            testClass.foo.i == 369)
-                    )
                     // --8<-- [end:extras_random_instance_twenty_two]
+                    assertEquals(Int.MIN_VALUE, testClass.iMin)
+                    assertEquals(0, testClass.iMax)
+                    assertEquals("sometimes a string... is just a string", testClass.s)
+                    assertEquals(0, testClass.foo.i)
+                    assertEquals(false, choices.hasNext())
                 }
             }
 
@@ -344,22 +331,19 @@ class Extras :
                 data class Baz(val foo: Foo, val bar: Bar, val string: String)
                 // --8<-- [end:extras_random_instance_ten]
 
-                it("should configure random class instance from fakerConfig") {
+                it("should configure random class instance defaults with a JVM factory") {
                     // --8<-- [start:extras_random_instance_eleven]
-                    val cfg = fakerConfig {
-                        randomClassInstance {
-                            typeGenerator<Bar> {
-                                Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111"))
-                            }
+                    val classes = faker.randomClassProvider {
+                        typeGenerator<Bar> {
+                            Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111"))
                         }
                     }
-                    val f = Faker(cfg)
-                    val baz: Baz = f.randomClass.randomClassInstance<Baz>()
+                    val baz: Baz = classes.randomClassInstance<Baz>()
                     assertEquals(
                         baz.bar,
                         Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111")),
                     )
-                    val anotherBaz = f.randomClass.new().randomClassInstance<Baz>()
+                    val anotherBaz = classes.new().randomClassInstance<Baz>()
                     assertEquals(
                         anotherBaz.bar,
                         Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111")),
@@ -367,26 +351,21 @@ class Extras :
                     // --8<-- [end:extras_random_instance_eleven]
                 }
 
-                it("should configure random class instance from randomClass") {
+                it("should configure additional generators on a retained provider") {
                     // --8<-- [start:extras_random_instance_twelve]
-                    val cfg = fakerConfig {
-                        randomClassInstance {
-                            typeGenerator<Bar> {
-                                Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111"))
-                            }
+                    val classes = faker.randomClassProvider {
+                        typeGenerator<Bar> {
+                            Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111"))
                         }
                     }
-                    val f =
-                        Faker(cfg).also {
-                            it.randomClass.configure {
-                                typeGenerator<UUID> {
-                                    UUID.fromString("00000000-0000-0000-0000-000000000000")
-                                }
-                            }
+                    classes.configure {
+                        typeGenerator<UUID> {
+                            UUID.fromString("00000000-0000-0000-0000-000000000000")
                         }
+                    }
 
-                    val bar: Bar = f.randomClass.randomClassInstance()
-                    val baz: Baz = f.randomClass.randomClassInstance()
+                    val bar: Bar = classes.randomClassInstance()
+                    val baz: Baz = classes.randomClassInstance()
                     assertEquals(bar.uuid, UUID.fromString("00000000-0000-0000-0000-000000000000"))
                     assertEquals(
                         baz.bar,
@@ -397,13 +376,13 @@ class Extras :
 
                 it("should configure random class instance from function") {
                     // --8<-- [start:extras_random_instance_thirteen]
-                    faker.randomClass.configure {
+                    val classes = faker.randomClassProvider {
                         typeGenerator<Bar> {
                             Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111"))
                         }
                     }
                     val baz: Baz =
-                        faker.randomClass.randomClassInstance {
+                        classes.randomClassInstance {
                             typeGenerator<Bar> {
                                 Bar(1, UUID.fromString("00000000-0000-0000-0000-000000000000"))
                             }
@@ -423,21 +402,18 @@ class Extras :
 
                 it("should create a new instance") {
                     // --8<-- [start:extras_random_instance_fourteen]
-                    val cfg = fakerConfig {
-                        randomClassInstance { // ❶
-                            typeGenerator<Bar> {
-                                Bar(1, UUID.fromString("00000000-0000-0000-0000-000000000000"))
-                            }
+                    val classes = faker.randomClassProvider { // ❶
+                        typeGenerator<Bar> {
+                            Bar(1, UUID.fromString("00000000-0000-0000-0000-000000000000"))
                         }
                     }
-                    val f = Faker(cfg)
-                    f.randomClass.configure { // ❷
+                    classes.configure { // ❷
                         typeGenerator<Bar> {
                             Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111"))
                         }
                     }
-                    val new = f.randomClass.new() // ❸
-                    val baz: Baz = f.randomClass.randomClassInstance<Baz>()
+                    val new = classes.new() // ❸
+                    val baz: Baz = classes.randomClassInstance<Baz>()
                     val newBaz: Baz = new.randomClassInstance<Baz>()
                     assertEquals(
                         Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111")),
@@ -452,21 +428,18 @@ class Extras :
 
                 it("should make a copy") {
                     // --8<-- [start:extras_random_instance_fifteen]
-                    val cfg = fakerConfig { // ❶
-                        randomClassInstance {
-                            typeGenerator<Bar> {
-                                Bar(1, UUID.fromString("00000000-0000-0000-0000-000000000000"))
-                            }
+                    val classes = faker.randomClassProvider { // ❶
+                        typeGenerator<Bar> {
+                            Bar(1, UUID.fromString("00000000-0000-0000-0000-000000000000"))
                         }
                     }
-                    val f = Faker(cfg)
-                    f.randomClass.configure { // ❷
+                    classes.configure { // ❷
                         typeGenerator<Bar> {
                             Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111"))
                         }
                     }
-                    val copy = f.randomClass.copy() // ❸
-                    val baz: Baz = f.randomClass.randomClassInstance<Baz>()
+                    val copy = classes.copy() // ❸
+                    val baz: Baz = classes.randomClassInstance<Baz>()
                     val bazCopy: Baz = copy.randomClassInstance<Baz>()
                     assertEquals(
                         Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111")),
@@ -482,7 +455,7 @@ class Extras :
                             Bar(0, UUID.fromString("22222222-2222-2222-2222-222222222222"))
                         }
                     }
-                    val originalBaz: Baz = f.randomClass.randomClassInstance<Baz>()
+                    val originalBaz: Baz = classes.randomClassInstance<Baz>()
                     val reconfiguredBazCopy = copy.randomClassInstance<Baz>()
                     assertEquals(
                         Bar(42, UUID.fromString("11111111-1111-1111-1111-111111111111")),
@@ -532,7 +505,7 @@ class Extras :
                 // --8<-- [start:extras_random_everything_five]
                 faker.random.randomString(
                     length = 24,
-                    locale = Locale.forLanguageTag("nb-NO"),
+                    locale = "nb-NO",
                     indexChars = true,
                     auxiliaryChars = true,
                     punctuationChars = true,

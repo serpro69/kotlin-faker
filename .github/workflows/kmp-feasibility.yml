@@ -1,0 +1,255 @@
+name: KMP feasibility
+
+on:
+  push:
+    branches: [codex/kmp-task1-feasibility]
+    paths:
+      - 'test/fixtures/kmp-feasibility/**'
+      - 'core/src/jvmMain/resources/locales/**'
+      - 'core/gradle/payload.gradle.kts'
+      - 'core/src/commonMain/kotlin/io/github/serpro69/kfaker/dictionary/payload/**'
+      - '.github/workflows/kmp-feasibility.yml'
+  workflow_call:
+    inputs:
+      consumer-only:
+        description: "Skip the probe jobs when no fixture or dictionary input changed"
+        required: false
+        default: false
+        type: boolean
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kmp-feasibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    if: ${{ !inputs.consumer-only }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: jvm-web
+            os: ubuntu-latest
+            tasks: inventoryInputs jvmTest jsNodeTest jsBrowserTest
+            reports: jvmTest jsNodeTest jsBrowserTest
+          - name: jvm-min
+            os: ubuntu-latest
+            tasks: jvmTest -PprobeTestJdk=11
+            reports: jvmTest
+          - name: compiler-floor
+            os: ubuntu-latest
+            tasks: jvmTest jsNodeTest jsBrowserTest -PprobeKotlinVersion=2.3.20
+            reports: jvmTest jsNodeTest jsBrowserTest
+          - name: ios
+            os: macos-latest
+            tasks: iosSimulatorArm64Test linkDebugTestIosArm64
+            reports: iosSimulatorArm64Test
+          - name: ios-compiler-floor
+            os: macos-latest
+            tasks: iosSimulatorArm64Test linkDebugTestIosArm64 -PprobeKotlinVersion=2.3.20
+            reports: iosSimulatorArm64Test
+    name: Probe ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.name == 'jvm-min'
+        with:
+          distribution: temurin
+          java-version: '11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Select and record Apple environment
+        if: runner.os == 'macOS'
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.0.1.app
+          uname -m
+          xcodebuild -version
+          xcrun simctl list devices available
+          xcrun simctl list runtimes
+      - name: Run isolated payload, random, regex and dependency checks
+        run: |
+          mkdir -p test/fixtures/kmp-feasibility/build/measurements
+          probe_time_flags=(-v)
+          if [[ "$RUNNER_OS" == macOS ]]; then probe_time_flags=(-l); fi
+          if /usr/bin/time "${probe_time_flags[@]}" ./gradlew -p test/fixtures/kmp-feasibility ${{ matrix.tasks }} --no-daemon --profile --console=plain --stacktrace 2> test/fixtures/kmp-feasibility/build/measurements/build-time.txt; then
+            cat test/fixtures/kmp-feasibility/build/measurements/build-time.txt
+          else
+            probe_exit=$?
+            cat test/fixtures/kmp-feasibility/build/measurements/build-time.txt
+            exit "$probe_exit"
+          fi
+      - name: Measure compiled payload artifacts
+        run: ./gradlew -p test/fixtures/kmp-feasibility measurePayloadArtifacts --no-daemon --console=plain
+      - name: Require complete JVM line and branch coverage for the mechanisms
+        if: matrix.name == 'jvm-web'
+        run: ./gradlew -p test/fixtures/kmp-feasibility randomCoverageVerification regexCoverageVerification --no-daemon --console=plain
+      - name: Require executed common tests in every requested runtime
+        env:
+          PROBE_REPORTS: ${{ matrix.reports }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path('test/fixtures/kmp-feasibility/build/test-results')
+          expected = {
+              'jsonTreePreservesUnicodeOrderAndScalarKinds',
+              'dateAndInstantApisPreserveLeapDayAndFixedOffset',
+              'invalidInputsFailInsteadOfBeingSilentlyAdjusted',
+              'everyProjectionRoundTripsOnThisTarget',
+              'categoryAccessDecodesOnlyTheRequestedProjection',
+              'aliasesAndExistingBooleanCoercionsArePreserved',
+              'sourceIdentityOverlayOrderAndLocaleMetadataAreRetained',
+              'japaneseAddressUsesMultipleChunksAndPreservesUnicode',
+              'rawSeededWordsMatchIndependentReference',
+              'mixedOperationsMatchIndependentReference',
+              'rejectionUsesUnsignedThresholdAndConsumesEveryRejectedWord',
+              'signedRangesIncludeEndpointsWithoutOverflow',
+              'unitAndPowerOfTwoBoundsStillConsumeOneWord',
+              'scalarBitConversionsHaveExactEndpoints',
+              'bytesAreLittleEndianAndDiscardUnusedWordSuffixes',
+              'shuffleUsesDescendingFisherYatesAndPreservesInput',
+              'invalidArgumentsFailBeforeConsumingRandomness',
+              'seededSamplingSatisfiesRangeAndPermutationInvariants',
+              'sameSeedInstancesKeepIndependentState',
+              'seededRegexResultsMatchIndependentReference',
+              'supportedGrammarProducesIndependentRegexMatches',
+              'parsingAndLiteralNodesDoNotConsumeRandomness',
+              'choicesRepetitionAndClassOrderHaveSpecifiedConsumption',
+              'everyShorthandIndexUsesTheDocumentedAlphabet',
+              'regexOverloadRejectsOptionsBeforeDrawing',
+              'repetitionAndAlphabetBoundsAreInclusive',
+              'unsupportedOrMalformedPatternsFailBeforeAnyDraw',
+              'parserAndOutputLimitsFailBeforeAnyDraw',
+              'everyBundledRegexPatternIsClassifiedAndGeneratesMatchingValues',
+              'placeholdersCannotChangeTheGrammarAfterSampling',
+              'cryptographyLengthsAndPreprocessingLiteralsArePreserved',
+          }
+          for task in os.environ['PROBE_REPORTS'].split():
+              cases = [case for path in (root / task).glob('TEST-*.xml')
+                       for case in ET.parse(path).iter('testcase')]
+              names = {case.attrib['name'].split('[')[0].removesuffix('()') for case in cases}
+              assert expected <= names, (task, 'missing common tests', names)
+              if task == 'jvmTest':
+                  assert 'everyCompiledSourceReconstructsTheOriginalProductionConversion' in names
+                  assert 'commonCorpusMatchesEveryTaskOneInventoryOccurrence' in names
+              assert all(case.find('skipped') is None and case.find('failure') is None
+                         and case.find('error') is None for case in cases), task
+              print(task, 'executed', len(cases), 'tests')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kmp-feasibility-${{ matrix.name }}
+          path: |
+            test/fixtures/kmp-feasibility/build/test-results/
+            test/fixtures/kmp-feasibility/build/reports/
+            test/fixtures/kmp-feasibility/build/inventory/
+            test/fixtures/kmp-feasibility/build/generated/payload/manifest.json
+            test/fixtures/kmp-feasibility/build/payload-artifacts.tsv
+            test/fixtures/kmp-feasibility/build/measurements/
+          if-no-files-found: error
+
+  consumer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: jvm-web
+            os: ubuntu-latest
+            staging: stagePortableModules
+            tasks: jvmTest jsNodeTest jsBrowserTest :jvm:test
+            reports: jvmTest jsNodeTest jsBrowserTest jvm-metadata
+          - name: jvm-min
+            os: ubuntu-latest
+            staging: stagePortableJvmModules
+            tasks: jvmTest :jvm:test -PconsumerTestJdk=11
+            reports: jvmTest jvm-metadata
+          - name: ios
+            os: macos-latest
+            staging: stagePortableModules
+            tasks: compileCommonMainKotlinMetadata iosSimulatorArm64Test linkDebugTestIosArm64
+            reports: iosSimulatorArm64Test
+    name: Published consumer ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      CONSUMER: test/fixtures/kmp-feasibility/consumer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The production version comes from Git tags.
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        if: matrix.name == 'jvm-min'
+        with:
+          distribution: temurin
+          java-version: '11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Select and record Apple environment
+        if: runner.os == 'macOS'
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.0.1.app
+          uname -m
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - name: Stage portable modules with the production publishing conventions
+        run: ./gradlew ${{ matrix.staging }} --no-daemon --profile --console=plain --stacktrace
+      - name: Check staged metadata, checksums and archive contents
+        run: python3 scripts/verify_core_publication.py artifacts ${{ matrix.name == 'jvm-min' && 'jvm' || '' }}
+      - name: Require the checks to reject altered publications
+        if: matrix.name == 'jvm-web'
+        run: python3 scripts/test_core_publication.py
+      - name: Consume with Kotlin 2.3.20
+        shell: bash
+        run: |
+          mkdir -p "$CONSUMER/build/evidence"
+          set -o pipefail
+          ./gradlew -p "$CONSUMER" ${{ matrix.tasks }} --no-daemon --profile --console=plain --stacktrace 2>&1 | tee "$CONSUMER/build/evidence/tasks.log"
+      - name: Consume the root POM without Gradle metadata
+        if: matrix.name == 'jvm-min'
+        run: |
+          ./gradlew -p "$CONSUMER" :jvm:test -PpomOnly=true -PconsumerTestJdk=11 --no-daemon --console=plain --stacktrace
+          JAVA_HOME="$JAVA_HOME_11_X64" mvn -B -ntp -f "$CONSUMER/maven/pom.xml" test \
+            -Dmaven.repo.local="$RUNNER_TEMP/m2" -Dcore.repository="$PWD/build/maven-repo" \
+            -Dcore.version="$(python3 scripts/verify_core_publication.py version)"
+          python3 scripts/verify_core_publication.py maven-origin "$RUNNER_TEMP/m2"
+          python3 scripts/verify_core_publication.py consumer jvm-pom maven
+      - name: Record consumer dependency versions
+        run: ./gradlew -p "$CONSUMER" dependencies :jvm:dependencies --no-daemon --console=plain > "$CONSUMER/build/evidence/dependencies.txt"
+      - name: Require every consumer case and record staged files
+        env:
+          CONSUMER_TASKS: ${{ matrix.tasks }}
+        shell: bash
+        run: |
+          python3 scripts/verify_core_publication.py consumer ${{ matrix.reports }}
+          for task in compileCommonMainKotlinMetadata linkDebugTestIosArm64; do
+            if [[ " $CONSUMER_TASKS " == *" $task "* ]]; then grep -Fx "> Task :$task" "$CONSUMER/build/evidence/tasks.log"; fi
+          done
+          (cd build/maven-repo && find . -type f \( -name '*.jar' -o -name '*.klib' -o -name '*.module' -o -name '*.pom' \) -exec shasum -a 256 {} +) > "$CONSUMER/build/evidence/publication-files.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kmp-consumer-${{ matrix.name }}
+          path: |
+            test/fixtures/kmp-feasibility/consumer/**/build/**/test-results/
+            test/fixtures/kmp-feasibility/consumer/build/reports/
+            test/fixtures/kmp-feasibility/consumer/build/evidence/
+            test/fixtures/kmp-feasibility/consumer/maven/build/surefire-reports/
+            build/reports/profile/
+            build/maven-repo/**/*.module
+            build/maven-repo/**/*.pom
+          if-no-files-found: error

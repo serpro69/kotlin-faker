@@ -11,12 +11,14 @@ icon: material/screwdriver
 If no `FakerConfig` instance is passed to `Faker` constructor and configuration is not set through the `faker` builder DSL, then default configuration will be used with the following values:
 
 - `locale == "en"`
-- `random` is seeded with a pseudo-randomly generated number.
+- `random` uses `kotlin.random.Random.Default`.
 - `uniqueGeneratorRetryLimit` is set to `100`
 
 ## Deterministic Random
 
-Faker supports seeding of it's PRNG (pseudo-random number generator) through `FakerConfig` to provide deterministic output of repeated function invocations.
+To share an advancing stream, pass the same `kotlin.random.Random` object to multiple Fakers.
+Every draw advances that object, so interleaving calls changes which values each Faker receives.
+The example below creates two separate sources with the same initial state to replay a sequence.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -28,7 +30,21 @@ Faker supports seeding of it's PRNG (pseudo-random number generator) through `Fa
     --8<-- "FakerConfigurationJ.java:faker_config_one_java"
     ```
 
-Alternatively a `randomSeed` property can be used instead of passing an instance of `java.util.Random`:
+For independent replay, set `randomSeed`. Starting with the next major release, reusing one
+seeded configuration starts each Faker at the beginning of its own SplitMix64 stream.
+This changes the sequences produced by earlier releases. Families such as `Faker` and
+`BooksFaker` start with identical random bits, so their choices can correlate. For example,
+`name.name()` and `book.author()` both use the name dictionary. Use distinct seeds when
+you want different streams. Use `faker.random` for successive draws on an existing Faker.
+
+Direct `config.random` reads and standalone JVM calls to `randomClassInstance(config)`
+share one advancing stream. With a scalar seed, these calls leave each Faker's stream
+untouched. With an injected source alone, they advance the same source as the Fakers.
+
+Replay requires the same library versions, configuration, input values and sequential call order.
+Use the same iteration order for collections and the same explicit reference times for dates.
+Custom random sources, callbacks and exclusion patterns must behave equivalently on each target.
+Concurrent calls and replay across releases are outside this guarantee.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -114,11 +130,16 @@ Using a non-default locale will replace the values in _some_ of the providers wi
 !!! info
     A list of all locales, and their corresponding dictionary files, can be found on the [Available Locales](./available-locales.md) page.
 
-## Random Class Instance
+## JVM class generation
 
-[RandomClassInstance](./random-class-instance.md) can also be configured from the `FakerConfig`.
+Move class-generation rules from the old `FakerConfig.Builder.randomClassInstance`
+block into the JVM factory. Import `io.github.serpro69.kfaker.randomClassProvider`
+and keep the returned provider to reuse its settings.
 
-!!! info
-    This configuration takes the least precedence and will be overridden by config set on the `faker.randomProvider` level or on the `randomClassInstance` function level.
-    <br>
-    See [Random Class Instance Configuration](./random-class-instance.md#random-class-instance-configuration) for more details. 
+=== "kotlin :material-language-kotlin:"
+    ```kotlin
+    --8<-- "FakerConfiguration.kt:faker_config_six"
+    ```
+
+See [Random class instance configuration](./random-class-instance.md#random-class-instance-configuration)
+for factory defaults, provider changes and per-call overrides.

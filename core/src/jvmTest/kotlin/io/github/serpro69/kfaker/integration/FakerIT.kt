@@ -1,13 +1,13 @@
 package io.github.serpro69.kfaker.integration
 
 import io.github.serpro69.kfaker.Faker
+import io.github.serpro69.kfaker.dictionary.payload.localeLayers
 import io.github.serpro69.kfaker.faker
 import io.github.serpro69.kfaker.fakerConfig
 import io.github.serpro69.kfaker.provider.FakeDataProvider
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import java.io.File
 import kotlin.reflect.KFunction
 import kotlin.reflect.KProperty
 import org.junit.jupiter.api.assertDoesNotThrow
@@ -156,20 +156,10 @@ class FakerIT :
         }
 
         describe("Faker instance is initialized with custom locale") {
-            val localeDir = requireNotNull(this::class.java.classLoader.getResource("locales/"))
-
-            val locales =
-                File(localeDir.toURI()).listFiles().mapNotNull {
-                    if (
-                        (it.isFile && it.extension == "yml") || (it.isDirectory && it.name != "en")
-                    ) {
-                        it.nameWithoutExtension
-                    } else null
-                }
-
-            locales.forEach {
-                it("Faker with locale '$it' should be initialized without exceptions") {
-                    assertDoesNotThrow { faker { fakerConfig { locale = it } } }
+            check(localeLayers.isNotEmpty())
+            localeLayers.keys.forEach { tag ->
+                it("Faker with locale '$tag' should be initialized without exceptions") {
+                    assertDoesNotThrow { faker { fakerConfig { locale = tag } }.address.country() }
                 }
             }
         }

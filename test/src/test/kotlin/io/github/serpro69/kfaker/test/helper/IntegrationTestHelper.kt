@@ -70,8 +70,6 @@ fun DescribeSpec.`every public function in each provider is invoked without exce
 
 private suspend fun DescribeSpecContainerScope.test(provider: KProperty<*>, functions: List<KFunction<*>>, vararg caller: Any?) = functions.forEach {
     context("result value for ${provider.name}#${it.name} is resolved correctly") {
-        val regex = Regex("""#\{.*}|#++""")
-
         val value = when (it.parameters.size) {
             1 -> it.call(provider.getter.call(*caller)).toString()
             2 -> {
@@ -91,11 +89,9 @@ private suspend fun DescribeSpecContainerScope.test(provider: KProperty<*>, func
             if (
                 !value.contains("#chuck and #norris")
                 && (provider.name != "markdown" && it.name != "headers")
-                && value !in valuesWithHashKey
+                && hasUnresolvedExpression(value)
             ) {
-                if (value.contains(regex)) {
-                    throw AssertionError("Value '$value' for '${provider.name} ${it.name}' should not contain regex '$regex'")
-                }
+                throw AssertionError("Value '$value' for '${provider.name} ${it.name}' should not contain regex '$unresolvedExpression'")
             }
         }
 
@@ -106,20 +102,15 @@ private suspend fun DescribeSpecContainerScope.test(provider: KProperty<*>, func
         }
 
         it("resolved value should not contain duplicates") {
-            val values = value.split(" ")
-
             // Accounting for some exceptional cases where values are repeated
             // in resolved expression
             if (
                 (provider.name != "coffee" && it.name != "notes")
                 && (provider.name != "onePiece" && it.name != "akumasNoMi")
                 && (provider.name != "lorem" && it.name != "punctuation" && value != " ")
-                && value !in duplicatedValues
+                && hasUnexpectedDuplicateWords(provider.name, it.name, value)
             ) {
-                // Since there's no way to modify assertion message in KotlinTest it's better to throw a custom error
-                if (values.odds() == values.evens()) {
-                    throw AssertionError("Value '$value' for '${provider.name} ${it.name}' should not contain duplicates")
-                }
+                throw AssertionError("Value '$value' for '${provider.name} ${it.name}' should not contain duplicates")
             }
         }
     }
@@ -202,6 +193,13 @@ private val locales = listOf(
     "zh-TW",
 )
 
+fun hasUnexpectedDuplicateWords(provider: String, function: String, value: String): Boolean {
+    if (value in duplicatedValues) return false
+    if (provider == "smashingPumpkins" && function == "songs" && value == "Sweet Sweet") return false
+    val words = value.split(" ")
+    return words.odds() == words.evens()
+}
+
 private fun List<String>.odds() = this.mapIndexedNotNull { index, s ->
     if (index % 2 == 0) s else null
 }
@@ -230,9 +228,17 @@ private val duplicatedValues = listOf(
     "Boom Boom", // superMario#characters
     "Pom Pom", // superMario#characters
     "Min Min", // superSmashBros#fighter
+    "Wagga Wagga", // australia#locations: an intentional place name, not a repeated expression
 )
 
+/** Finds an unexpanded `#{reference}` or digit placeholder, allowing only known literal values. */
+fun hasUnresolvedExpression(value: String): Boolean =
+    value !in valuesWithHashKey && value.contains(unresolvedExpression)
+
+private val unresolvedExpression = Regex("""#\{.*}|#++""")
+
 private val valuesWithHashKey = listOf(
+    "Lime #5", // cannabis#strains: literal data recorded in the feasibility inventory
     "A# .NET", // programmingLanguage#name
     "A# (Axiom)", // programmingLanguage#name
     "C# – ISO/I EC 23270", //programmingLanguage#name
@@ -246,6 +252,8 @@ private val valuesWithHashKey = listOf(
     "I am downloading some NP# music.", // michaelScott#quotes
     "Cooler #6", // dragonBall#planets
     "Cooler #98", // dragonBall#planets
+    "#REHASH", // southPark#episodes
+    "#HappyHolograms", // southPark#episodes
     "Cooler #256", // dragonBall#planets
     "Frieza #17", // dragonBall#planets
     "Frieza #79", // dragonBall#planets

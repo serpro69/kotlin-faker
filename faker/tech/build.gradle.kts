@@ -1,1 +1,1 @@
-plugins { `faker-provider-conventions` }
+plugins { `faker-multiplatform-provider-conventions` }

@@ -1,8 +1,8 @@
 package io.github.serpro69.kfaker.integration.docs
 
 import io.github.serpro69.kfaker.Faker
-import io.github.serpro69.kfaker.faker
 import io.github.serpro69.kfaker.fakerConfig
+import io.github.serpro69.kfaker.randomClassProvider
 import io.kotest.core.spec.DisplayName
 import io.kotest.core.spec.style.DescribeSpec
 import java.util.UUID
@@ -58,7 +58,6 @@ class FakerConfiguration :
                     val city1 = faker.address.city()
 
                     val otherConfig = fakerConfig {
-                        random = Random(123)
                         randomSeed = 42
                     }
                     val otherFaker = Faker(otherConfig)
@@ -90,16 +89,15 @@ class FakerConfiguration :
                 it("should configure RandomClassProvider") {
                     // --8<-- [start:faker_config_six]
                     class Test(val uuid: UUID, val name: String)
-                    val config = fakerConfig {
-                        randomClassInstance {
-                            collectionsSize = 6
-                            typeGenerator<UUID> {
-                                UUID.fromString("00000000-0000-0000-0000-000000000000")
-                            }
-                            namedParameterGenerator("name") { faker {}.name.name() }
+                    val owner = Faker(fakerConfig { randomSeed = 42 })
+                    val classes = owner.randomClassProvider {
+                        collectionsSize = 6
+                        typeGenerator<UUID> {
+                            UUID.fromString("00000000-0000-0000-0000-000000000000")
                         }
+                        namedParameterGenerator("name") { owner.name.name() }
                     }
-                    val test = Faker(config).randomClass.randomClassInstance<Test>()
+                    val test = classes.randomClassInstance<Test>()
                     assertEquals(test.uuid, UUID.fromString("00000000-0000-0000-0000-000000000000"))
                     // --8<-- [end:faker_config_six]
                 }

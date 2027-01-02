@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Resolves the staged root coordinate through its POM. Maven never reads Gradle metadata. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>consumer</groupId>
+  <artifactId>kfaker-maven-consumer</artifactId>
+  <version>1</version>
+
+  <properties>
+    <maven.compiler.release>11</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Required: -Dcore.version and -Dcore.repository, an absolute path to the staged repository. -->
+  </properties>
+
+  <repositories>
+    <repository>
+      <id>staged-core</id>
+      <url>file://${core.repository}</url>
+      <snapshots><enabled>true</enabled></snapshots>
+    </repository>
+  </repositories>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.serpro69</groupId>
+      <artifactId>kotlin-faker</artifactId>
+      <version>${core.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-engine</artifactId>
+      <version>5.11.0</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <directory>build</directory>
+    <testSourceDirectory>../jvm/src/test/java</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.7.0</version>
+        <configuration><failIfNoTests>true</failIfNoTests></configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

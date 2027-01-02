@@ -15,6 +15,8 @@ Faker provides its wrapper functions around `java.util.Random` (with some additi
 
 ### Random Enum Instance
 
+For the JVM examples that pass a Java class, import `io.github.serpro69.kfaker.nextEnum`.
+
 === "kotlin :material-language-kotlin:"
     ```kotlin
     --8<-- "Extras.kt:extras_random_everything_two"

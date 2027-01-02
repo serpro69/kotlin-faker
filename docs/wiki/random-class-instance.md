@@ -4,16 +4,24 @@ icon: material/ice-cream
 
 # :material-ice-cream: Random class instance
 
-It is possible to create a random instance of (almost) any class. 
+Random class generation uses JVM reflection. In JVM code, import
+`io.github.serpro69.kfaker.randomClassProvider` and create a provider with
+`val classes = faker.randomClassProvider { … }`. Keep that provider to reuse its settings.
+Each factory call creates independent settings and shares the Faker's advancing random stream.
+
+**Migrating to the next major version** — Move the contents of
+`fakerConfig { randomClassInstance { … } }` into the factory block. Replace
+`faker.randomClass` with the returned provider and recompile. The shared
+`FakerConfig` builder continues to configure the locale, randomness and uniqueness.
 
 There are some rules to keep in mind:
 
 - A class must have a public or internal constructor
 - By default, a constructor with the least number of arguments is used (This can be configured - read on.)
-- `kolin.Array` type in the constructor is not supported at the moment
+- `kotlin.Array` type in the constructor is not supported at the moment
 - Inner classes (either direct generation or as class parameter type) are not supported at the moment
 
-Random instance generation is available through `Faker().randomProvider`:
+Use a provider to construct a class and its nested arguments.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -30,18 +38,18 @@ Random Class Instance configuration can be applied on several levels. Consider t
     --8<-- "Extras.kt:extras_random_instance_ten"
     ```
 
-#### Configuration via `FakerConfig`
+#### Factory defaults
 
-This takes the least precedence and applies to all instances (see [Making a copy/new instance of RandomClassProvider](#making-a-new-instance-of-random-class-provider)) of `RandomClassProvider` if set.
+The factory captures the initial settings once. They apply to the returned provider and to providers created with [new()](#new-instance).
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
     --8<-- "Extras.kt:extras_random_instance_eleven"
     ```
 
-#### Configuration via `Faker#randomProvider`
+#### Changes to a provider
 
-This takes higher precedence and will also merge any configuration that was set on the previous level.
+`classes.configure { … }` changes the retained provider. Rules you leave untouched keep their previous values.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -50,7 +58,7 @@ This takes higher precedence and will also merge any configuration that was set 
 
 #### Configuration via `randomClassInstance` function
 
-This configuration takes the most precedence and does not take into account configurations applied on other levels.
+A block passed directly to `randomClassInstance` starts with library defaults and applies to that call only.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -82,7 +90,7 @@ This example itself does not make that much sense, since we're using "static" va
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
-    val baz: Baz = faker.randomProvider.randomClassInstance {
+    val baz: Baz = faker.randomClassProvider().randomClassInstance {
         typeGenerator<UUID> { UUID.randomUUID() }
     }
     ```
@@ -93,10 +101,26 @@ This example itself does not make that much sense, since we're using "static" va
     ```kotlin
     class Person(val id: Int, val name: String)
 
-    val person: Person = faker.randomProvider.randomClassInstance {
+    val person: Person = faker.randomClassProvider().randomClassInstance {
         typeGenerator<String> { faker.name.name() }
     }
     ```
+
+#### Java date parameters
+
+Use `typeGenerator` to provide Java dates to a constructor from the same Faker
+stream. Explicit references make the example reproducible.
+
+```kotlin
+import io.github.serpro69.kfaker.*
+import java.time.OffsetDateTime
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinUtcOffset
+
+--8<-- "core/src/jvmTest/kotlin/io/github/serpro69/kfaker/FakerConfigTest.kt:java_date_parameters"
+```
 
 #### Pre-defined instance for classes with no public or internal constructors
 
@@ -104,7 +128,7 @@ By default, `randomClassInstance` can't generate classes with no public construc
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
-    faker.randomProvider.randomClassInstance<Instant> {
+    faker.randomClassProvider().randomClassInstance<Instant> {
         typeGenerator<Instant> { Instant.now() }
     }
     ```
@@ -118,7 +142,7 @@ You could also use the same approach to create interfaces, for example:
       val name: String
     }
 
-    val testInterface = randomProvider.randomClassInstance<TestInterface> {
+    val testInterface = faker.randomClassProvider().randomClassInstance<TestInterface> {
       typeGenerator<TestInterface> {
         object : TestInterface {
           override val id: Int = 42
@@ -232,6 +256,7 @@ One can choose between generating values only for non-optional constructor param
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
+    val faker = Faker()
     --8<-- "Extras.kt:extras_random_instance_twenty_two"
     ```
 
@@ -279,7 +304,7 @@ At the same time, `typeGenerator` configurator itself can be used with collectio
 
 #### New Instance
 
-To make a new instance of `randomProvider`:
+Use `new()` to return to the initial factory settings on the same stream.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -287,13 +312,12 @@ To make a new instance of `randomProvider`:
     ```
 
 !!! info
-    Any configuration set via `fakerConfig` ( ❶ ), will be applied to the `new` instance ( ❸ ) as well.
-    <br>
-    Any configuration set via `faker.randomProvider` instance ( ❷ ) is NOT applied to the `new` instance.
+    `new()` (❸) restores the factory block (❶) and leaves later changes (❷) on the original provider.
+    Use `reset()` to restore library defaults on the current provider, including collection and map generators.
 
 #### Instance Copy
 
-To make a copy of an existing instance of `randomProvider`:
+Use `copy()` to keep the current configuration.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
@@ -301,9 +325,9 @@ To make a copy of an existing instance of `randomProvider`:
     ```
 
 !!! info
-    Any configuration that was already applied to `faker.randomProvider` ( ❶ and ❷ ), will be applied to the `copy` ( ❸ ) as well.
-    <br>
-    The `copy`, just as `new` instance, can of course be reconfigured ( ❹ ) as needed, which does not affect the configuration of the `faker.randomProvider` or configurations of other "copies".
+    The copy (❸) includes both the initial settings (❶) and later changes (❷).
+    Reconfiguring the copy (❹) leaves the original provider's settings untouched.
+    Both providers advance the same random stream.
 
 ### Dealing with Generic Types
 
@@ -321,23 +345,27 @@ For these cases you can import `randomClassInstance` top-level function and use 
     val randomClass = randomClassInstance<MyClass>()
     ```
 
-It can also be configured via `configurator` lambda parameter, or via `FakerConfig` instance:
+Pass a block to customize a single call. Use `randomClassProvider(cfg) { … }` to combine a standalone configuration and reusable generators.
+
+Reusing a configuration across top-level calls continues the sequence from `cfg.random`.
+With `randomSeed`, each `Faker(cfg)` has a separate stream. With only an injected `Random`,
+all of these calls advance the supplied object.
 
 === "kotlin :material-language-kotlin:"
     ```kotlin
     import io.github.serpro69.kfaker.fakerConfig
     import io.github.serpro69.kfaker.randomClassInstance
+    import io.github.serpro69.kfaker.randomClassProvider
     import java.time.Instant
 
     val randomClass = randomClassInstance<MyClass>() {
       typeGenerator<Instant> { Instant.now() }
     }
 
-    val cfg = fakerConfig {
-      randomClassInstance {
+    val cfg = fakerConfig { randomSeed = 42 }
+    val classes = randomClassProvider(cfg) {
         typeGenerator<Instant> { Instant.MIN }
-      }
     }
-    val another = randomClassInstance<MyClass>(cfg)
+    val another = classes.randomClassInstance<MyClass>()
     ```
 

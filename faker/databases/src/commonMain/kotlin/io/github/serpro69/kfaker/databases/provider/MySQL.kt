@@ -1,0 +1,25 @@
+package io.github.serpro69.kfaker.databases.provider
+
+import io.github.serpro69.kfaker.FakerService
+import io.github.serpro69.kfaker.dictionary.Category
+import io.github.serpro69.kfaker.dictionary.YamlCategory
+import io.github.serpro69.kfaker.provider.YamlFakeDataProvider
+import io.github.serpro69.kfaker.provider.unique.LocalUniqueDataProvider
+
+/** [FakeDataProvider] implementation for [YamlCategory.DATABASE] category. */
+@Suppress("unused")
+class MySQL internal constructor(fakerService: FakerService) :
+    YamlFakeDataProvider<MySQL>(fakerService) {
+    override val yamlCategory = YamlCategory.DATABASE
+    override val secondaryCategory: Category = Category.ofName("MYSQL")
+    override val localUniqueDataProvider = LocalUniqueDataProvider<MySQL>()
+    override val unique by uniqueView { MySQL(fakerService) }
+
+    init {
+        fakerService.load(yamlCategory, secondaryCategory)
+    }
+
+    fun dataType() = resolve(secondaryCategory, "data_type")
+
+    fun engine() = resolve(secondaryCategory, "engine")
+}
