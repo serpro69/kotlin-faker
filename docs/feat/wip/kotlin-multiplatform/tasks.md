@@ -13,7 +13,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–13 and 25–31 are complete. Tasks 14–19 are next and can run in parallel. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–14 and 25–31 are complete. Tasks 15–19 are next and can run in parallel. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -678,7 +678,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 14: Port books and education providers
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Task 29
 - **Size:** M
 - **Can run in parallel with:** Tasks 15, 16, 17, 18, 19
@@ -711,6 +711,7 @@ The user requested leaving CI running, recording the state and committing this c
 - **2027-01-01 — coverage control corrected** — The [coverage job](https://github.com/serpro69/kotlin-faker/actions/runs/53150626167/job/164588801532) failed in its disposable build. The control replaced every project version after evaluation, so core wrote `kotlin-faker-jvm-0.0.0.jar` while books and education looked for the original name. Core had no portable dependents before this task. Local checks missed it because they ran only the control's unit test. The control now overrides the version only for the two staging runs. Real builds never change versions this way.
 - **2027-01-01 — inherited test failure corrected** — The [macOS check](https://github.com/serpro69/kotlin-faker/actions/runs/53150626167/job/164589827273) drew the literal title `#REHASH`, already recorded under Task 18. Allow that title and `#HappyHolograms`, and verify that placeholders still fail.
 - **2027-01-01 — corrections verified locally** — The complete coverage control passed in a clean clone (`9a86b28a-2d17-43ce-997e-2722bd96a04d`). It rejected only the injected line and two branches, then recovered to 1,388 core, 198 books and 105 education lines with zero misses. TV suites passed 423 cases on each JDK, along with five other modules that use the shared checker (`782ea910-42ec-421b-968f-c34891276c3d`). The next PR run must pass coverage and final aggregation before this task closes.
+- **2027-01-02 — hosted acceptance, complete** — [PR run 53194494692](https://github.com/serpro69/kotlin-faker/actions/runs/53194494692) tested `23fcf4adc`. In the first attempt the [coverage job](https://github.com/serpro69/kotlin-faker/actions/runs/53194494692/job/164727286189), macOS, Ubuntu, Windows, iOS and every consumer job passed. GitHub never assigned a macOS runner to the iOS probe ("The job was not acquired by Runner of type hosted"), so that job ran nothing and final aggregation failed. Rerunning the failed jobs on the same commit passed the [iOS probe](https://github.com/serpro69/kotlin-faker/actions/runs/53194494692/job/164977804748) and [final aggregation](https://github.com/serpro69/kotlin-faker/actions/runs/53194494692/job/164979364851). [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/53194494715) passed. No findings remain open.
 
 ## Task 15: Port commerce and technology providers
 
