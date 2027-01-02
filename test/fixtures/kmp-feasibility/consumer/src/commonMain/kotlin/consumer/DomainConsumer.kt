@@ -6,9 +6,13 @@ import io.github.serpro69.kfaker.books.provider.Dune
 import io.github.serpro69.kfaker.commerce.CommerceFaker
 import io.github.serpro69.kfaker.commerce.provider.StockExchange
 import io.github.serpro69.kfaker.creatures.CreaturesFaker
+import io.github.serpro69.kfaker.databases.DatabasesFaker
 import io.github.serpro69.kfaker.edu.EduFaker
 import io.github.serpro69.kfaker.games.GamesFaker
+import io.github.serpro69.kfaker.humor.HumorFaker
 import io.github.serpro69.kfaker.japmedia.JapaneseMediaFaker
+import io.github.serpro69.kfaker.lorem.LoremFaker
+import io.github.serpro69.kfaker.misc.MiscFaker
 import io.github.serpro69.kfaker.tech.TechFaker
 
 // Like createFaker, these must compile against published common metadata. The publication verifier
@@ -34,3 +38,12 @@ fun woodpecker(config: FakerConfig): String = CreaturesFaker(config).bird.orderC
 fun quest(config: FakerConfig): String = GamesFaker(config).tarkov.quests.prapor()
 
 fun kamenRider(config: FakerConfig): String = JapaneseMediaFaker(config).kamenRider.heisei.kamenRiders()
+
+fun tableEngine(config: FakerConfig): String = DatabasesFaker(config).mariaDB.engine()
+
+fun spanishTerm(config: FakerConfig): String = HumorFaker(config).chiquito.terms()
+
+fun emoji(config: FakerConfig): String = LoremFaker(config).slackEmoji.emoji()
+
+fun drivingLicense(config: FakerConfig, state: String): String =
+    MiscFaker(config).drivingLicense.licenseByState(state)

@@ -6,11 +6,15 @@ import io.github.serpro69.kfaker.books.provider.Dune
 import io.github.serpro69.kfaker.commerce.CommerceFaker
 import io.github.serpro69.kfaker.commerce.provider.StockExchange
 import io.github.serpro69.kfaker.creatures.CreaturesFaker
+import io.github.serpro69.kfaker.databases.DatabasesFaker
 import io.github.serpro69.kfaker.edu.EduFaker
 import io.github.serpro69.kfaker.exception.RetryLimitException
 import io.github.serpro69.kfaker.fakerConfig
 import io.github.serpro69.kfaker.games.GamesFaker
+import io.github.serpro69.kfaker.humor.HumorFaker
 import io.github.serpro69.kfaker.japmedia.JapaneseMediaFaker
+import io.github.serpro69.kfaker.lorem.LoremFaker
+import io.github.serpro69.kfaker.misc.MiscFaker
 import io.github.serpro69.kfaker.tech.TechFaker
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -90,6 +94,42 @@ class PublishedDomainTest {
         // Unicode dictionary text survives publication on every target.
         val translated = JapaneseMediaFaker(config("ja")).naruto.characters()
         assertTrue(Regex("[\\u3040-\\u30ff\\u4e00-\\u9fff]").containsMatchIn(translated), translated)
+    }
+
+    @Test
+    fun literalTextAndArgumentsArePublished() {
+        val databases = DatabasesFaker(config("uk"))
+        assertEquals("FEDERATED", databases.mySQL.engine())
+        assertEquals("BOX", databases.postgreSQL.dataType())
+        assertEquals("uk.UTF-8", databases.postgreSQL.collation())
+        // Uses core's common timestamps, which reach this build only through the domain module.
+        val objectId = databases.database.mongodbObjectId()
+        assertTrue(Regex("^[0-9a-f]{1,8}0{16}$").matches(objectId), objectId)
+        assertEquals("MyISAM", tableEngine(config()))
+
+        val humor = HumorFaker(config())
+        assertEquals(
+            "Chuck Norris doesn't need to know about class factory pattern. He can instantiate interfaces.",
+            humor.chuckNorris.fact(),
+        )
+        assertEquals(
+            "When someone hands you a flyer, it's like they're saying here you throw this away.",
+            humor.mitchHedberg.quote(),
+        )
+        assertEquals("Sesuar", spanishTerm(config()))
+
+        // Hashes and question marks are values here, not placeholders.
+        val lorem = LoremFaker(config())
+        assertEquals("?", lorem.lorem.punctuation())
+        assertEquals(":checkered_flag:", lorem.slackEmoji.emoji())
+        assertEquals("#####", lorem.markdown.headers())
+        assertEquals(":beryl:", emoji(config()))
+
+        val misc = MiscFaker(config())
+        assertEquals("T94703090", misc.drivingLicense.license())
+        assertEquals("AB-", misc.blood.group())
+        assertEquals("Grandson", misc.relationship.familial())
+        assertEquals("D094703090163", drivingLicense(config(), "florida"))
     }
 
     @Test

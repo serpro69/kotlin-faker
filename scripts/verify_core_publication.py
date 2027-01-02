@@ -21,6 +21,7 @@ COMMON_CASES = {
     "domainFakersUseCoreWithoutDeclaringIt",
     "patternProvidersUsePublishedGrammarAndArguments",
     "secondaryDictionariesAndNestedProvidersArePublished",
+    "literalTextAndArgumentsArePublished",
     "domainLocalesAndUniqueViewsUsePublishedDictionaries",
 }
 JAVA_CASES = {

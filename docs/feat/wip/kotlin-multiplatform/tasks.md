@@ -777,7 +777,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 17: Port databases, humor, lorem and miscellaneous providers
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 29
 - **Size:** M
 - **Can run in parallel with:** Tasks 14, 15, 16, 18, 19
@@ -785,10 +785,27 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 17.1 Move the four modules to common sources/dependencies and explicit factories.
-- [ ] 17.2 Preserve arguments, defaults and literal content that resembles expression syntax.
-- [ ] 17.3 Add typed invocation coverage and punctuation/hash/Unicode regression cases.
+- [x] 17.1 Move the four modules to common sources/dependencies and explicit factories.
+- [x] 17.2 Preserve arguments, defaults and literal content that resembles expression syntax.
+- [x] 17.3 Add typed invocation coverage and punctuation/hash/Unicode regression cases.
 - [ ] 17.4 Verify published variants and deterministic behavior for every module on each target.
+
+### Execution context
+
+- **2027-01-02 — observed** — Clean start at `a8d8968b027d9d7c8ea08e7cc1b3a66d6784dbd0`. Tasks 15 and 16 are done, and Task 17 depends on Task 29. All providers already have typed factories. `@JvmOverloads` is the only platform reference in the moved code.
+- **2027-01-02 — baseline** — `provider_reference.py` now covers the four modules and can draw a nested key, which `license()`, `familial()` and `punctuation()` need. It predicted one seeded value for each generator call: nine for databases, eight for humor, 33 for lorem and 28 for misc. The unmoved JVM modules returned all 78 (`3a480b96-3a54-430f-8175-ec47f1a2b38b`), and the seven earlier lists still match.
+- **2027-01-02 — move** — 28 provider files moved unchanged. The four entry points gained the `kotlin.jvm.JvmOverloads` import. All JVM API dumps are unchanged. Published variants now bring in core.
+- **2027-01-02 — object IDs depend on the clock** — `mongodbObjectId()` takes no reference time, so a seed alone cannot pin it. Its test reads the clock before and after the call and accepts only the IDs that core's `randomPastDate` gives for those times with the same seed.
+- **2027-01-02 — focused tests** — The suites keep `#chuck and #norris`, `π`, `$100`, `5$`, Markdown markers, a single space, Spanish punctuation and line breaks unchanged. They cover all 51 license keys, literal characters in license templates, separate unique histories, collation text and per-key locale fallback. `Lorem.multibyte()` is deprecated as an error and is called with `@Suppress("DEPRECATION_ERROR")` to meet the coverage rule.
+- **2027-01-02 — reviews** — Isolated quality and behavior reviewers returned COMMENT. Codex through PAL clink (provider assumed OpenAI, model not reported) returned COMMENT for both. None found a defect in the move. Claude shares the authoring provider, agy was absent and gemini is retired. Their open evidence was the published consumer, since supplied below, and iOS. Security review skipped. The change adds no data handling, privilege or external dependency.
+- **2027-01-02 — review correction** — Two suites imported a `fakerConfig` function that they never used (P3). Removed.
+- **2027-01-02 — inherited behavior recorded, maintainer** — These predate the move and are unchanged. Decide separately whether to fix them in the major release.
+  - `mongodbObjectId()` does not pad its timestamp. Times before July 1978, about 15% of draws, give fewer than 24 digits. To fix it, pad to eight digits and tighten the test's pattern. An optional reference time would also make it reproducible.
+  - A second `drivingLicense.unique` call for a state with one template throws `RetryLimitException`, because uniqueness applies before digits are drawn. Task 15 recorded the same for bank accounts and cards.
+  - `military.marinesRank()` and `spaceForceRank()` return empty text in `es-AR`, because that dictionary defines them as empty.
+- **2027-01-02 — verified locally** — Repository-wide `kmpCoverageCheck kmpJsCheck apiCheck spotlessCheck jvmTest test :cli-bot:check` passed, reusing current results for unchanged modules (`00a88d2c-9566-42cb-8927-2efa73eb232b`). After the correction, eight databases, seven humor, seven lorem and ten misc cases each passed once on JDK 11 and 21, Node and headless Brave, with coverage, API, formatting and iOS test compilation (`5df3696d-1640-45b6-b388-63f2c6b62a5a`). Common coverage is 81, 61, 119 and 106 lines with zero misses. The complete coverage control passed (`f6af3d8c-1d1a-458e-a1d2-8d85455dd9e7`).
+- **2027-01-02 — published artifacts** — All 48 target publications of the 12 modules passed the verifier, which rejected every altered copy. The Kotlin 2.3.20 consumer passed nine cases each on JVM, Node and headless Brave (`a4baf9ac-7cc7-4d14-8494-fa8348c7cdc3`). `literalTextAndArgumentsArePublished` covers the four new modules.
+- **2027-01-02 — pending** — iOS simulator execution, device linking and the hosted jobs need a push. Close 17.4 and the task after the PR run passes the iOS job, the iOS consumer and final aggregation.
 
 ## Task 18: Port movies, music and television providers
 

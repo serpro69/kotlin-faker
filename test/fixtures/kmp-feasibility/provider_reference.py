@@ -11,7 +11,7 @@ regex parser. English only. The common suites pin one value for each generator w
     uv run test/fixtures/kmp-feasibility/provider_reference.py --print games   # Kotlin list to pin
 
 CALLS lists the calls in the order that the suite's sample() makes them. `category: keys` looks up
-each key, and `/` separates nested keys. Marks after a key run on the resolved text in this order:
+each key, and `/` separates nested keys. A trailing `/` draws one of the nested keys. Marks after a key run on the resolved text in this order:
 `#` numerify, `?` letterify, `*` regexify. `{a,b}` draws one key, `+` joins lookups with a space,
 `=` starts literal text and `~` stands for a space inside a key.
 """
@@ -34,9 +34,13 @@ SUITES = {
     "books": "books/CommonBooksFakerTest.kt",
     "commerce": "commerce/CommonCommerceFakerTest.kt",
     "creatures": "creatures/CommonCreaturesFakerTest.kt",
+    "databases": "databases/CommonDatabasesFakerTest.kt",
     "edu": "edu/CommonEduFakerTest.kt",
     "games": "games/CommonGamesFakerTest.kt",
+    "humor": "humor/CommonHumorFakerTest.kt",
     "japmedia": "japmedia/CommonJapaneseMediaFakerTest.kt",
+    "lorem": "lorem/CommonLoremFakerTest.kt",
+    "misc": "misc/CommonMiscFakerTest.kt",
     "tech": "tech/CommonTechFakerTest.kt",
 }
 CALLS = {
@@ -188,6 +192,44 @@ CALLS = {
         studio_ghibli: characters quotes movies
         sword_art_online: real_name game_name location item
     """,
+    "databases": """
+        database: column_name
+        database/mariadb: data_type engine
+        database/ms_sql_server: data_type
+        database/mysql: data_type engine
+        database/oracledb: data_type
+        database/postgresql: data_type =en.UTF-8
+    """,
+    "humor": """
+        chiquito: expressions terms sentences jokes
+        chuck_norris: fact
+        funny_name: name
+        quote: jack_handey mitch_hedberg
+    """,
+    "lorem": """
+        adjective: positive negative
+        emotion: adjective noun
+        hipster: words
+        lorem: words supplemental multibyte punctuation/
+        markdown: headers emphasis
+        nato_phonetic_alphabet: code_word
+        slack_emoji: people nature food_and_drink celebration activity travel_and_places
+        slack_emoji: objects_and_symbols custom emoji
+        quote: famous_last_words matz most_interesting_man_in_the_world robin singular_siegler yoda
+        quote: fortune_cookie
+        verbs: base past past_participle simple_present ing_form
+    """,
+    "misc": """
+        artist: names
+        blood: type rh_factor group
+        demographic: race sex demonym educational_attainment marital_status
+        driving_license: usa/#? usa/florida#?
+        greek_philosophers: names quotes
+        hobby: activity
+        military: army_rank marines_rank navy_rank coast_guard_rank air_force_rank space_force_rank
+        military: dod_paygrade
+        relationship: familial/direct familial/extended familial/ in_law spouse parent sibling
+    """,
 }
 
 
@@ -217,7 +259,7 @@ class Model:
     def resolve(self, category: str, *keys: str) -> str:
         value = dictionary()[category]
         for key in keys:
-            value = value[key]
+            value = value[key or self.pick(sorted(value))]
         while isinstance(value, list):
             value = self.pick(value)
         if not isinstance(value, (str, int, float)) or isinstance(value, bool):
@@ -257,12 +299,14 @@ class Model:
 
     def call(self, category: str, token: str) -> str:
         if "+" in token:
-            return " ".join(part[1:] if part[0] == "=" else self.call(category, part) for part in token.split("+"))
+            return " ".join(self.call(category, part) for part in token.split("+"))
+        if token[0] == "=":
+            return token[1:]
         path = token.rstrip("#?*")
         marks = token[len(path):]
         keys = []
         for key in path.split("/"):
-            key = self.pick(key[1:-1].split(",")) if key[0] == "{" else key
+            key = self.pick(key[1:-1].split(",")) if key.startswith("{") else key
             keys.append(key.replace("~", " "))
         text = self.resolve(*category.split("/"), *keys)
         if "#" in marks:
