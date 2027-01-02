@@ -52,8 +52,7 @@ class CommonTechFakerTest {
 
     @Test
     fun everyGeneratorDrawsFromTheOwnerStream() {
-        // Predicted by an independent Python model of the YAML files and SplitMix64.
-        // The JVM module returned the same values before it moved to common sources.
+        // Checked by the independent model in test/fixtures/kmp-feasibility/provider_reference.py.
         assertEquals(
             listOf(
                 "Tin", "0.9.4", "Nader, Morar and Botsford", "Amana", "Air ioniser", "Kodak",

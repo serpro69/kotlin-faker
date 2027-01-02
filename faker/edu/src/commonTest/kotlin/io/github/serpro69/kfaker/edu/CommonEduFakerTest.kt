@@ -30,8 +30,7 @@ class CommonEduFakerTest {
 
     @Test
     fun everyGeneratorDrawsFromTheOwnerStream() {
-        // Recorded from the JVM module before it moved to common sources.
-        // An independent Python model of the YAML files and SplitMix64 returns the same values.
+        // Checked by the independent model in test/fixtures/kmp-feasibility/provider_reference.py.
         assertEquals(
             listOf(
                 "Manufacturing", "Chief", "Officer", "Organisation", "Part-time", "Master",

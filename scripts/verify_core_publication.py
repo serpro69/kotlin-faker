@@ -20,6 +20,7 @@ COMMON_CASES = {
     "patternsAndTimestampsUseThePublishedRuntime",
     "domainFakersUseCoreWithoutDeclaringIt",
     "patternProvidersUsePublishedGrammarAndArguments",
+    "secondaryDictionariesAndNestedProvidersArePublished",
     "domainLocalesAndUniqueViewsUsePublishedDictionaries",
 }
 JAVA_CASES = {

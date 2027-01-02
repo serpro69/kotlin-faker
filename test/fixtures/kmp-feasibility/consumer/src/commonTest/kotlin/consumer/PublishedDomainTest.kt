@@ -5,9 +5,12 @@ import io.github.serpro69.kfaker.books.BooksFaker
 import io.github.serpro69.kfaker.books.provider.Dune
 import io.github.serpro69.kfaker.commerce.CommerceFaker
 import io.github.serpro69.kfaker.commerce.provider.StockExchange
+import io.github.serpro69.kfaker.creatures.CreaturesFaker
 import io.github.serpro69.kfaker.edu.EduFaker
 import io.github.serpro69.kfaker.exception.RetryLimitException
 import io.github.serpro69.kfaker.fakerConfig
+import io.github.serpro69.kfaker.games.GamesFaker
+import io.github.serpro69.kfaker.japmedia.JapaneseMediaFaker
 import io.github.serpro69.kfaker.tech.TechFaker
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -61,6 +64,32 @@ class PublishedDomainTest {
         assertEquals("0RQX94", statePlate(config(), "MT"))
         val regional = statePlate(config("es"), "AB")
         assertTrue(Regex("AB[0-9]{4}[A-PS-Z]{1,2}").matches(regional), regional)
+    }
+
+    @Test
+    fun secondaryDictionariesAndNestedProvidersArePublished() {
+        val creatures = CreaturesFaker(config())
+        assertEquals("Spanish Mustang", creatures.horse.breed())
+        assertEquals("lined breast Larks", creatures.bird.plausibleCommonNames())
+        assertEquals("Flicker", creatures.bird.orderCommonMap.piciformes())
+        assertEquals("Toucanet", woodpecker(config()))
+
+        val games = GamesFaker(config())
+        // This dictionary's file name differs from its key.
+        assertEquals("Cannon Cart", games.clashOfClans.troops())
+        assertEquals("Illustrious Maverick Brain", games.superhero.name())
+        assertEquals("Link's Awakening", games.zelda.games())
+        assertEquals("BP Depot", games.tarkov.quests.prapor())
+        assertEquals("The Bunker - Part 2", quest(config()))
+
+        val media = JapaneseMediaFaker(config())
+        assertEquals("Gelbo", media.dragonBall.planets())
+        assertEquals("Kamen Rider Marika", media.kamenRider.heisei.kamenRiders())
+        assertEquals("Jōgan", media.naruto.eyes())
+        assertEquals("Kamen Rider Wizard", kamenRider(config()))
+        // Unicode dictionary text survives publication on every target.
+        val translated = JapaneseMediaFaker(config("ja")).naruto.characters()
+        assertTrue(Regex("[\\u3040-\\u30ff\\u4e00-\\u9fff]").containsMatchIn(translated), translated)
     }
 
     @Test

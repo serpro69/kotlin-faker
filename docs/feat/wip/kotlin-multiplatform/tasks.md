@@ -745,7 +745,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 16: Port creatures, games and Japanese media
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 29
 - **Size:** M
 - **Can run in parallel with:** Tasks 14, 15, 17, 18, 19
@@ -753,10 +753,25 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 16.1 Move `faker/creatures`, `faker/games` and `faker/japmedia` to common sources/dependencies and explicit factories.
-- [ ] 16.2 Preserve primary/secondary aliases, nested properties and Unicode values.
-- [ ] 16.3 Register typed invocation cases for every shared function and retain focused behavior tests.
+- [x] 16.1 Move `faker/creatures`, `faker/games` and `faker/japmedia` to common sources/dependencies and explicit factories.
+- [x] 16.2 Preserve primary/secondary aliases, nested properties and Unicode values.
+- [x] 16.3 Register typed invocation cases for every shared function and retain focused behavior tests.
 - [ ] 16.4 Verify all three artifacts and cross-target seeded results; split newly discovered non-mechanical work before expanding this task.
+
+### Execution context
+
+- **2027-01-02 — observed** — Clean start at `4b2a2fe3bc833a38451fd7b8e219c4376dd3b790`. Task 15 waits only for its hosted run, and Task 16 depends on Task 29. All providers already have typed factories. `@JvmOverloads` is the only platform reference in the moved code.
+- **2027-01-02 — seeded model, maintainer** — The maintainer asked to commit the Python model with this task. `provider_reference.py` covers all seven portable domain modules, including secondary files and child references such as `#{Bird.geo}`. It reproduced the 273 values already pinned for books, education, commerce and technology. It is an offline tool like `random_reference.py`, so CI does not run it.
+- **2027-01-02 — baseline** — The model predicted one seeded value for each generator call: 67 for creatures, 180 for games and 47 for Japanese media. The unmoved JVM modules returned all 294 (`b9a5d48e-6b45-46ce-80da-09559e46df54`).
+- **2027-01-02 — move** — 44 provider files moved unchanged. The three entry points gained the `kotlin.jvm.JvmOverloads` import. All JVM API dumps are unchanged. `Dota` keeps 38 functions deprecated as errors. The reflective JVM test skips them, so the common suite calls them with `@Suppress("DEPRECATION_ERROR")` to meet the coverage rule.
+- **2027-01-02 — focused tests** — The suites cover mismatched file and key names, nested providers, exhausted unique values, Unicode text and per-file locale fallback. The six Dragon Ball planets that contain `#` stay unchanged, and `JapaneseMediaFakerIT` rejects four unresolved placeholders.
+- **2027-01-02 — repeated browser cases corrected** — Local parallel runs sometimes reported a module's browser suite two or three times, which `verify_kmp_execution.py` rejects. All Karma servers used the same default port. After one stopped, its browser could reconnect to another module's server and run that suite again. Rerunning the eight browser tasks reproduced it on the second attempt. Each server now gets a free port from the operating system. Nine parallel runs then reported every case once. Core's 10-second timeout moved to the same shared directory, `gradle/karma.config.d`.
+- **2027-01-02 — verified locally** — Repository-wide `kmpCoverageCheck kmpJsCheck apiCheck spotlessCheck jvmTest test :cli-bot:check` passed. Creatures has eight common cases, games nine and Japanese media eight. Each passed once on JDK 11 and 21, Node and headless Brave. Common coverage is 139 creatures, 440 games and 170 Japanese media lines with zero misses. The complete coverage control passed.
+- **2027-01-02 — local test process failure** — One `edu:jvmMaxJdkTest` process ran out of heap in Kotest's classpath scan before any test started. It had passed in the previous full run and passed when rerun. The scan uses a thread for each of this machine's 16 cores within Gradle's default 512 MB. Raise the test heap if it happens again or in CI. Owner unassigned.
+- **2027-01-02 — published artifacts** — All 32 target publications of the eight modules passed the verifier, which rejected every altered copy. The Kotlin 2.3.20 consumer passed eight cases each on JVM, Node and headless Brave.
+- **2027-01-02 — reviews** — Isolated quality and behavior reviewers returned COMMENT. Codex through PAL clink (provider assumed OpenAI, model not reported) returned COMMENT for both. None found a defect in the move. Claude shares the authoring provider and agy was absent. Their open evidence was execution results, since supplied above, and iOS. The Karma fix came later and was checked directly. Security review skipped. The change adds no data handling, privilege or published dependency. PyYAML is used only by the offline script.
+- **2027-01-02 — review corrections** — The model would have hung on an unbounded pattern and now rejects it (P3). Drawing all 90 planets within the default retry limit depended on the seed, so that test raises the limit (P3).
+- **2027-01-02 — pending** — iOS simulator execution, device linking and the hosted jobs need a push. Close 16.4 and the task after the PR run passes the iOS job, the iOS consumer and final aggregation.
 
 ## Task 17: Port databases, humor, lorem and miscellaneous providers
 
@@ -866,7 +881,7 @@ The user requested leaving CI running, recording the state and committing this c
   - **2027-01-01 — Task 23 implementer** — The books and education READMEs still say that `kotlin-faker` must be added beside the domain module. Migrated modules bring it transitively. Correct every migrated module's README for the next major release.
 - [ ] 23.2 Document minimum JVM/KMP consumer Kotlin/stdlib versions, removed locale resource paths, all API/platform boundaries, regex-generation syntax and caller-exclusion matching conditions.
 - [ ] 23.3 Document same-seed cross-family correlation versus shared injected Random behavior; update CONTRIBUTING for kotlin.test common cases, retained JVM specs, factories and dictionaries.
-  - **2027-01-02 — review follow-up, Task 23 implementer** — The seeded lists in the domain suites came from a Python model that is not in the repository. A dictionary edit changes them, and contributors cannot predict the new values independently. Commit the model beside `random_reference.py` or document another way to review such changes.
+  - **2027-01-02 — partly resolved in Task 16** — `provider_reference.py` now predicts the seeded lists, and the [fixture README](../../../../test/fixtures/kmp-feasibility/README.md#seeded-domain-values) explains how to update them. Mention it in CONTRIBUTING.
 - [ ] 23.4 Verify examples through consumer tests and run the repository's MkDocs check.
 
 ## Task 24: Final verification

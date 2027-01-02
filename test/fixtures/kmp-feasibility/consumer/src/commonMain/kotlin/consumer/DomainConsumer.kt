@@ -5,7 +5,10 @@ import io.github.serpro69.kfaker.books.BooksFaker
 import io.github.serpro69.kfaker.books.provider.Dune
 import io.github.serpro69.kfaker.commerce.CommerceFaker
 import io.github.serpro69.kfaker.commerce.provider.StockExchange
+import io.github.serpro69.kfaker.creatures.CreaturesFaker
 import io.github.serpro69.kfaker.edu.EduFaker
+import io.github.serpro69.kfaker.games.GamesFaker
+import io.github.serpro69.kfaker.japmedia.JapaneseMediaFaker
 import io.github.serpro69.kfaker.tech.TechFaker
 
 // Like createFaker, these must compile against published common metadata. The publication verifier
@@ -25,3 +28,9 @@ fun ticker(config: FakerConfig, exchange: StockExchange): String =
 
 fun statePlate(config: FakerConfig, state: String): String =
     TechFaker(config).vehicle.licencePlateByState(state)
+
+fun woodpecker(config: FakerConfig): String = CreaturesFaker(config).bird.orderCommonMap.piciformes()
+
+fun quest(config: FakerConfig): String = GamesFaker(config).tarkov.quests.prapor()
+
+fun kamenRider(config: FakerConfig): String = JapaneseMediaFaker(config).kamenRider.heisei.kamenRiders()

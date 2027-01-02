@@ -90,6 +90,22 @@ reproducible with `python3 test/fixtures/kmp-feasibility/regex_reference.py`.
 `regexCoverageVerification` enforces 100% JVM line/branch coverage for the handwritten
 regex mechanism; both coverage reports are under `build/reports/jacoco/`.
 
+## Seeded domain values
+
+Each domain module's common suite pins one seed-0 value for every generator. `provider_reference.py`
+predicts them from the authoring YAML and the offline random reference, without running Kotlin. It
+covers English only. With [uv](https://docs.astral.sh/uv/) installed, run from the repository root:
+
+```sh
+uv run test/fixtures/kmp-feasibility/provider_reference.py --check
+uv run test/fixtures/kmp-feasibility/provider_reference.py --print games
+```
+
+Without uv, use Python 3.11 or newer with PyYAML. A dictionary edit can change a pinned value and
+those after it. Replace the list with the `--print` output, then run the module's common tests. They
+must agree with the prediction. Never copy values from a failed Kotlin test. For a new provider, add
+its lookups to `CALLS` in the same order as the suite's `sample()`.
+
 ## Published consumer
 
 `consumer/` is an independent build that resolves production modules by coordinates. It contains no
