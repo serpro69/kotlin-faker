@@ -24,6 +24,7 @@ import io.github.serpro69.kfaker.commerce.provider.Stripe
 import io.github.serpro69.kfaker.commerce.provider.Subscription
 import io.github.serpro69.kfaker.commerce.provider.Tea
 import io.github.serpro69.kfaker.fakerConfig
+import kotlin.jvm.JvmOverloads
 
 /** Typealias for the [CommerceFaker] */
 typealias Faker = CommerceFaker
@@ -55,7 +56,7 @@ class CommerceFaker @JvmOverloads constructor(config: FakerConfig = fakerConfig 
     val food: Food by lazy { Food(fakerService) }
     val house: House by lazy { House(fakerService) }
     val industrySegments: IndustrySegments by lazy { IndustrySegments(fakerService) }
-    // TODO: not implemented
+    // TODO: not implemented. Invoice stays in jvmMain until this property can expose it.
     //  val invoice: Invoice by lazy { Invoice(fakerService }
     val marketing: Marketing by lazy { Marketing(fakerService) }
     val restaurant: Restaurant by lazy { Restaurant(fakerService) }

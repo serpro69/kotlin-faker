@@ -715,7 +715,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 15: Port commerce and technology providers
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 29
 - **Size:** M
 - **Can run in parallel with:** Tasks 14, 16, 17, 18, 19
@@ -723,10 +723,25 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 15.1 Move `faker/commerce` and `faker/tech` to common sources/dependencies and typed factories.
-- [ ] 15.2 Adapt Finance/Bank/Company/Vehicle behavior to the common utilities without losing argument/preprocessing semantics. Replace IBAN last-field string parsing with named `bban_pattern` access per [Task 2's map-order follow-up](feasibility.md#migration-follow-up-map-order-and-iban-extraction).
-- [ ] 15.3 Cover every shared function through typed cases and focused banking/card/plate pattern tests. Retain Task 26's `Lime #5` literal exception and add deterministic coverage of that literal and a genuinely unresolved placeholder per [the recorded CI failure](feasibility.md#separate-inherited-repository-check-failure).
+- [x] 15.1 Move `faker/commerce` and `faker/tech` to common sources/dependencies and typed factories.
+- [x] 15.2 Adapt Finance/Bank/Company/Vehicle behavior to the common utilities without losing argument/preprocessing semantics. Replace IBAN last-field string parsing with named `bban_pattern` access per [Task 2's map-order follow-up](feasibility.md#migration-follow-up-map-order-and-iban-extraction).
+- [x] 15.3 Cover every shared function through typed cases and focused banking/card/plate pattern tests. Retain Task 26's `Lime #5` literal exception and add deterministic coverage of that literal and a genuinely unresolved placeholder per [the recorded CI failure](feasibility.md#separate-inherited-repository-check-failure).
 - [ ] 15.4 Verify published variants and seeded/semantic behavior on JVM, JS and iOS.
+
+### Execution context
+
+- **2027-01-02 — observed** — Clean start at `23fcf4adc7de1b6d6a27602067f0c8a2e0d94d8c`. Earlier tasks already gave every provider typed factories, `Bank` named `bban_pattern` access and the test helper its `Lime #5` exception. `@JvmOverloads` is the only platform reference in the moved code.
+- **2027-01-02 — baseline** — A Python model built only from the YAML files, `random_reference.py` and Python's own regex parser predicted one seeded value for each generator call, 94 in commerce and 87 in technology. The unmoved JVM modules returned all 181 (`e22611fb-28a4-44f8-9373-73028e8aafcf`). The model also gives the card and Montana plate values that `FinanceIT` and `VehicleIT` already pinned.
+- **2027-01-02 — move** — 20 commerce and 12 technology provider files moved unchanged. The two entry points gained the `kotlin.jvm.JvmOverloads` import. Both JVM API dumps are unchanged. Published variants now bring in core.
+- **2027-01-02 — Invoice stays in `jvmMain`** — Nothing can create `Invoice`: its constructor is internal, `CommerceFaker` has no property for it and both functions are deprecated as errors. Moving it would publish an unusable class on three more targets. Move it when the provider is implemented.
+- **2027-01-02 — focused tests** — The common suites check all 68 BBAN lengths, every card type, all 50 state plates, four regional plate formats, VAT and barcode templates, argument keys and locale fallback. Fixed seeds return `Lime #5`, `F#` and a serial number containing `#` unchanged. `CommerceFakerIT` accepts that strain and rejects four unresolved placeholders.
+- **2027-01-02 — test regex corrected** — One technology case failed only on Node and the browser, with the correct value. Kotlin/JS `Regex.matches` checks only the first alternative that matches a prefix. The suites now anchor patterns as `^(?:…)$`, as `RegexCorpusTest` does.
+- **2027-01-02 — verified locally** — Repository-wide `kmpCoverageCheck kmpJsCheck apiCheck spotlessCheck jvmTest test :cli-bot:check` passed apart from that case (`6b4e85ba-b154-449b-b25c-883aea024c7d`). After the corrections, 13 commerce and 12 technology cases each passed once on JDK 11 and 21, Node and headless Brave, with coverage, API, formatting and iOS test compilation (`ef26ef6f-b145-4a2c-a671-f717ade7b62a`). Common coverage is 303 commerce lines with two branches and 211 technology lines, with zero misses. The complete coverage control passed (`48e9334d-50f5-4e67-bbb6-fc61b33ccd0c`).
+- **2027-01-02 — published artifacts** — All 20 target publications of the five modules passed the verifier, which rejected every altered copy. The Kotlin 2.3.20 consumer passed seven cases each on JVM, Node and headless Brave. `patternProvidersUsePublishedGrammarAndArguments` covers both new modules.
+- **2027-01-02 — reviews** — Isolated quality and behavior reviewers returned COMMENT with no P0–P2. Codex through PAL clink (provider assumed OpenAI, model not reported) returned quality APPROVE and behavior COMMENT. Claude shares the authoring provider and agy was absent. All found the move correct. Their open evidence was the JS rerun and published consumer, since supplied above, and iOS. Security review skipped. The change adds no data handling, privilege or external dependency.
+- **2027-01-02 — review corrections** — No test proved that `ticker(NYSE)` reads the NYSE list, and the checks for separate unique histories could not fail (P3). Both exchanges are now pinned. Two countries and two states that share a template prove that histories are separate.
+- **2027-01-02 — inherited behavior recorded, maintainer** — These predate the move and are unchanged. `dessert.dessert()` returns a function instead of text. `finance.vatNumber("MX")` in `es-MX` and `vehicle.licensePlate()` in `es` return the unexpanded pattern, because neither calls `regexify()`. A second `unique` call for a country or card type with one template throws `RetryLimitException`, because uniqueness applies before digits are drawn. Decide separately whether to fix them in the major release.
+- **2027-01-02 — pending** — iOS simulator execution, device linking and the hosted jobs need a push. Close 15.4 and the task after the PR run passes the iOS job, the iOS consumer and final aggregation.
 
 ## Task 16: Port creatures, games and Japanese media
 
@@ -818,6 +833,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [ ] 21.1 Extend the Task 29 production publication/root-POM evidence to the complete independently versioned core/domain/BOM graph.
   - **2027-01-01 — review follow-up, Task 21 implementer** — `staged_version` and the consumer's staged catalog require one version for every module, which holds for any single build today. If modules become separately versioned, read one version per module, check domain dependencies against core's version and add a control that accepts mixed versions.
 - [ ] 21.2 Maintain/rename the external-coordinate consumer harness; it contains no duplicated Faker implementation.
+  - **2027-01-02 — local staging gap, Task 21 implementer** — The dev-publish plugin does not track `build/maven-repo`. After `:clean`, `stagePortableModules` succeeded but skipped the unchanged core, books and education modules as `UP-TO-DATE`. The verifier caught it. CI starts fresh and is unaffected. The [fixture README](../../../../test/fixtures/kmp-feasibility/README.md#published-consumer) gives the `--rerun` workaround. Make the staging tasks always publish, then check that `:clean stagePortableModules` restores every module twice in a row.
 - [ ] 21.3 Validate metadata discovery, target artifacts and transitive core APIs without project substitution or Maven Local fallback.
 - [ ] 21.4 Run KMP and JVM Kotlin/Java/Maven consumers at declared compiler floors, checking runtime/stdlib resolution and JVM-only variant boundaries.
 
@@ -850,6 +866,7 @@ The user requested leaving CI running, recording the state and committing this c
   - **2027-01-01 — Task 23 implementer** — The books and education READMEs still say that `kotlin-faker` must be added beside the domain module. Migrated modules bring it transitively. Correct every migrated module's README for the next major release.
 - [ ] 23.2 Document minimum JVM/KMP consumer Kotlin/stdlib versions, removed locale resource paths, all API/platform boundaries, regex-generation syntax and caller-exclusion matching conditions.
 - [ ] 23.3 Document same-seed cross-family correlation versus shared injected Random behavior; update CONTRIBUTING for kotlin.test common cases, retained JVM specs, factories and dictionaries.
+  - **2027-01-02 — review follow-up, Task 23 implementer** — The seeded lists in the domain suites came from a Python model that is not in the repository. A dictionary edit changes them, and contributors cannot predict the new values independently. Commit the model beside `random_reference.py` or document another way to review such changes.
 - [ ] 23.4 Verify examples through consumer tests and run the repository's MkDocs check.
 
 ## Task 24: Final verification

@@ -107,6 +107,10 @@ host can stage all variants, but only a Mac can run or link the iOS ones. The ve
 Git tags. The checks require exactly one staged version, so start from
 `:clean`, which removes earlier builds.
 
+The dev-publish plugin does not track `build/maven-repo`. After `:clean` it can report an unchanged
+module's publish tasks as `UP-TO-DATE` and stage nothing, and the artifact check then reports a missing
+version. Run those publish tasks again with `--rerun` after each one. A fresh checkout is not affected.
+
 ```sh
 ./gradlew :clean stagePortableModules
 python3 scripts/verify_core_publication.py artifacts
@@ -130,8 +134,8 @@ python3 scripts/verify_core_publication.py consumer jvmTest jsNodeTest jsBrowser
 ```
 
 The common suite calls all 17 providers with core's reviewed seeded values, every bundled locale,
-uniqueness, regex rejection and timestamps. A second suite covers books and education, including
-locale fallback, nested providers and names from core. Kotlin and Java suites add the JVM-only extensions.
+uniqueness, regex rejection and timestamps. A second suite covers every portable domain module, including
+locale fallback, nested providers, generated patterns and names from core. Kotlin and Java suites add the JVM-only extensions.
 `:jvm:test` checks which metadata selected the JAR. Maven reuses the Java suite. The verifier
 checks advertised files and checksums, each root POM, that domain modules expose core, and that no archive contains probe code or the
 old dictionary resources. Its `consumer` command requires each expected case exactly once.

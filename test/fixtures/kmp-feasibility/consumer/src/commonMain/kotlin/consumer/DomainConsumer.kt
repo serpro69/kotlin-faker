@@ -3,7 +3,10 @@ package consumer
 import io.github.serpro69.kfaker.FakerConfig
 import io.github.serpro69.kfaker.books.BooksFaker
 import io.github.serpro69.kfaker.books.provider.Dune
+import io.github.serpro69.kfaker.commerce.CommerceFaker
+import io.github.serpro69.kfaker.commerce.provider.StockExchange
 import io.github.serpro69.kfaker.edu.EduFaker
+import io.github.serpro69.kfaker.tech.TechFaker
 
 // Like createFaker, these must compile against published common metadata. The publication verifier
 // requires every portable domain module to be used in this source set.
@@ -13,3 +16,12 @@ fun duneQuote(config: FakerConfig, character: Dune.QuoteCharacter): String =
     BooksFaker(config).dune.quotes(character)
 
 fun universityType(config: FakerConfig): String = EduFaker(config).educator.tertiary.universityType()
+
+fun accountNumber(config: FakerConfig, country: String): String =
+    CommerceFaker(config).bank.ibanDetails(country)
+
+fun ticker(config: FakerConfig, exchange: StockExchange): String =
+    CommerceFaker(config).finance.ticker(exchange)
+
+fun statePlate(config: FakerConfig, state: String): String =
+    TechFaker(config).vehicle.licencePlateByState(state)

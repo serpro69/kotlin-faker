@@ -3,9 +3,12 @@ package consumer
 import io.github.serpro69.kfaker.FakerConfig
 import io.github.serpro69.kfaker.books.BooksFaker
 import io.github.serpro69.kfaker.books.provider.Dune
+import io.github.serpro69.kfaker.commerce.CommerceFaker
+import io.github.serpro69.kfaker.commerce.provider.StockExchange
 import io.github.serpro69.kfaker.edu.EduFaker
 import io.github.serpro69.kfaker.exception.RetryLimitException
 import io.github.serpro69.kfaker.fakerConfig
+import io.github.serpro69.kfaker.tech.TechFaker
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -38,6 +41,26 @@ class PublishedDomainTest {
 
         // Both families start at the same point of the stream and use the same name dictionary.
         assertEquals(createFaker().name.name(), BooksFaker(config()).book.author())
+    }
+
+    @Test
+    fun patternProvidersUsePublishedGrammarAndArguments() {
+        val commerce = CommerceFaker(config())
+        assertEquals("JABM70309016317752", commerce.bank.ibanDetails("gb"))
+        assertEquals("/449180190288L/", commerce.finance.creditCard("visa"))
+        assertEquals("Barrows-Carter", commerce.company.name())
+        assertEquals("Huangshan Maofeng", commerce.tea.variety.green())
+        assertEquals("JABM70309016317752", accountNumber(config(), "GB"))
+        assertEquals("CVX", ticker(config(), StockExchange.NYSE))
+
+        val tech = TechFaker(config())
+        assertEquals("0RQX94", tech.vehicle.licencePlateByState("MT"))
+        assertEquals("0.9.0", tech.app.version())
+        assertEquals("Ledner Group", tech.app.author())
+        assertEquals("Plan 9 Fourth Edition", tech.computer.os.plan9())
+        assertEquals("0RQX94", statePlate(config(), "MT"))
+        val regional = statePlate(config("es"), "AB")
+        assertTrue(Regex("AB[0-9]{4}[A-PS-Z]{1,2}").matches(regional), regional)
     }
 
     @Test

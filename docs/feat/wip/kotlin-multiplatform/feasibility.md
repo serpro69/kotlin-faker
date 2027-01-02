@@ -460,6 +460,7 @@ and a genuinely unresolved placeholder, then rerun the focused commerce suite
 and the failed macOS check. Do not alter the dictionary value or retry the random
 suite merely to hide the failure. It is deferred under the design's instruction
 to record unrelated failures rather than expand this mechanism-only task.
+Resolved on 2027-01-02 by [Task 15](tasks.md#task-15-port-commerce-and-technology-providers).
 **Task 2 is verified; the full PR check gate remains failed until this is fixed.**
 API, Linux/Windows checks, CodeQL, docs and native CLI checks passed on this source
 candidate. No merge or release readiness is claimed.

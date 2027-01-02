@@ -16,6 +16,7 @@ import io.github.serpro69.kfaker.tech.provider.Hacker
 import io.github.serpro69.kfaker.tech.provider.ProgrammingLanguage
 import io.github.serpro69.kfaker.tech.provider.Space
 import io.github.serpro69.kfaker.tech.provider.Vehicle
+import kotlin.jvm.JvmOverloads
 
 /** Typealias for the [TechFaker] */
 typealias Faker = TechFaker

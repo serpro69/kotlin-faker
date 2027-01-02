@@ -19,6 +19,7 @@ COMMON_CASES = {
     "uniqueViewsAndClearingWorkThroughThePublishedApi",
     "patternsAndTimestampsUseThePublishedRuntime",
     "domainFakersUseCoreWithoutDeclaringIt",
+    "patternProvidersUsePublishedGrammarAndArguments",
     "domainLocalesAndUniqueViewsUsePublishedDictionaries",
 }
 JAVA_CASES = {
