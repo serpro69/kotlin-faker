@@ -13,7 +13,11 @@ import io.github.serpro69.kfaker.humor.HumorFaker
 import io.github.serpro69.kfaker.japmedia.JapaneseMediaFaker
 import io.github.serpro69.kfaker.lorem.LoremFaker
 import io.github.serpro69.kfaker.misc.MiscFaker
+import io.github.serpro69.kfaker.movies.MoviesFaker
+import io.github.serpro69.kfaker.movies.provider.TronCharacter
+import io.github.serpro69.kfaker.music.MusicFaker
 import io.github.serpro69.kfaker.tech.TechFaker
+import io.github.serpro69.kfaker.tv.TvShowsFaker
 
 // Like createFaker, these must compile against published common metadata. The publication verifier
 // requires every portable domain module to be used in this source set.
@@ -47,3 +51,12 @@ fun emoji(config: FakerConfig): String = LoremFaker(config).slackEmoji.emoji()
 
 fun drivingLicense(config: FakerConfig, state: String): String =
     MiscFaker(config).drivingLicense.licenseByState(state)
+
+fun callSign(config: FakerConfig): String = MoviesFaker(config).starWars.callSign()
+
+fun tronQuote(config: FakerConfig, character: TronCharacter): String =
+    MoviesFaker(config).tron.quotes(character)
+
+fun bizetOpera(config: FakerConfig): String = MusicFaker(config).opera.french.byGeorgesBizet()
+
+fun friend(config: FakerConfig): String = TvShowsFaker(config).friends.characters()

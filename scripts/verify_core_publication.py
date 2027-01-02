@@ -22,6 +22,7 @@ COMMON_CASES = {
     "patternProvidersUsePublishedGrammarAndArguments",
     "secondaryDictionariesAndNestedProvidersArePublished",
     "literalTextAndArgumentsArePublished",
+    "screenAndMusicProvidersArePublished",
     "domainLocalesAndUniqueViewsUsePublishedDictionaries",
 }
 JAVA_CASES = {

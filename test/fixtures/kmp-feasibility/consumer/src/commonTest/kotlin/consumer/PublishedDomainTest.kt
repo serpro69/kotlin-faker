@@ -15,7 +15,11 @@ import io.github.serpro69.kfaker.humor.HumorFaker
 import io.github.serpro69.kfaker.japmedia.JapaneseMediaFaker
 import io.github.serpro69.kfaker.lorem.LoremFaker
 import io.github.serpro69.kfaker.misc.MiscFaker
+import io.github.serpro69.kfaker.movies.MoviesFaker
+import io.github.serpro69.kfaker.movies.provider.TronCharacter
+import io.github.serpro69.kfaker.music.MusicFaker
 import io.github.serpro69.kfaker.tech.TechFaker
+import io.github.serpro69.kfaker.tv.TvShowsFaker
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -130,6 +134,41 @@ class PublishedDomainTest {
         assertEquals("AB-", misc.blood.group())
         assertEquals("Grandson", misc.relationship.familial())
         assertEquals("D094703090163", drivingLicense(config(), "florida"))
+    }
+
+    @Test
+    fun screenAndMusicProvidersArePublished() {
+        val movies = MoviesFaker(config())
+        assertEquals("Rogue 4", movies.starWars.callSign())
+        assertEquals("Kill him!", movies.tron.quotes(TronCharacter.SARK))
+        assertEquals(
+            "Your feeble skills are no match for the power of the Dark Side.",
+            movies.starWars.quote(),
+        )
+        assertEquals("Vertigo", movies.movie.title())
+        assertEquals("Rogue 4", callSign(config()))
+        val sark = "Busy dying, you worn out excuse for an old program?"
+        assertEquals(sark, tronQuote(config(), TronCharacter.SARK))
+
+        val music = MusicFaker(config())
+        assertEquals("Der Graf von Gleichen", music.opera.german.byFranzSchubert())
+        assertEquals("Travis Scott", music.hipHop.artist())
+        assertEquals("Kim Sung-kyu", music.kPop.solo())
+        assertEquals("A Memory of Two Mondays", music.theater.play())
+        assertEquals("La jolie fille de Perth", bizetOpera(config()))
+
+        val shows = TvShowsFaker(config())
+        assertEquals("Jared Has Aides", shows.southPark.episodes())
+        assertEquals("http://raviga.com", shows.siliconValley.urls())
+        assertEquals("Heavy D", shows.freshPriceOfBelAir.actors())
+        assertEquals(
+            "Two Cars in Every Garage and Three Eyes on Every Fish",
+            shows.simpsons.episodeTitles(),
+        )
+        assertEquals("Rachel Green", friend(config()))
+        // Translated quotes survive publication on every target.
+        val translated = MoviesFaker(config("uk")).yoda.quotes()
+        assertTrue(Regex("[\\u0400-\\u04ff]").containsMatchIn(translated), translated)
     }
 
     @Test

@@ -41,7 +41,10 @@ SUITES = {
     "japmedia": "japmedia/CommonJapaneseMediaFakerTest.kt",
     "lorem": "lorem/CommonLoremFakerTest.kt",
     "misc": "misc/CommonMiscFakerTest.kt",
+    "movies": "movies/CommonMoviesFakerTest.kt",
+    "music": "music/CommonMusicFakerTest.kt",
     "tech": "tech/CommonTechFakerTest.kt",
+    "tvshows": "tv/CommonTvShowsFakerTest.kt",
 }
 CALLS = {
     "books": """
@@ -229,6 +232,96 @@ CALLS = {
         military: army_rank marines_rank navy_rank coast_guard_rank air_force_rank space_force_rank
         military: dod_paygrade
         relationship: familial/direct familial/extended familial/ in_law spouse parent sibling
+    """,
+    "movies": """
+        avatar: characters dates quotes
+        back_to_the_future: characters dates quotes
+        departed: actors characters quotes
+        dumb_and_dumber: actors characters quotes
+        ghostbusters: actors characters quotes
+        hackers: characters handles quotes
+        harry_potter: characters locations quotes books houses spells
+        hitchhikers_guide_to_the_galaxy: characters locations marvin_quote planets quotes species
+        hitchhikers_guide_to_the_galaxy: starships
+        hobbit: character thorins_company quote location
+        how_to_train_your_dragon: characters dragons locations
+        lebowski: actors characters quotes
+        lord_of_the_rings: characters locations quotes
+        movie: title quote
+        princess_bride: characters quotes
+        rajnikanth: joke
+        star_wars: characters call_squadrons call_numbers# call_sign# droids planets species vehicles
+        star_wars: wookiee_words quotes/admiral_ackbar quotes/ alternate_character_spellings/yoda
+        the_room: actors characters locations quotes
+        tron: characters/{other,programs,users} games locations
+        tron: quotes/{alan_bradley,bit,clu,crom,dr_lora_baines,dr_walter_gibbs,dumont,ed_dillinger,kevin_flynn,mcp,program,ram,sark,tron,yori}
+        tron: taglines vehicles
+        tron: alternate_character_spellings/{alan_bradley,clu,dr_lora_baines,dr_walter_gibbs,ed_dillinger,kevin_flynn,mcp,roy_kleinberg}
+        v_for_vendetta: characters speeches quotes
+        yoda: quotes
+    """,
+    "music": """
+        bossa_nova: artists songs
+        grateful_dead: players songs
+        music/hiphop: subgenres groups artist
+        kpop: i_groups ii_groups iii_groups girl_groups boy_bands solo
+        music: instruments bands albums genres mambo_no_5
+        opera/italian: by_giuseppe_verdi by_gioacchino_rossini by_gaetano_donizetti by_vincenzo_bellini
+        opera/italian: by_christoph_willibald_gluck by_wolfgang_amadeus_mozart
+        opera/german: by_wolfgang_amadeus_mozart by_ludwig_van_beethoven by_carl_maria_von_weber
+        opera/german: by_richard_strauss by_richard_wagner by_robert_schumann by_franz_schubert
+        opera/german: by_alban_berg
+        opera/french: by_christoph_willibald_gluck by_maurice_ravel by_hector_berlioz by_georges_bizet
+        opera/french: by_charles_gounod by_camille_saint_saens
+        pearl_jam: musicians albums songs
+        phish: albums musicians songs
+        prince: lyric song album band
+        rock_band: name song
+        rush: players albums
+        theater: adult_musical play kids_musical
+        smashing_pumpkins: musicians albums lyric songs
+        umphreys_mcgee: song
+        theater: play
+    """,
+    "tvshows": """
+        aqua_teen_hunger_force: character quote
+        archer: characters locations quotes
+        big_bang_theory: characters quotes
+        bojack_horseman: characters quotes tongue_twisters
+        breaking_bad: character episode
+        brooklyn_nine_nine: characters quotes
+        buffy: characters quotes actors big_bads episodes
+        community: characters quotes
+        dr_who: character the_doctors actors catch_phrases quotes villains species
+        family_guy: character location quote
+        final_space: characters vehicles quotes
+        fresh_prince_of_bel_air: characters actors quotes
+        friends: characters locations quotes
+        futurama: characters locations quotes hermes_catchphrases
+        game_of_thrones: characters houses cities quotes dragons
+        hey_arnold: characters locations quotes
+        how_i_met_your_mother: character catch_phrase high_five quote
+        michael_scott: quotes
+        new_girl: characters quotes
+        parks_and_rec: characters cities
+        rick_and_morty: characters locations quotes
+        rupaul: queens quotes
+        seinfeld: character quote business
+        silicon_valley: characters companies quotes apps inventions mottos urls email
+        simpsons: characters locations quotes episode_titles
+        south_park: characters quotes episodes
+        spongebob: characters quotes episodes
+        stargate: characters planets quotes
+        star_trek: character location specie villain
+        stranger_things: character quote
+        suits: characters quotes
+        supernatural: character creature weapon
+        the_expanse: characters locations ships quotes
+        the_it_crowd: actors characters emails quotes
+        the_office: characters quotes
+        the_thick_of_it: characters positions departments
+        twin_peaks: characters locations quotes
+        venture_bros: character organization vehicle quote
     """,
 }
 

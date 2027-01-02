@@ -806,10 +806,11 @@ The user requested leaving CI running, recording the state and committing this c
 - **2027-01-02 — verified locally** — Repository-wide `kmpCoverageCheck kmpJsCheck apiCheck spotlessCheck jvmTest test :cli-bot:check` passed, reusing current results for unchanged modules (`00a88d2c-9566-42cb-8927-2efa73eb232b`). After the correction, eight databases, seven humor, seven lorem and ten misc cases each passed once on JDK 11 and 21, Node and headless Brave, with coverage, API, formatting and iOS test compilation (`5df3696d-1640-45b6-b388-63f2c6b62a5a`). Common coverage is 81, 61, 119 and 106 lines with zero misses. The complete coverage control passed (`f6af3d8c-1d1a-458e-a1d2-8d85455dd9e7`).
 - **2027-01-02 — published artifacts** — All 48 target publications of the 12 modules passed the verifier, which rejected every altered copy. The Kotlin 2.3.20 consumer passed nine cases each on JVM, Node and headless Brave (`a4baf9ac-7cc7-4d14-8494-fa8348c7cdc3`). `literalTextAndArgumentsArePublished` covers the four new modules.
 - **2027-01-02 — pending** — iOS simulator execution, device linking and the hosted jobs need a push. Close 17.4 and the task after the PR run passes the iOS job, the iOS consumer and final aggregation.
+- **2027-01-02 — first hosted run, incomplete** — [PR run 53323337449](https://github.com/serpro69/kotlin-faker/actions/runs/53323337449) on `a6246d6c7` could not pass. GitHub never assigned a macOS runner to the feasibility iOS probe, and the Windows check hit a 2-second Node timeout that Task 18 corrects. Close this task on the Task 18 run, which contains the same code.
 
 ## Task 18: Port movies, music and television providers
 
-- **Status:** pending
+- **Status:** in-progress
 - **Depends on:** Task 29
 - **Size:** M
 - **Can run in parallel with:** Tasks 14, 15, 16, 17, 19
@@ -817,12 +818,32 @@ The user requested leaving CI running, recording the state and committing this c
 
 ### Subtasks
 
-- [ ] 18.1 Move `faker/movies`, `faker/music` and `faker/tvshows` to common sources/dependencies, retaining current package names.
-- [ ] 18.2 Adapt factories and nested providers and preserve dedicated behavior tests such as Star Wars cases.
+- [x] 18.1 Move `faker/movies`, `faker/music` and `faker/tvshows` to common sources/dependencies, retaining current package names.
+- [x] 18.2 Adapt factories and nested providers and preserve dedicated behavior tests such as Star Wars cases.
   - **2026-12-13 — inherited test issue, Task 18 implementer** — [Ubuntu before Task 10](https://github.com/serpro69/kotlin-faker/actions/runs/49142580074/job/151171421186) rejected the literal episode title `#HappyHolograms`. The unrelated TV provider stays outside the utility port. Test both that title and `#REHASH` from `south_park.yml` as literals for `southPark.episodes`, and verify that an actual unresolved placeholder still fails.
   - **2027-01-01 — resolved in Task 14** — `#REHASH` blocked the PR. `TvShowsFakerIT` now covers both titles and three unresolved placeholders.
-- [ ] 18.3 Cover every shared function with typed common invocations and seeded cases.
+- [x] 18.3 Cover every shared function with typed common invocations and seeded cases.
 - [ ] 18.4 Verify all three published modules execute on every advertised target.
+
+### Execution context
+
+- **2027-01-02 — observed** — Clean start at `a6246d6c70f87c40e2ec62f6403802f139d50e94`. Task 17 waits only for its hosted run, and Task 18 depends on Task 29. All providers already have typed factories. `@JvmOverloads` is the only platform reference in the moved code.
+- **2027-01-02 — baseline** — `provider_reference.py` now covers the three modules. It predicted one seeded value for each generator call: 76 for movies, 61 for music and 121 for TV shows. The unmoved JVM modules returned all 258 (`09651667-e306-4899-b5ed-91f00736a648`), and the 11 earlier lists still match.
+- **2027-01-02 — move** — 71 provider files moved unchanged. The three entry points gained the `kotlin.jvm.JvmOverloads` import. TV shows keep the `io.github.serpro69.kfaker.tv` package. All JVM API dumps are unchanged. Published variants now bring in core.
+- **2027-01-02 — focused tests** — `StarWarsTest` and `TvShowsFakerIT` stay in `jvmTest`. The common suites cover Star Wars names and call signs, every Tron argument and its draw order, the three opera languages, per-key locale fallback and literal text. That text includes `#REHASH`, `#HappyHolograms`, `S#arp`, `Wa$$up`, `NP#`, `$pringfield` and titles that start or end with a space.
+- **2027-01-02 — publication control corrected** — `test_core_publication.py` used `tvshows` as its example of a module that is not staged yet, so this move broke it. It now uses an invented module, and later moves cannot break it.
+- **2027-01-02 — Node timeout corrected** — The [Windows job](https://github.com/serpro69/kotlin-faker/actions/runs/53323337449/job/165138020062) for Task 17 stopped `CommonMiscFakerTest.statesSelectTheirOwnLicenseTemplates` on Node at Mocha's default 2 seconds. The case takes 48 ms locally. Only core had the 10-second Node limit, although every module already had it for browsers. The limit moved from core to `faker-multiplatform-conventions`.
+- **2027-01-02 — reviews** — Isolated quality and behavior reviewers returned COMMENT. Codex through PAL clink (provider assumed OpenAI, model not reported) returned COMMENT for both. Its first quality request failed before reaching the model, because Codex refuses directories outside a Git repository. None found a defect in the move. Claude shares the authoring provider, agy was absent and gemini is retired. Their open evidence was the published consumer, since supplied below, and iOS. The publication control and Node timeout changes came later and were checked directly. Security review skipped. The change adds no data handling, privilege or external dependency.
+- **2027-01-02 — review corrections** — The Korean check rebuilt its Faker for each draw and saw one value 26 times (P3, three reviews). It now draws all 26 groups. Two opera comments and a test name claimed more than the test showed (P3). One raised retry limit was unnecessary (P3).
+- **2027-01-02 — inherited behavior recorded** — These predate the move and are unchanged. Decide separately whether to fix them in the major release. Owner unassigned.
+  - `opera.unique.german` and the other two languages return ordinary providers. Use `opera.german.unique`.
+  - `tron.unique` draws an omitted argument once, outside the retry loop. After `bit` is used, a call that draws `OTHER` throws `RetryLimitException` while other types still have values.
+  - `starWars.unique.callSign()` has 18 results, because uniqueness applies before digits are drawn. Tasks 15 and 17 recorded the same for other templates.
+  - `starWars.quotes` accepts a display name such as `Admiral Ackbar`, but `alternateCharacterSpellings` needs the dictionary key.
+  - `MusicFaker.show` is deprecated for removal in 2.0. Settle it with the migration guide in Task 23.
+- **2027-01-02 — verified locally** — Repository-wide `kmpCoverageCheck kmpJsCheck apiCheck spotlessCheck jvmTest test :cli-bot:check` passed after the corrections (`87609db4-2152-4155-907d-f2652c258265`). Movies has nine common cases, music seven and TV shows six. Each passed once on JDK 11 and 21, Node and headless Brave. All 15 modules ran Node with the 10-second limit. Common coverage is 293 movie, 220 music and 469 TV lines with zero misses. iOS tests compiled (`9efc83e0-417e-46f8-b366-39b7e779b156`), and the complete coverage control passed (`5f779885-06c2-4ab8-a43f-37420e589f57`).
+- **2027-01-02 — published artifacts** — All 60 target publications of the 15 modules passed the verifier, which rejected every altered copy. The Kotlin 2.3.20 consumer passed ten cases each on JVM, Node and headless Brave (`dc208f27-640d-4f52-9b59-3e7b302520c7`). `screenAndMusicProvidersArePublished` covers the three new modules.
+- **2027-01-02 — pending** — iOS simulator execution, device linking and the hosted jobs need a push. Close 18.4 and the task after the PR run passes the iOS job, the iOS consumer and final aggregation.
 
 ## Task 19: Port sports and travel providers
 

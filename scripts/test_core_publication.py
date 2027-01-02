@@ -122,7 +122,8 @@ class CorePublicationTest(unittest.TestCase):
             root = Path(temporary)
             plan = root / "build/kmp-evidence/modules.json"
             plan.parent.mkdir(parents=True)
-            sources = {"core": ("", "Faker"), "faker/tvshows": ("tv", "TvShowsFaker")}
+            # An invented module, so that migrating a real one cannot satisfy these checks.
+            sources = {"core": ("", "Faker"), "faker/newmodule": ("added", "AddedFaker")}
             for directory, (package, name) in sources.items():
                 file = root / directory / "src/commonMain/kotlin" / GROUP_PATH / "kfaker" / package / f"{name}.kt"
                 file.parent.mkdir(parents=True)
@@ -130,13 +131,13 @@ class CorePublicationTest(unittest.TestCase):
             (root / "core/src/commonMain/kotlin" / GROUP_PATH / "kfaker/AbstractFaker.kt").write_text(
                 "abstract class AbstractFaker\n")
             core = {"path": ":kotlin-faker", "directory": "core"}
-            added = {"path": ":faker:kotlin-faker-tvshows", "directory": "faker/tvshows"}
+            added = {"path": ":faker:kotlin-faker-newmodule", "directory": "faker/newmodule"}
             plan.write_text(json.dumps([core, added]))
             modules = verifier.portable_modules(root)
-            self.assertEqual({"kotlin-faker": "Faker", "kotlin-faker-tvshows": "tv/TvShowsFaker"}, modules)
-            with self.assertRaisesRegex(ValueError, "Expected one staged kotlin-faker-tvshows version"):
+            self.assertEqual({"kotlin-faker": "Faker", "kotlin-faker-newmodule": "added/AddedFaker"}, modules)
+            with self.assertRaisesRegex(ValueError, "Expected one staged kotlin-faker-newmodule version"):
                 verifier.check_artifacts(STAGING, modules, list(verifier.TARGETS))
-            with self.assertRaisesRegex(ValueError, "never uses tv/TvShowsFaker"):
+            with self.assertRaisesRegex(ValueError, "never uses added/AddedFaker"):
                 verifier.check_consumer_sources(CHECKOUT, modules)
             plan.write_text(json.dumps([added]))
             with self.assertRaisesRegex(ValueError, "core is missing"):

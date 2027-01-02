@@ -36,7 +36,11 @@ kotlin {
                     }
                 }
             }
-            nodejs()
+            nodejs {
+                // Mocha stops a case after 2s. Busy Windows runners have stalled that long on short
+                // cases, and core's full payload takes longer. Browsers use the same limit.
+                testTask { useMocha { timeout = "10s" } }
+            }
         }
     }
     if (portableSettings.enableKotlinNative.get()) {
