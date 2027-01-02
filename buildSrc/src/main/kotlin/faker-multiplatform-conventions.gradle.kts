@@ -28,7 +28,14 @@ val portableSettings = extensions.getByType<BuildSettings>()
 kotlin {
     if (portableSettings.enableKotlinJs.get()) {
         js {
-            browser { testTask { useKarma { useChromeHeadless() } } }
+            browser {
+                testTask {
+                    useKarma {
+                        useConfigDirectory(rootDir.resolve("gradle/karma.config.d"))
+                        useChromeHeadless()
+                    }
+                }
+            }
             nodejs()
         }
     }
