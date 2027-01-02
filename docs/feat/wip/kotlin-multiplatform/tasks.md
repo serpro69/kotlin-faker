@@ -13,7 +13,7 @@
 
 Tasks 1–4 plus Task 25 are the mechanism-only feasibility milestone. Task 26 adopts the production toolchain/targets and Task 31 enforces CI/coverage/publication controls before extraction. Task 30 closes common runtime/base declarations; Tasks 27/28 close core providers; Task 13 exposes the facade and Task 29 validates its publications. New task IDs preserve the old review references and are placed in dependency order.
 
-Tasks 1–14 and 25–31 are complete. Tasks 15–19 are next and can run in parallel. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
+Tasks 1–15 and 25–31 are complete. Tasks 16–19 are next and can run in parallel. Required target checks, coverage and publication guards are in place. Size exemptions cover identical moves/registrations only, not new algorithms, generators, decoders, conventions or test families. The former exclusion-engine blocker is retired: Kotlin Regex remains, with equivalent caller-pattern behavior required for seeded equality. Dependencies below are technical prerequisites; shared wrapper-file edits need coordination without creating arbitrary correctness edges.
 
 Target checks follow the design's explicit matrix: run JVM, browser, Node and the declared iOS simulator cases; compile/link the iOS device consumer. Do not treat a skipped or compile-only task as execution evidence.
 
@@ -715,7 +715,7 @@ The user requested leaving CI running, recording the state and committing this c
 
 ## Task 15: Port commerce and technology providers
 
-- **Status:** in-progress
+- **Status:** done
 - **Depends on:** Task 29
 - **Size:** M
 - **Can run in parallel with:** Tasks 14, 16, 17, 18, 19
@@ -726,7 +726,7 @@ The user requested leaving CI running, recording the state and committing this c
 - [x] 15.1 Move `faker/commerce` and `faker/tech` to common sources/dependencies and typed factories.
 - [x] 15.2 Adapt Finance/Bank/Company/Vehicle behavior to the common utilities without losing argument/preprocessing semantics. Replace IBAN last-field string parsing with named `bban_pattern` access per [Task 2's map-order follow-up](feasibility.md#migration-follow-up-map-order-and-iban-extraction).
 - [x] 15.3 Cover every shared function through typed cases and focused banking/card/plate pattern tests. Retain Task 26's `Lime #5` literal exception and add deterministic coverage of that literal and a genuinely unresolved placeholder per [the recorded CI failure](feasibility.md#separate-inherited-repository-check-failure).
-- [ ] 15.4 Verify published variants and seeded/semantic behavior on JVM, JS and iOS.
+- [x] 15.4 Verify published variants and seeded/semantic behavior on JVM, JS and iOS.
 
 ### Execution context
 
@@ -742,6 +742,7 @@ The user requested leaving CI running, recording the state and committing this c
 - **2027-01-02 — review corrections** — No test proved that `ticker(NYSE)` reads the NYSE list, and the checks for separate unique histories could not fail (P3). Both exchanges are now pinned. Two countries and two states that share a template prove that histories are separate.
 - **2027-01-02 — inherited behavior recorded, maintainer** — These predate the move and are unchanged. `dessert.dessert()` returns a function instead of text. `finance.vatNumber("MX")` in `es-MX` and `vehicle.licensePlate()` in `es` return the unexpanded pattern, because neither calls `regexify()`. A second `unique` call for a country or card type with one template throws `RetryLimitException`, because uniqueness applies before digits are drawn. Decide separately whether to fix them in the major release.
 - **2027-01-02 — pending** — iOS simulator execution, device linking and the hosted jobs need a push. Close 15.4 and the task after the PR run passes the iOS job, the iOS consumer and final aggregation.
+- **2027-01-02 — hosted acceptance, complete** — [PR run 53280695530](https://github.com/serpro69/kotlin-faker/actions/runs/53280695530) passed every job on `4b2a2fe3b` in its first attempt. The [iOS job](https://github.com/serpro69/kotlin-faker/actions/runs/53280695530/job/165002610880) ran 13 commerce and 12 technology cases on the Arm64 simulator, compiled common metadata and linked both device test binaries. The [iOS consumer](https://github.com/serpro69/kotlin-faker/actions/runs/53280695530/job/165002610919) passed all seven cases and linked. [Final aggregation](https://github.com/serpro69/kotlin-faker/actions/runs/53280695530/job/165012933848) and [CodeQL](https://github.com/serpro69/kotlin-faker/actions/runs/53280695422) passed. No findings remain open.
 
 ## Task 16: Port creatures, games and Japanese media
 
